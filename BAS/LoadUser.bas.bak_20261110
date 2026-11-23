@@ -1,0 +1,130 @@
+Attribute VB_Name = "LoadUser"
+Option Explicit
+
+
+Dim conn As New ADODB.Connection
+
+
+
+Public strGLOBAL_ActualUser As String
+Public nIdGLOBAL_ActualUser As Long
+
+
+
+
+
+Sub IncorporarUsuarioEnCurso(lIngresar As Boolean, sUsuario As String)
+
+
+    If Principal.lblFlato.BorderStyle = 0 Then
+        
+        conn.ConnectionString = Connect
+    Else
+        
+        conn.ConnectionString = ConnectPRUEBA
+    End If
+    conn.Open
+
+
+
+
+    Dim sql As String
+    Dim Rs As New ADODB.Recordset
+    Set Rs = New ADODB.Recordset
+    
+    
+    
+    'rs.Open sql, Conn, adLockOptimistic
+    'rs.Close
+    
+    'sql = " SELECT  *  From Clientes WHERE  Clientes.id = " & nrocliente
+    'Rs.Open sql, conn, adLockOptimistic
+
+
+
+
+
+
+
+'Dim DbLocal As Database
+'Dim rsUsers As Recordset
+        
+    'MousePointer = vbHourglass
+    
+    'Set DbLocal = OpenDatabase(GertPathCroma(), False, 0, sPass)
+    ', dbDriverNoPrompt, False, sPass)
+    'Set rsUsers = DbLocal.OpenRecordset("UsuariosEnElSistema", dbOpenDynaset)
+    
+    
+    
+    
+    
+    
+    
+    
+    sUsuario = LTrim(RTrim(UCase(sUsuario)))
+    
+    If lIngresar Then
+        'INGRESO
+        
+        
+        sql = " SELECT UsuariosEnElSistema.IdUser, UsuariosEnElSistema.Usuario, UsuariosEnElSistema.Entrada " & _
+              " From UsuariosEnElSistema WHERE  UsuariosEnElSistema.Usuario = '" & sUsuario & "'"
+        
+        
+        Rs.Open sql, conn, adOpenDynamic, adLockOptimistic
+        If (Rs.BOF And Rs.EOF) Then
+            Rs.AddNew
+        End If
+        Rs!Usuario = IIf(sUsuario = "", " ", sUsuario)
+        Rs!Entrada = Now
+        Rs.Update
+        Rs.Close
+    Else
+        'EGRESO
+        sql = " Delete  * From UsuariosEnElSistema WHERE   Usuario= '" & sUsuario & "'"
+        conn.Execute sql
+    End If
+    
+    conn.Close
+    
+    
+    
+    'MousePointer = vbNormal
+End Sub
+
+
+
+
+
+
+
+
+
+
+
+
+Function CodificarClave(txtClave As String) As String
+Dim Desp, nMax As Long
+Dim txtOut As String
+Dim strTemp As String
+Dim Ascii As Long
+Dim AsciiLo, AsciiHi As Long
+   
+    txtClave = RTrim(txtClave)
+    nMax = Len(txtClave)
+    txtOut = ""
+    For Desp = 1 To nMax
+        Ascii = Asc(Mid(txtClave, Desp, 1))
+        Ascii = Ascii * Ascii
+        AsciiLo = Ascii And &HFF
+        AsciiHi = (Ascii And &HFF00) / &HFF
+        txtOut = txtOut & Chr(AsciiLo) & Chr(AsciiHi)
+    Next
+    CodificarClave = txtOut
+End Function
+
+
+
+
+
