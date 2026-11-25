@@ -68,7 +68,7 @@ If (rs.BOF And rs.EOF) = False Then
     RazonSocialn = rs.Fields!Nombre
     
     
-    If rs.Fields!tipo = 1 Then
+    If rs.Fields!Tipo = 1 Then
         If rs.Fields!letra = "A" Then
             tipo_cbte = 1
             compbteFE = "FC A"
@@ -76,7 +76,7 @@ If (rs.BOF And rs.EOF) = False Then
             tipo_cbte = 6
             compbteFE = "FC B"
         End If
-    ElseIf rs.Fields!tipo = 2 Then
+    ElseIf rs.Fields!Tipo = 2 Then
         If rs.Fields!letra = "A" Then
             tipo_cbte = 2
             compbteFE = "ND A"
@@ -84,7 +84,7 @@ If (rs.BOF And rs.EOF) = False Then
             tipo_cbte = 7
             compbteFE = "ND B"
         End If
-    ElseIf rs.Fields!tipo = 3 Then
+    ElseIf rs.Fields!Tipo = 3 Then
         If rs.Fields!letra = "A" Then
             tipo_cbte = 3
             compbteFE = "NC A"
@@ -94,9 +94,9 @@ If (rs.BOF And rs.EOF) = False Then
         End If
     End If
     
-    cpteFcc = rs.Fields!tipo
-    compbteFE = compbteFE & " " & CStr(Format(rs.Fields!Nrosuc, "0000")) & "-" & IIf(IsNull(rs.Fields!NrocpteFE), CStr(Format(rs.Fields!nrocompbte, "00000000")), CStr(Format(rs.Fields!NrocpteFE, "00000000"))) & " " & RazonSocialn & ".PDF"
-    punto_vta = CStr(Format(rs.Fields!Nrosuc, "0000"))
+    cpteFcc = rs.Fields!Tipo
+    compbteFE = compbteFE & " " & CStr(Format(rs.Fields!NroSuc, "0000")) & "-" & IIf(IsNull(rs.Fields!NrocpteFE), CStr(Format(rs.Fields!nrocompbte, "00000000")), CStr(Format(rs.Fields!NrocpteFE, "00000000"))) & " " & RazonSocialn & ".PDF"
+    punto_vta = CStr(Format(rs.Fields!NroSuc, "0000"))
     
     If IsNull(rs.Fields!NrocpteFE) Then
         cbte_nro = CStr(Format(rs.Fields!nrocompbte, "00000000"))
@@ -104,8 +104,8 @@ If (rs.BOF And rs.EOF) = False Then
         cbte_nro = CStr(Format(rs.Fields!NrocpteFE, "00000000"))
     End If
     
-    Fecha = CStr(rs.Fields!Fecha)
-    concepto = 1
+    fecha = CStr(rs.Fields!fecha)
+    Concepto = 1
     tipo_doc = 80
     Dim cuitx As String
     cuitx = cuitarba(rs.Fields!NroCuit)
@@ -133,7 +133,7 @@ If (rs.BOF And rs.EOF) = False Then
     imp_op_ex = "0.00"     'CStr(Format(rs.Fields!NetoNoGrav, "###0.00"))
     imp_subtotal = CStr(Format(rs.Fields!Neto2desc, "###0.00"))
     Descuento = CStr(Format(rs.Fields!Descuento, "###0.00"))
-    fecha_cbte = CStr(rs.Fields!Fecha)
+    fecha_cbte = CStr(rs.Fields!fecha)
     
     fecha_venc_pago = CStr(rs.Fields!FVtodepago)
     ' Fechas del período del servicio facturado
@@ -178,7 +178,7 @@ If (rs.BOF And rs.EOF) = False Then
     ' Creo la factura (internamente en la interfaz)
     
     ok = PyFEPDF.CrearFactura( _
-         concepto, tipo_doc, nro_doc, tipo_cbte, punto_vta, _
+         Concepto, tipo_doc, nro_doc, tipo_cbte, punto_vta, _
          cbte_nro, imp_total, imp_tot_conc, imp_neto, _
          imp_iva, imp_trib, imp_op_ex, fecha_cbte, fecha_venc_pago, _
          fecha_serv_desde, fecha_serv_hasta, _
@@ -413,13 +413,13 @@ rs.Close
     
     ' Genero el PDF de salida según la plantilla procesada
     Salida = compbteFE  '    "factura.pdf"
-    ok = PyFEPDF.GenerarPDF(oEmp.CarpetaSalida & "\" & Salida)
+    ok = PyFEPDF.GenerarPDF(oEmp.CarpetaSalida & "\Facturas\" & Salida)
     'ok = PyFEPDF.GenerarPDF(Salida)
     ' Abro el visor de PDF y muestro lo generado
     ' (es necesario tener instalado Acrobat Reader o similar)
     'Imprimir = False ' cambiar a True para que lo envie directo a la impresora
     IMPRIMIR = PPRINT
-    ok = PyFEPDF.MostrarPDF(oEmp.CarpetaSalida & "\" & Salida, IMPRIMIR)
+    ok = PyFEPDF.MostrarPDF(oEmp.CarpetaSalida & "\Facturas\" & Salida, IMPRIMIR)
     Exit Sub
 ManejoError:
     ' Si hubo error:
@@ -531,7 +531,7 @@ rs.Open ssql, conn, adOpenDynamic
 
 If (rs.BOF And rs.EOF) = False Then
     
-    If rs.Fields!tipo = 1 Then
+    If rs.Fields!Tipo = 1 Then
         If rs.Fields!letra = "A" Then
             tipocbte = 1
         Else
@@ -541,7 +541,7 @@ If (rs.BOF And rs.EOF) = False Then
         tipocbteleyenda = "F A C T U R A"
         
         
-    ElseIf rs.Fields!tipo = 2 Then
+    ElseIf rs.Fields!Tipo = 2 Then
         If rs.Fields!letra = "A" Then
             tipocbte = 2
         Else
@@ -550,7 +550,7 @@ If (rs.BOF And rs.EOF) = False Then
         
         tipocbteleyenda = "N O T A   D E   D E B I T O"
     
-    ElseIf rs.Fields!tipo = 3 Then
+    ElseIf rs.Fields!Tipo = 3 Then
         If rs.Fields!letra = "A" Then
             tipocbte = 3
         Else
@@ -562,9 +562,9 @@ If (rs.BOF And rs.EOF) = False Then
     End If
 
     tipocbte = Format(tipocbte, "00")
-    puntovta = CStr(Format(rs.Fields!Nrosuc, "0000"))
+    puntovta = CStr(Format(rs.Fields!NroSuc, "0000"))
     cbtenro = CStr(Format(rs.Fields!NrocpteFE, "00000000"))
-    fFecha = CStr(rs.Fields!Fecha)
+    fFecha = CStr(rs.Fields!fecha)
     Dim cuitx As String
     cuitx = cuitarba(rs.Fields!NroCuit)
     nrodoc = cuitx
@@ -911,8 +911,8 @@ PyFEPDF.FmtPrecio = "0.2"
 tipo_cbte = 1       ' Factura A
 punto_vta = 40000    ' prefijo
 cbte_nro = 12345678 ' número de factura
-Fecha = "20110327"
-concepto = 3
+fecha = "20110327"
+Concepto = 3
 ' datos del cliente:
 tipo_doc = 80: nro_doc = "30000000007"
 nombre_cliente = "Joao Da Silva"
@@ -926,12 +926,12 @@ imp_trib = "1.00": imp_op_ex = "0.00": imp_subtotal = "100.00"
 
 
 
-fecha_cbte = Fecha
-fecha_venc_pago = Fecha
+fecha_cbte = fecha
+fecha_venc_pago = fecha
 ' Fechas del período del servicio facturado
-fecha_serv_desde = Fecha
+fecha_serv_desde = fecha
 
-fecha_serv_hasta = Fecha
+fecha_serv_hasta = fecha
 
 
 
@@ -952,7 +952,7 @@ fecha_vto_cae = "20110320"
 
 ' Creo la factura (internamente en la interfaz)
 ok = PyFEPDF.CrearFactura( _
-    concepto, tipo_doc, nro_doc, tipo_cbte, punto_vta, _
+    Concepto, tipo_doc, nro_doc, tipo_cbte, punto_vta, _
     cbte_nro, imp_total, imp_tot_conc, imp_neto, _
     imp_iva, imp_trib, imp_op_ex, fecha_cbte, fecha_venc_pago, _
     fecha_serv_desde, fecha_serv_hasta, _
@@ -1036,14 +1036,14 @@ ok = PyFEPDF.AgregarDato("ObservacionesGenerales1", "Nota al pie1")
 ok = PyFEPDF.CargarFormato(PyFEPDF.InstallDir + "\factura.csv")
 
 ' Agrego campos manualmente (opcional):
-Nombre = "prueba": tipo = "T"           ' "T" texto, "L" lineas, "I" imagen, etc.
+Nombre = "prueba": Tipo = "T"           ' "T" texto, "L" lineas, "I" imagen, etc.
 X1 = 50: Y1 = 150: X2 = 150: Y2 = 255   ' coordenadas (en milimetros)
 Font = "Arial": Size = 20: Bold = 1: Italic = 1: Underline = 1 ' tipo de letra
 foreground = "000000": Background = "FFFFFF"    ' colores de frente y fondo
 Align = "C" ' Alineación: Centrado, Izquierda, Derecha
 prioridad = 2 ' Orden Z, menor prioridad se dibuja primero (para superposiciones)
 Text = "¡prueba!"
-ok = PyFEPDF.AgregarCampo(Nombre, tipo, X1, Y1, X2, Y2, _
+ok = PyFEPDF.AgregarCampo(Nombre, Tipo, X1, Y1, X2, Y2, _
                     Font, Size, Bold, Italic, Underline, _
                     foreground, Background, _
                     Align, Text, Priority)

@@ -598,7 +598,7 @@ Unload Me
 
 End Sub
 
-Private Sub BtnSalir_Click()
+Private Sub btnSalir_Click()
 Unload Me
 End Sub
 
@@ -740,9 +740,12 @@ VRubro = 0
 VSUBRubro = 0
 
 
-sql = " SELECT Productos.ID, Productos.Codigoart, Productos.Descripcion, Tipodeproductos.Descripcion, Productos.UnidadVta, Productos.PrecioVta, Productos.Activo, subtiposdeproductos.Descripcion, Productos.subtipo, Productos.Tipo, Productos.SinStock " & _
-      " FROM (Productos INNER JOIN Tipodeproductos ON Productos.Tipo = Tipodeproductos.Codigo) INNER JOIN subtiposdeproductos ON Productos.subtipo = subtiposdeproductos.Codigo " & _
-      " WHERE (((Productos.Codigoart)= '" & n & "') AND ((Productos.Activo)=True))"
+sql = " SELECT Productos.ID, Productos.Codigoart, Productos.Descripcion   as PDesc , Tipodeproductos.Descripcion  as TPDesc, Productos.UnidadVta, Productos.PrecioVta, Productos.Activo, subtiposdeproductos.Descripcion as STPDesc  " & _
+      " ,Productos.subtipo, Productos.Tipo, Productos.SinStock " & _
+      " FROM Productos INNER JOIN Tipodeproductos ON Productos.Tipo = Tipodeproductos.Codigo " & _
+      " INNER JOIN subtiposdeproductos ON Productos.subtipo = subtiposdeproductos.Codigo " & _
+      " WHERE Productos.Codigoart = '" & n & "'  AND  Productos.Activo = 1  "
+
 
 
 rs.Open sql, conn, adLockOptimistic

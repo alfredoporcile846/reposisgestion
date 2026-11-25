@@ -3,10 +3,10 @@ Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmordpagocheques 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Ingreso de Cheques a la Tabla"
-   ClientHeight    =   7875
+   ClientHeight    =   7395
    ClientLeft      =   4380
    ClientTop       =   1665
-   ClientWidth     =   10020
+   ClientWidth     =   14835
    ControlBox      =   0   'False
    BeginProperty Font 
       Name            =   "MS Sans Serif"
@@ -23,35 +23,35 @@ Begin VB.Form frmordpagocheques
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   ScaleHeight     =   7875
-   ScaleWidth      =   10020
+   ScaleHeight     =   7395
+   ScaleWidth      =   14835
    Begin VB.CommandButton BtnconsultaCC 
       Caption         =   "Listado de Cheques"
-      Height          =   495
+      Height          =   375
       Left            =   0
       TabIndex        =   29
-      Top             =   6600
-      Width           =   1215
+      Top             =   6240
+      Width           =   2415
    End
    Begin VB.Frame Frameterceros 
-      Height          =   5895
+      Height          =   5655
       Left            =   0
       TabIndex        =   20
       Top             =   600
-      Width           =   9855
+      Width           =   14655
       Begin VB.TextBox txtNroInterno 
          Height          =   285
-         Left            =   6120
+         Left            =   15360
          TabIndex        =   28
-         Top             =   240
+         Top             =   5760
          Width           =   1455
       End
       Begin VB.CommandButton btnBusInterno 
          Caption         =   "Buscar por Nro Interno"
          Height          =   285
-         Left            =   7560
+         Left            =   12720
          TabIndex        =   27
-         Top             =   240
+         Top             =   5760
          Width           =   2175
       End
       Begin VB.CommandButton Command1 
@@ -74,8 +74,8 @@ Begin VB.Form frmordpagocheques
          Left            =   120
          TabIndex        =   21
          Top             =   600
-         Width           =   9615
-         _ExtentX        =   16960
+         Width           =   14415
+         _ExtentX        =   25426
          _ExtentY        =   8493
          LabelWrap       =   -1  'True
          HideSelection   =   -1  'True
@@ -95,7 +95,7 @@ Begin VB.Form frmordpagocheques
       Left            =   0
       TabIndex        =   16
       Top             =   0
-      Width           =   9855
+      Width           =   14655
       Begin VB.ComboBox ComboTipo 
          Height          =   360
          Left            =   2280
@@ -306,24 +306,24 @@ Begin VB.Form frmordpagocheques
    Begin VB.CommandButton btncancelar 
       Caption         =   "&Finalizar"
       Height          =   375
-      Left            =   8760
+      Left            =   13560
       TabIndex        =   1
-      Top             =   6600
+      Top             =   6480
       Width           =   1095
    End
    Begin VB.CommandButton btnaceptar 
       Caption         =   "&Aceptar"
       Height          =   375
-      Left            =   7440
+      Left            =   12240
       TabIndex        =   0
-      Top             =   6600
+      Top             =   6480
       Width           =   1215
    End
    Begin VB.Label lblFlato 
       Height          =   495
-      Left            =   10680
+      Left            =   0
       TabIndex        =   30
-      Top             =   2400
+      Top             =   6720
       Width           =   975
    End
 End
@@ -361,7 +361,7 @@ Private Sub Limpiar()
 
 Me.txtnrocheque.Text = ""
 
-textFecha.Text = ""
+textfecha.Text = ""
 TextFechaPagDif.Text = ""
 
 Me.lblcodbanco.Caption = ""
@@ -378,7 +378,7 @@ Private Sub btnaddprov_Click()
     
     
     
-frmBUS_BCOCUENTA.lbldestino.Caption = "ADDBCO_OPCHEQUE"
+frmBUS_BCOCUENTA.lblDestino.Caption = "ADDBCO_OPCHEQUE"
 frmBUS_BCOCUENTA.Show vbModal
 
 
@@ -401,13 +401,13 @@ End Sub
 
 Private Sub btnBusInterno_Click()
 
-If IsNumeric(Me.txtnrointerno.Text) = False Then
+If IsNumeric(Me.txtNroInterno.Text) = False Then
     
     'MsgBox "Error de dato"
     'txtNroInterno.SetFocus
     'Exit Sub
     
-    txtnrointerno.Text = ""
+    txtNroInterno.Text = ""
 
 End If
 
@@ -554,7 +554,7 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 
-Private Sub lblFlato_Click()
+Private Sub lblflato_Click()
 
 
 If lblflato.BorderStyle = 0 Then
@@ -597,7 +597,7 @@ If KeyAscii = 13 Then
 
 
 Else
-    KeyAscii = fmtFecha(textFecha, KeyAscii)
+    KeyAscii = fmtFecha(textfecha, KeyAscii)
 End If
     
     
@@ -607,74 +607,74 @@ End Sub
 
 Private Sub textFecha_LostFocus()
 Dim a, B, c, d, e, f, Aux1, Aux2 As String
-Dim Fecha As String
-    If textFecha.Text <> "" Then
-        Fecha = textFecha.Text
-        textFecha.Text = valFecha(Fecha)
+Dim fecha As String
+    If textfecha.Text <> "" Then
+        fecha = textfecha.Text
+        textfecha.Text = valFecha(fecha)
     End If
-    If Len(textFecha.Text) = 4 Or Len(textFecha.Text) = 5 Then
+    If Len(textfecha.Text) = 4 Or Len(textfecha.Text) = 5 Then
         Beep
         MsgBox "Debe ingresar la fecha con el formato ddmmaa", 4144, "Error"
-        textFecha.SetFocus
+        textfecha.SetFocus
         SendKeys "{HOME}" & "+" & "{END}"
-    ElseIf Len(textFecha.Text) = 6 Then
-        a = Left(textFecha.Text, 2)
-        B = Right(Left(textFecha.Text, 4), 2)
-        c = Right(textFecha.Text, 2)
+    ElseIf Len(textfecha.Text) = 6 Then
+        a = Left(textfecha.Text, 2)
+        B = Right(Left(textfecha.Text, 4), 2)
+        c = Right(textfecha.Text, 2)
         d = Right(a, 1)
         e = Right(B, 1)
         If d = "/" And e = "/" Or d = "-" And e = "-" Then
-            textFecha.Text = Format(textFecha.Text, "dd/mm/yy")
+            textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
         ElseIf d = "/" And e <> "/" Then
-            Aux1 = Left(textFecha.Text, 4)
-            Aux2 = Right(textFecha.Text, 2)
-            textFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 4)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf d = "-" And e <> "-" Then
-            Aux1 = Left(textFecha.Text, 4)
-            Aux2 = Right(textFecha.Text, 2)
-            textFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 4)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         ElseIf d <> "/" And e = "/" Or d <> "-" And e = "-" Then
             Beep
             MsgBox "Debe ingresar la fecha correctamente", 4144, "Error"
-            textFecha.SetFocus
+            textfecha.SetFocus
             SendKeys "{HOME}" & "+" & "{END}"
         Else
-            textFecha.Text = a & "/" & B & "/" & c
+            textfecha.Text = a & "/" & B & "/" & c
         End If
-    ElseIf Len(textFecha.Text) = 7 Then
-        a = Left(textFecha.Text, 2)
-        B = Left(textFecha.Text, 3)
-        c = Right(textFecha.Text, 3)
+    ElseIf Len(textfecha.Text) = 7 Then
+        a = Left(textfecha.Text, 2)
+        B = Left(textfecha.Text, 3)
+        c = Right(textfecha.Text, 3)
         d = Right(a, 1)
         e = Right(B, 1)
         f = Left(c, 1)
         If (d = "/" And f = "/") Or (e = "/" And f = "/") Or (d = "-" And f = "-") Or (e = "-" And f = "-") Then
-            textFecha.Text = Format(textFecha.Text, "dd/mm/yy")
+            textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
         ElseIf (e = "/" And f <> "/") Then
-            Aux1 = Left(textFecha.Text, 5)
-            Aux2 = Right(textFecha.Text, 2)
-            textFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 5)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf (e <> "/" And f = "/") Then
-            Aux1 = Left(textFecha.Text, 2)
-            Aux2 = Right(textFecha.Text, 5)
-            textFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 2)
+            Aux2 = Right(textfecha.Text, 5)
+            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf (e = "-" And f <> "-") Then
-            Aux1 = Left(textFecha.Text, 5)
-            Aux2 = Right(textFecha.Text, 2)
-            textFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 5)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         ElseIf (e <> "-" And f = "-") Then
-            Aux1 = Left(textFecha.Text, 2)
-            Aux2 = Right(textFecha.Text, 5)
-            textFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 2)
+            Aux2 = Right(textfecha.Text, 5)
+            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         End If
-    ElseIf Len(textFecha.Text) = 8 Then
-        textFecha.Text = Format(textFecha.Text, "dd/mm/yy")
+    ElseIf Len(textfecha.Text) = 8 Then
+        textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
     End If
 
-    If textFecha.Text <> "" And Not IsDate(textFecha.Text) Then
+    If textfecha.Text <> "" And Not IsDate(textfecha.Text) Then
         Beep
         MsgBox "La fecha ingresada es incorrecta", 4144, "Error"
-        textFecha.SetFocus
+        textfecha.SetFocus
         SendKeys "{HOME}" & "+" & "{END}"
     End If
 End Sub
@@ -694,10 +694,10 @@ End Sub
 
 Private Sub TextFechaPagDif_LostFocus()
 Dim a, B, c, d, e, f, Aux1, Aux2 As String
-Dim Fecha As String
+Dim fecha As String
     If TextFechaPagDif.Text <> "" Then
-        Fecha = TextFechaPagDif.Text
-        TextFechaPagDif.Text = valFecha(Fecha)
+        fecha = TextFechaPagDif.Text
+        TextFechaPagDif.Text = valFecha(fecha)
     End If
     If Len(TextFechaPagDif.Text) = 4 Or Len(TextFechaPagDif.Text) = 5 Then
         Beep
@@ -783,9 +783,12 @@ With ListView1
         ' Añadimos las cabeceras
         .ColumnHeaders.Add , , "", 400
         .ColumnHeaders.Add , , "ID", 0
+        .ColumnHeaders.Add , , "Tipo", 1400
+        .ColumnHeaders.Add , , "Recibo", 1400
         .ColumnHeaders.Add , , "Fecha", 1400
         .ColumnHeaders.Add , , "Pago_Dif.", 1400 ', lvwColumnLeft
         .ColumnHeaders.Add , , "Nro.", 1700 ', lvwColumnRight
+        .ColumnHeaders.Add , , "CUIT", 1700 ', lvwColumnRight
         .ColumnHeaders.Add , , "Banco", 2200 ', lvwColumnLeft
         .ColumnHeaders.Add , , "Importe", 1800, lvwColumnRight
     
@@ -803,48 +806,23 @@ Set rs = New ADODB.Recordset
 Dim sql As String
 
 Dim indice As Integer
-
 MousePointer = vbHourglass
-
-'sSql = sSql & " TRIM(UCASE(Clientes.RazonSoc))  LIKE   '%" & UCase(Trim(Me.txtBusdescripcion.Text)) & "%'"
 
 
 If Len(Trim$(Me.Text1.Text)) > 0 Then
-    
-    sql = " SELECT Chequexreci.ID, Chequexreci.Fecha, Chequexreci.FechaPagDif, Chequexreci.NroCheque, Chequexreci.Banco, Chequexreci.Importe, Chequexreci.Utilizado, Chequexreci.Tipo, Chequexreci.CargaInicial, Chequexreci.AQuien, Chequexreci.FechaSalida, Chequexreci.OrdPago, Chequexreci.flato, Chequexreci.NroOrdenPago " & _
-          " From Chequexreci " & _
-          " Where (((Chequexreci.Utilizado) = 'N') AND ((Chequexreci.Tipo) = 'Terceros')) AND ((Chequexreci.flato) = " & Me.lblflato.BorderStyle & " ) AND  trim(Ucase(Chequexreci.NroCheque)) LIKE '%" & UCase(Trim(Me.Text1.Text)) & "%' " & _
-          " ORDER BY Chequexreci.NroCheque , Chequexreci.FechaPagDif "
-
-
-    
-ElseIf Len(Trim$(Me.txtnrointerno.Text)) > 0 Then
-    
-    
-    'sql = " SELECT Chequexreci.ID, Chequexreci.Fecha, Chequexreci.FechaPagDif, Chequexreci.NroCheque, Chequexreci.Banco, Chequexreci.Importe, Chequexreci.Utilizado, Chequexreci.Tipo, Chequexreci.CargaInicial, Chequexreci.AQuien, Chequexreci.FechaSalida, Chequexreci.OrdPago, Chequexreci.flato, Chequexreci.NroOrdenPago " & _
-          " From Chequexreci " & _
-          " Where (((Chequexreci.Utilizado) = 'N') And ((Chequexreci.Tipo) = 'Terceros')) And  trim(Ucase(Chequexreci.NroCheque)) LIKE '%" & UCase(Trim(Me.Text1.Text)) & "%' " & _
-          " ORDER BY Chequexreci.NroCheque , Chequexreci.FechaPagDif "
-
-    
-    
-    sql = " SELECT Chequexreci.ID, Chequexreci.Fecha, Chequexreci.FechaPagDif, Chequexreci.NroCheque, Chequexreci.Banco, Chequexreci.Importe, Chequexreci.Utilizado, Chequexreci.Tipo, Chequexreci.CargaInicial, Chequexreci.AQuien, Chequexreci.FechaSalida, Chequexreci.OrdPago, Chequexreci.flato, Chequexreci.NroOrdenPago, Chequexreci.NroInterno " & _
-          " From Chequexreci WHERE (((Chequexreci.Utilizado)='N') AND ((Chequexreci.Tipo)='Terceros')  AND ((Chequexreci.flato) = " & Me.lblflato.BorderStyle & " )  AND ((Chequexreci.NroInterno)=  " & CLng(Me.txtnrointerno.Text) & ")) " & _
-          " ORDER BY Chequexreci.NroCheque, Chequexreci.FechaPagDif "
-    
-    
-    
-    
-Else
-    
-    sql = " SELECT Chequexreci.ID, Chequexreci.Fecha, Chequexreci.FechaPagDif, Chequexreci.NroCheque, Chequexreci.Banco, Chequexreci.Importe, Chequexreci.Utilizado, Chequexreci.Tipo, Chequexreci.CargaInicial, Chequexreci.AQuien, Chequexreci.FechaSalida, Chequexreci.OrdPago, Chequexreci.flato, Chequexreci.NroOrdenPago " & _
-          " From Chequexreci " & _
-          " Where (((Chequexreci.Utilizado) = 'N') And ((Chequexreci.Tipo) = 'Terceros') And ((Chequexreci.flato) = " & Me.lblflato.BorderStyle & " )) " & _
-          " ORDER BY Chequexreci.NroCheque , Chequexreci.FechaPagDif "
-
+    sql = " AND c.NroCheque LIKE  '%" & Me.Text1.Text & "%'"
 End If
 
-
+     
+sql = " SELECT c.Id, e.Descripcion as estado, c.Fecha, c.FechaPagDif, c.NroCheque, c.Banco, c.Importe, c.Utilizado, c.Tipo, c.CargaInicial, c.AQuien  " & _
+      ", c.FechaSalida, c.OrdPago, c.flato, c.NroOrdenPago, c.NroSuc, c.NroReci, c.FechaRecibo, c.IDrecibo, c.cuit  " & _
+      " FROM Chequexreci c  " & _
+            " INNER JOIN Cheq_Mov m ON c.ID = m.IdCheque " & _
+            " INNER JOIN Cheq_Estados e ON e.ID = m.IdEstado " & _
+            " WHERE m.IdEstado = 1 AND m.Id = (SELECT MAX(Id) FROM Cheq_Mov  WHERE IdCheque = c.ID)  " & _
+            " AND c.flato = " & Me.lblflato.BorderStyle & _
+            IIf(Len(Trim$(sql)) > 0, sql, "") & _
+            " ORDER BY c.NroCheque, c.FechaPagDif "
 
     rs.Open sql, conn, adLockOptimistic
 
@@ -854,12 +832,15 @@ End If
         ListView1.ListItems.Clear
         Do While Not rs.EOF
             ListView1.ListItems.Add , , ""
-            ListView1.ListItems(indice).SubItems(1) = rs.Fields("ID").Value
-            ListView1.ListItems(indice).SubItems(2) = rs.Fields("Fecha").Value
-            ListView1.ListItems(indice).SubItems(3) = rs.Fields("FechaPagDif").Value
-            ListView1.ListItems(indice).SubItems(4) = rs.Fields("NroCheque").Value
-            ListView1.ListItems(indice).SubItems(5) = rs.Fields("Banco").Value
-            ListView1.ListItems(indice).SubItems(6) = Format(rs.Fields("Importe").Value, fmtIMPORTE2)
+            ListView1.ListItems(indice).SubItems(1) = rs.Fields!Id
+            ListView1.ListItems(indice).SubItems(2) = rs.Fields!Tipo
+            ListView1.ListItems(indice).SubItems(3) = rs.Fields!FechaRecibo & " " & rs.Fields!NroSuc & " - " & rs.Fields!NroReci
+            ListView1.ListItems(indice).SubItems(4) = rs.Fields!fecha
+            ListView1.ListItems(indice).SubItems(5) = rs.Fields!FechaPagDif
+            ListView1.ListItems(indice).SubItems(6) = rs.Fields!NroCheque
+            ListView1.ListItems(indice).SubItems(7) = rs.Fields!CUIT
+            ListView1.ListItems(indice).SubItems(8) = rs.Fields!Banco
+            ListView1.ListItems(indice).SubItems(9) = Format(rs.Fields!Importe, fmtIMPORTE2)
             rs.MoveNext
             indice = indice + 1
         Loop
@@ -869,17 +850,10 @@ End If
         ListView1.ListItems.Clear
     End If
     
-    
-    MousePointer = vbDefault
+
+MousePointer = vbDefault
 
        
-
-
-
-
-
-
-
 End Sub
 
 
@@ -953,7 +927,7 @@ Dim curTemp As Currency
 
 If Me.ComboTipo.Text = "Propio" Then
         
-        If Len(RTrim(TextFechaPagDif.Text)) = 0 Or Len(RTrim(textFecha.Text)) = 0 Or Len(RTrim(Me.txtnrocheque.Text)) = 0 Or Len(RTrim(lblcodbanco.Caption)) = 0 Or Val(TextImporte.Text) = 0 Or Val(Me.cmbctabria.Text) = 0 Then
+        If Len(RTrim(TextFechaPagDif.Text)) = 0 Or Len(RTrim(textfecha.Text)) = 0 Or Len(RTrim(Me.txtnrocheque.Text)) = 0 Or Len(RTrim(lblcodbanco.Caption)) = 0 Or Val(TextImporte.Text) = 0 Or Val(Me.cmbctabria.Text) = 0 Then
             Beep
             MsgBox "Faltan datos al cheque...", vbOKOnly + vbExclamation, "Atención"
             Exit Sub
@@ -971,42 +945,42 @@ If Me.ComboTipo.Text = "Propio" Then
         
         
         With frmordpago
-            .gridcheques.Rows = .gridcheques.Rows + 1
-            .gridcheques.Row = .gridcheques.Rows - 1
-            .gridcheques.Col = 0
-            .gridcheques.Text = 0
-            .gridcheques.Col = 1
-            .gridcheques.Text = textFecha.Text
-            .gridcheques.Col = 2
-            .gridcheques.Text = TextFechaPagDif.Text
+            .GridCheques.Rows = .GridCheques.Rows + 1
+            .GridCheques.Row = .GridCheques.Rows - 1
+            .GridCheques.Col = 0
+            .GridCheques.Text = 0
+            .GridCheques.Col = 1
+            .GridCheques.Text = textfecha.Text
+            .GridCheques.Col = 2
+            .GridCheques.Text = TextFechaPagDif.Text
             
-            .gridcheques.Col = 3
+            .GridCheques.Col = 3
             '.gridcheques.Text = Me.cmbctabria.Text
-            .gridcheques.Text = Me.txtnrocheque.Text
+            .GridCheques.Text = Me.txtnrocheque.Text
             
-            .gridcheques.ColAlignment(3) = 1
+            .GridCheques.ColAlignment(3) = 1
             
-            .gridcheques.Col = 4
-            .gridcheques.Text = Me.lblnombrebanco.Caption
-            .gridcheques.ColAlignment(4) = 1
+            .GridCheques.Col = 4
+            .GridCheques.Text = Me.lblnombrebanco.Caption
+            .GridCheques.ColAlignment(4) = 1
             
-            .gridcheques.Col = 5
-            .gridcheques.Text = Format(TextImporte.Text, fmtIMPORTE2)
-            .gridcheques.ColAlignment(5) = 7
+            .GridCheques.Col = 5
+            .GridCheques.Text = Format(TextImporte.Text, fmtIMPORTE2)
+            .GridCheques.ColAlignment(5) = 7
             
-            .gridcheques.Col = 6
-            .gridcheques.Text = ComboTipo.Text
+            .GridCheques.Col = 6
+            .GridCheques.Text = ComboTipo.Text
             
-            .gridcheques.Col = 8
-            .gridcheques.Text = cmbctabria.Text
-            
-            
-            .gridcheques.Col = 9
-            .gridcheques.Text = Me.idbanco.Caption
+            .GridCheques.Col = 8
+            .GridCheques.Text = cmbctabria.Text
             
             
-            .gridcheques.Col = 10
-            .gridcheques.Text = Me.idctabanco.Caption
+            .GridCheques.Col = 9
+            .GridCheques.Text = Me.idbanco.Caption
+            
+            
+            .GridCheques.Col = 10
+            .GridCheques.Text = Me.idctabanco.Caption
         
         
         
@@ -1023,40 +997,40 @@ ElseIf Me.ComboTipo.Text = "Terceros" Then
         'sql = "select * from chequexreci where NroCheque='" & grdcheques.TextMatrix(grdcheques.Row, 3) & "'"
         If Me.ListView1.ListItems(i).Checked = True Then
             estax = False
-            For i2 = 1 To frmordpago.gridcheques.Rows - 1
-                If frmordpago.gridcheques.TextMatrix(i2, 0) = Me.ListView1.ListItems(i).SubItems(1) Then
+            For i2 = 1 To frmordpago.GridCheques.Rows - 1
+                If frmordpago.GridCheques.TextMatrix(i2, 0) = Me.ListView1.ListItems(i).SubItems(1) Then
                     estax = True
                 End If
             Next i2
             If estax = False Then
                 With frmordpago
-                    .gridcheques.Rows = .gridcheques.Rows + 1
-                    .gridcheques.Row = .gridcheques.Rows - 1
-                    .gridcheques.Col = 0
-                    .gridcheques.Text = ListView1.ListItems(i).ListSubItems(1).Text
-                    .gridcheques.Col = 1
-                    .gridcheques.Text = ListView1.ListItems(i).ListSubItems(2).Text  'ListView1.SelectedItem.SubItems(2)
+                    .GridCheques.Rows = .GridCheques.Rows + 1
+                    .GridCheques.Row = .GridCheques.Rows - 1
+                    .GridCheques.Col = 0
+                    .GridCheques.Text = ListView1.ListItems(i).ListSubItems(1).Text
+                    .GridCheques.Col = 1
+                    .GridCheques.Text = ListView1.ListItems(i).ListSubItems(2).Text  'ListView1.SelectedItem.SubItems(2)
         
-                    .gridcheques.Col = 2
-                    .gridcheques.Text = ListView1.ListItems(i).ListSubItems(3).Text  ' ListView1.SelectedItem.SubItems(3)
+                    .GridCheques.Col = 2
+                    .GridCheques.Text = ListView1.ListItems(i).ListSubItems(3).Text  ' ListView1.SelectedItem.SubItems(3)
         
-                    .gridcheques.Col = 3
-                    .gridcheques.Text = ListView1.ListItems(i).ListSubItems(4).Text   'ListView1.SelectedItem.SubItems(4)
-                    .gridcheques.ColAlignment(3) = 1
+                    .GridCheques.Col = 3
+                    .GridCheques.Text = ListView1.ListItems(i).ListSubItems(4).Text   'ListView1.SelectedItem.SubItems(4)
+                    .GridCheques.ColAlignment(3) = 1
 
-                    .gridcheques.Col = 4
-                    .gridcheques.Text = ListView1.ListItems(i).ListSubItems(5).Text    'ListView1.SelectedItem.SubItems(5)
-                    .gridcheques.ColAlignment(4) = 1
+                    .GridCheques.Col = 4
+                    .GridCheques.Text = ListView1.ListItems(i).ListSubItems(5).Text    'ListView1.SelectedItem.SubItems(5)
+                    .GridCheques.ColAlignment(4) = 1
         
-                    .gridcheques.Col = 5
-                    .gridcheques.Text = Format(ListView1.ListItems(i).ListSubItems(6).Text, fmtIMPORTE2)                 ' Format(ListView1.SelectedItem.SubItems(6), fmtIMPORTE2)
-                    .gridcheques.ColAlignment(5) = 7
+                    .GridCheques.Col = 5
+                    .GridCheques.Text = Format(ListView1.ListItems(i).ListSubItems(6).Text, fmtIMPORTE2)                 ' Format(ListView1.SelectedItem.SubItems(6), fmtIMPORTE2)
+                    .GridCheques.ColAlignment(5) = 7
         
-                    .gridcheques.Col = 6
-                    .gridcheques.Text = "Terceros"
+                    .GridCheques.Col = 6
+                    .GridCheques.Text = "Terceros"
             
-                    .gridcheques.Col = 8
-                    .gridcheques.Text = ""
+                    .GridCheques.Col = 8
+                    .GridCheques.Text = ""
                 End With
             End If
         End If
@@ -1105,7 +1079,7 @@ Private Sub txtnrocheque_KeyPress(KeyAscii As Integer)
 
 If KeyAscii = 13 Then
     KeyAscii = 0
-    textFecha.SetFocus
+    textfecha.SetFocus
     
 
 End If

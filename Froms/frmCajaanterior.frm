@@ -6,13 +6,13 @@ Begin VB.Form frmCajaPlanilla2
    ClientHeight    =   11340
    ClientLeft      =   1515
    ClientTop       =   2430
-   ClientWidth     =   23175
+   ClientWidth     =   13770
    ControlBox      =   0   'False
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
    ScaleHeight     =   11340
-   ScaleWidth      =   23175
+   ScaleWidth      =   13770
    Begin VB.TextBox txtSaldoInical 
       Alignment       =   1  'Right Justify
       Height          =   315
@@ -52,7 +52,7 @@ Begin VB.Form frmCajaPlanilla2
          Strikethrough   =   0   'False
       EndProperty
       Height          =   975
-      Left            =   10560
+      Left            =   12600
       Picture         =   "frmCajaanterior.frx":0000
       Style           =   1  'Graphical
       TabIndex        =   7
@@ -71,7 +71,7 @@ Begin VB.Form frmCajaPlanilla2
          Strikethrough   =   0   'False
       EndProperty
       Height          =   975
-      Left            =   8640
+      Left            =   10680
       Picture         =   "frmCajaanterior.frx":0442
       Style           =   1  'Graphical
       TabIndex        =   11
@@ -79,13 +79,13 @@ Begin VB.Form frmCajaPlanilla2
       Width           =   975
    End
    Begin MSFlexGridLib.MSFlexGrid Grd 
-      Height          =   4695
+      Height          =   9375
       Left            =   120
       TabIndex        =   5
       Top             =   1080
-      Width           =   19455
-      _ExtentX        =   34316
-      _ExtentY        =   8281
+      Width           =   13455
+      _ExtentX        =   23733
+      _ExtentY        =   16536
       _Version        =   393216
       Rows            =   3
       FixedCols       =   0
@@ -131,7 +131,7 @@ Begin VB.Form frmCajaPlanilla2
          Strikethrough   =   0   'False
       EndProperty
       Height          =   975
-      Left            =   9600
+      Left            =   11640
       Picture         =   "frmCajaanterior.frx":0884
       Style           =   1  'Graphical
       TabIndex        =   1
@@ -140,9 +140,9 @@ Begin VB.Form frmCajaPlanilla2
    End
    Begin VB.Label lblflato 
       Height          =   495
-      Left            =   120
+      Left            =   0
       TabIndex        =   13
-      Top             =   7920
+      Top             =   10800
       Width           =   1935
    End
    Begin VB.Label Label1 
@@ -165,9 +165,9 @@ Begin VB.Form frmCajaPlanilla2
       Alignment       =   1  'Right Justify
       Caption         =   "..."
       Height          =   255
-      Left            =   600
+      Left            =   2280
       TabIndex        =   6
-      Top             =   9000
+      Top             =   11040
       Width           =   4095
    End
    Begin VB.Label Label5 
@@ -277,8 +277,8 @@ End Sub
 
 Private Sub chkCajaChica_Click()
     If Me.chkCajaChica.Value = 1 Then
-        txtDesde.Text = Format(Now(), KFECHA)
-        txtHasta.Text = Format(Now(), KFECHA)
+        txtdesde.Text = Format(Now(), KFECHA)
+        txthasta.Text = Format(Now(), KFECHA)
     End If
     'txtDesde.Enabled = (Me.chkCajaChica.Value = 0)
     'txtHasta.Enabled = (Me.chkCajaChica.Value = 0)
@@ -286,12 +286,12 @@ Private Sub chkCajaChica_Click()
 End Sub
 
 Private Sub cmdConsultar_Click()
-    If Not IsDate(txtDesde.Text) Or Not IsDate(txtHasta.Text) Then
+    If Not IsDate(txtdesde.Text) Or Not IsDate(txthasta.Text) Then
         MsgBox "Ingrese dos fechas validas.", vbExclamation
         Exit Sub
     End If
 
-    If DateValue(txtDesde.Text) > DateValue(txtHasta.Text) Then
+    If DateValue(txtdesde.Text) > DateValue(txthasta.Text) Then
         MsgBox "La fecha inicial debe ser anterior o igual a la final.", vbExclamation
         Exit Sub
     End If
@@ -313,9 +313,9 @@ Private Sub Form_Activate()
     If lFirstActivate Then
         lFirstActivate = False
         Call InitGrid
-        txtDesde.Text = Format(Now(), KFECHA)  '"01/" & Format(Now(), "MM/YYYY")
-        txtHasta.Text = Format(Now(), KFECHA)
-        txtDesde.TabIndex = 0
+        txtdesde.Text = Format(Now(), KFECHA)  '"01/" & Format(Now(), "MM/YYYY")
+        txthasta.Text = Format(Now(), KFECHA)
+        txtdesde.TabIndex = 0
     End If
 End Sub
 
@@ -334,7 +334,7 @@ Me.Caption = "Caja Financiera - Flato " & Principal.lblflato.BorderStyle
 Call CenterWin(Me)
 lFirstActivate = True
 
-    btnImprimir.Enabled = False
+    BtnImprimir.Enabled = False
     Call PieDeFormulario(Me)
 End Sub
 
@@ -355,11 +355,11 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub txtDesde_KeyPress(KeyAscii As Integer)
-    KeyAscii = fmtFecha(txtDesde, KeyAscii)
+    KeyAscii = fmtFecha(txtdesde, KeyAscii)
 End Sub
 
 Private Sub txtHasta_KeyPress(KeyAscii As Integer)
-    KeyAscii = fmtFecha(txtHasta, KeyAscii)
+    KeyAscii = fmtFecha(txthasta, KeyAscii)
 End Sub
 
 Sub InitGrid()
@@ -417,7 +417,7 @@ Private Sub ConsultarMovimientos()
     lInProcces = True
     MousePointer = vbHourglass
     lblEstado.Caption = "Consultando movimientos registrados..."
-    btnImprimir.Enabled = False
+    BtnImprimir.Enabled = False
 
     Call InitGrid
     'Call ResetTotales
@@ -428,8 +428,8 @@ Private Sub ConsultarMovimientos()
         Set .ActiveConnection = conn
         .CommandType = adCmdStoredProc
         .CommandText = "dbo.sp_caja_financiera_consultar"
-        .Parameters.Append .CreateParameter("@Desde", adDBDate, adParamInput, , DateValue(txtDesde.Text))
-        .Parameters.Append .CreateParameter("@Hasta", adDBDate, adParamInput, , DateValue(txtHasta.Text))
+        .Parameters.Append .CreateParameter("@Desde", adDBDate, adParamInput, , DateValue(txtdesde.Text))
+        .Parameters.Append .CreateParameter("@Hasta", adDBDate, adParamInput, , DateValue(txthasta.Text))
         .Parameters.Append .CreateParameter("@Flato", adInteger, adParamInput, , lblflato.BorderStyle)
         Set movimientos = .Execute
     End With
@@ -470,7 +470,7 @@ Private Sub ConsultarMovimientos()
     Loop
  
     
-    If Fila > 1 Then btnImprimir.Enabled = True
+    If Fila > 1 Then BtnImprimir.Enabled = True
      'lblEstado.Caption = "Movimientos registrados. Flato: " & lblflato.BorderStyle
     GoTo CerrarConsulta
 
@@ -541,7 +541,7 @@ Private Sub ConsultarMovimientosNEW()
     MousePointer = vbHourglass
 
     lblEstado.Caption = "Consultando movimientos registrados..."
-    btnImprimir.Enabled = False
+    BtnImprimir.Enabled = False
 
     Call InitGrid
     'Call ResetTotales
@@ -553,8 +553,8 @@ Private Sub ConsultarMovimientosNEW()
         .CommandType = adCmdStoredProc
         .CommandText = "dbo.sp_caja_financiera_consultar"
 
-        .Parameters.Append .CreateParameter("@Desde", adDBDate, adParamInput, , DateValue(txtDesde.Text))
-        .Parameters.Append .CreateParameter("@Hasta", adDBDate, adParamInput, , DateValue(txtHasta.Text))
+        .Parameters.Append .CreateParameter("@Desde", adDBDate, adParamInput, , DateValue(txtdesde.Text))
+        .Parameters.Append .CreateParameter("@Hasta", adDBDate, adParamInput, , DateValue(txthasta.Text))
         .Parameters.Append .CreateParameter("@Flato", adInteger, adParamInput, , lblflato.BorderStyle)
 
         Set movimientos = .Execute
@@ -672,7 +672,7 @@ Private Sub ConsultarMovimientosNEW()
 
     Next i
 
-    btnImprimir.Enabled = (Fila > 1)
+    BtnImprimir.Enabled = (Fila > 1)
 
     GoTo CerrarConsulta
 
@@ -710,5 +710,207 @@ Private Function NumSeguro(ByVal v As Variant) As Double
     NumSeguro = 0
     If IsNumeric(v) Then NumSeguro = CDbl(v)
 End Function
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Private Sub ConsultarMovimientosNEW2()
+
+    Dim cmd As ADODB.Command
+    Dim movimientos As ADODB.Recordset
+    Dim totales As ADODB.Recordset
+
+    Dim ArrMov() As tMovimiento
+    Dim ArrTot() As ttotal
+
+    Dim CantMov As Long
+    Dim CantTot As Long
+
+    Dim Fila As Long
+    Dim i As Long
+
+    Dim mensaje As String
+
+    On Error GoTo ErrorConsulta
+
+    lInProcces = True
+    MousePointer = vbHourglass
+
+    lblEstado.Caption = "Consultando movimientos registrados..."
+    BtnImprimir.Enabled = False
+
+    Call InitGrid
+    'Call ResetTotales
+
+    Set cmd = New ADODB.Command
+
+    With cmd
+        Set .ActiveConnection = conn
+        .CommandType = adCmdStoredProc
+        .CommandText = "dbo.sp_caja_financiera_consultar"
+
+        .Parameters.Append .CreateParameter("@Desde", adDBDate, adParamInput, , DateValue(txtdesde.Text))
+        .Parameters.Append .CreateParameter("@Hasta", adDBDate, adParamInput, , DateValue(txthasta.Text))
+        .Parameters.Append .CreateParameter("@Flato", adInteger, adParamInput, , lblflato.BorderStyle)
+
+        Set movimientos = .Execute
+    End With
+
+    '=========================
+    'GUARDAR MOVIMIENTOS
+    '=========================
+
+    CantMov = -1
+
+    Do Until movimientos.EOF
+
+        CantMov = CantMov + 1
+
+        ReDim Preserve ArrMov(CantMov)
+
+        With ArrMov(CantMov)
+
+            .FechaEfectiva = movimientos!FechaEfectiva
+            .Origen = movimientos!Origen
+            .NumeroComprobante = movimientos!NumeroComprobante
+            .Concepto = movimientos!Concepto
+            .MedioFinanciero = movimientos!MedioFinanciero
+            .Entrada = NumSeguro(movimientos!Entrada)
+            .Salida = NumSeguro(movimientos!Salida)
+            .saldo = NumSeguro(movimientos!saldo)
+
+        End With
+
+        movimientos.MoveNext
+
+    Loop
+
+    '=========================
+    'LEER TOTALES
+    '=========================
+
+    Set totales = movimientos.NextRecordset
+
+    CantTot = -1
+
+    Do Until totales.EOF
+
+        CantTot = CantTot + 1
+
+        ReDim Preserve ArrTot(CantTot)
+
+        With ArrTot(CantTot)
+
+            .MedioFinanciero = totales!MedioFinanciero
+            .SaldoInicial = NumSeguro(totales!SaldoInicial)
+            .Entradas = NumSeguro(totales!Entradas)
+            .Salidas = NumSeguro(totales!Salidas)
+            .SaldoFinal = NumSeguro(totales!SaldoFinal)
+
+        End With
+
+        totales.MoveNext
+
+    Loop
+
+    '=========================
+    'CARGAR GRID
+    '=========================
+
+    Fila = 1
+
+    'SALDOS INICIALES
+
+    For i = 0 To CantTot
+
+        If Grd.Rows <= Fila Then Grd.Rows = Fila + 1
+
+        Grd.TextMatrix(Fila, 3) = "Saldo Inicial"
+        Grd.TextMatrix(Fila, 4) = ArrTot(i).MedioFinanciero
+        Grd.TextMatrix(Fila, 7) = Format(ArrTot(i).SaldoInicial, fmtIMPORTE2)
+
+        Fila = Fila + 1
+
+    Next i
+
+    'MOVIMIENTOS
+
+    For i = 0 To CantMov
+
+        If Grd.Rows <= Fila Then Grd.Rows = Fila + 1
+
+        Grd.TextMatrix(Fila, 0) = Format(ArrMov(i).FechaEfectiva, KFECHA)
+        Grd.TextMatrix(Fila, 1) = ArrMov(i).Origen
+        Grd.TextMatrix(Fila, 2) = ArrMov(i).NumeroComprobante
+        Grd.TextMatrix(Fila, 3) = ArrMov(i).Concepto
+        Grd.TextMatrix(Fila, 4) = ArrMov(i).MedioFinanciero
+        Grd.TextMatrix(Fila, 5) = Format(ArrMov(i).Entrada, fmtIMPORTE2)
+        Grd.TextMatrix(Fila, 6) = Format(ArrMov(i).Salida, fmtIMPORTE2)
+        Grd.TextMatrix(Fila, 7) = Format(ArrMov(i).saldo, fmtIMPORTE2)
+
+        Fila = Fila + 1
+
+    Next i
+
+    'TOTALES DEL PERIODO
+
+    For i = 0 To CantTot
+
+        If Grd.Rows <= Fila Then Grd.Rows = Fila + 1
+
+        Grd.TextMatrix(Fila, 3) = "Totales del período"
+        Grd.TextMatrix(Fila, 4) = ArrTot(i).MedioFinanciero
+        Grd.TextMatrix(Fila, 5) = Format(ArrTot(i).Entradas, fmtIMPORTE2)
+        Grd.TextMatrix(Fila, 6) = Format(ArrTot(i).Salidas, fmtIMPORTE2)
+        Grd.TextMatrix(Fila, 7) = Format(ArrTot(i).SaldoFinal, fmtIMPORTE2)
+
+        Fila = Fila + 1
+
+    Next i
+
+    BtnImprimir.Enabled = (Fila > 1)
+
+    GoTo CerrarConsulta
+
+ErrorConsulta:
+
+    mensaje = Err.Description
+
+    Call InitGrid
+
+    lblEstado.Caption = "No se pudo consultar Caja."
+
+    MsgBox mensaje, vbExclamation
+
+CerrarConsulta:
+
+    On Error Resume Next
+
+    If Not totales Is Nothing Then
+        If totales.State <> adStateClosed Then totales.Close
+    End If
+
+    If Not movimientos Is Nothing Then
+        If movimientos.State <> adStateClosed Then movimientos.Close
+    End If
+
+    MousePointer = vbNormal
+
+    lInProcces = False
+
+End Sub
+
 
 

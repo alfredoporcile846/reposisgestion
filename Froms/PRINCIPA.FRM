@@ -131,7 +131,7 @@ Begin VB.Form Principal
             Style           =   6
             Object.Width           =   5292
             MinWidth        =   5292
-            TextSave        =   "22/11/2026"
+            TextSave        =   "24/11/2026"
          EndProperty
       EndProperty
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
@@ -381,6 +381,7 @@ Begin VB.Form Principal
          Begin VB.Menu movdecaja 
             Caption         =   "&Movimientos de caja"
             Enabled         =   0   'False
+            Visible         =   0   'False
          End
       End
    End
@@ -862,7 +863,6 @@ End Sub
 Private Sub Form_Activate()
     If lFirstActivate Then
         lFirstActivate = False
-        Me.Caption = Me.Caption & " " & oEmpp.RazonSocial
     End If
 End Sub
 

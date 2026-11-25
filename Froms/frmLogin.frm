@@ -4,10 +4,10 @@ Begin VB.Form frmLogin
    ClientHeight    =   2070
    ClientLeft      =   120
    ClientTop       =   465
-   ClientWidth     =   5775
+   ClientWidth     =   5745
    LinkTopic       =   "Form1"
    ScaleHeight     =   2070
-   ScaleWidth      =   5775
+   ScaleWidth      =   5745
    StartUpPosition =   3  'Windows Default
    Begin VB.ComboBox cmbUsuario 
       Height          =   315
@@ -112,7 +112,9 @@ Dim conn As ADODB.Connection
     lOk = False
 
     Call CenterWin(Me)
-
+    
+    'La clave de Admin es gestion
+    
 End Sub
 
 Private Sub btnOk_Click()
@@ -147,9 +149,9 @@ Dim sPuesto As String
         Exit Sub
     End If
 
-    nIdUser = Val(rs!IdUser & "")
+    nIdUser = Val(rs!idUser & "")
     sClaveDB = rs!Password & ""
-    nIdPuesto = Val(rs!IdPuesto & "")
+    nIdPuesto = Val(rs!idPuesto & "")
     rs.Close
 
     ' Clave encriptada con CodificarClave (LoadUser.bas).

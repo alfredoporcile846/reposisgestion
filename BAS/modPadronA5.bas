@@ -61,9 +61,6 @@ Private Const URL_PADRON As String = _
 Private Const NAMESPACE_PADRON As String = _
     "http://a5.soap.ws.server.puc.sr/"
 
-' CUIT del titular del certificado.
-Private Const CUIT_REPRESENTADA As String = "30711541795"
-
 
 ' ============================================================
 ' FUNCION PRINCIPAL
@@ -92,7 +89,10 @@ Public Function ConsultarPadronA5( _
 
     Dim xmlSOAP As String
     Dim respuesta As String
-
+    
+    Dim oEmp As CEmpresas
+    Dim CUIT_REPRESENTADA As String
+    
     Dim http As Object
     Dim xml As Object
     Dim nodo As Object
@@ -103,7 +103,20 @@ Public Function ConsultarPadronA5( _
 
     respuestaXML = ""
     mensaje = ""
-
+    
+    
+    Set oEmp = New CEmpresas
+    oEmp.Cargar
+    CUIT_REPRESENTADA = Trim$(oEmp.CuitSinGuiones)
+    Set oEmp = Nothing
+    
+    
+    If Not CUIT_REPRESENTADA Like String$(11, "#") Then
+        MsgBox "La CUIT de la empresa configurada no es válida.", _
+           vbExclamation, "Consulta padrón ARCA"
+        Exit Function
+    End If
+    
     ' --------------------------------------------------------
     ' 1. Limpiar y validar el CUIT
     ' --------------------------------------------------------
@@ -326,12 +339,20 @@ Public Function ConsultarPadronA5Datos( _
 
     Dim xmlRespuesta As String
     Dim resultado As Boolean
+    
 
+    
     Dim xml As Object
     Dim nodo As Object
     Dim nodoDomicilio As Object
 
     ConsultarPadronA5Datos = False
+    
+    
+    
+    
+    
+    
 
     ' --------------------------------------------------------
     ' 1. Inicializar la estructura

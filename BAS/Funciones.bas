@@ -1010,20 +1010,29 @@ Public Function RegistrarMovimientoCheque( _
         ByVal IdEstado As Integer) As Boolean
 
     On Error GoTo ErrorHandler
+    
+    
+    Dim conn As ADODB.Connection
+    Set conn = New ADODB.Connection
+    'Dim rs As ADODB.Recordset
+    'Set rs = New ADODB.Recordset
+    conn.ConnectionString = Connect
+    conn.Open
+    
+    
 
     Dim cmd As ADODB.Command
-
     Set cmd = New ADODB.Command
 
     With cmd
-        .ActiveConnection = cmd
+        Set .ActiveConnection = conn
 
         .CommandType = adCmdStoredProc
         .CommandText = "sp_Cheq_Mov_Alta"
 
         .Parameters.Append .CreateParameter("@IdCheque", adInteger, adParamInput, , idcheque)
         .Parameters.Append .CreateParameter("@TipoCheq", adInteger, adParamInput, , TipoCheq)
-        .Parameters.Append .CreateParameter("@Fec_Mov", adDBTimeStamp, adParamInput, , FechaMov)
+        .Parameters.Append .CreateParameter("@Fec_Mov", adDate, adParamInput, , FechaMov)
         .Parameters.Append .CreateParameter("@IdOperacion", adInteger, adParamInput, , IdOperacion)
         .Parameters.Append .CreateParameter("@IdEstado", adInteger, adParamInput, , IdEstado)
 
@@ -1033,7 +1042,8 @@ Public Function RegistrarMovimientoCheque( _
     RegistrarMovimientoCheque = True
 
     Set cmd = Nothing
-
+    conn.Close
+    
     Exit Function
 
 ErrorHandler:
@@ -1043,13 +1053,6 @@ ErrorHandler:
     MsgBox Err.Description, vbExclamation, "Registrar Movimiento Cheque"
 
 End Function
-
-
-
-
-
-
-
 
 
 

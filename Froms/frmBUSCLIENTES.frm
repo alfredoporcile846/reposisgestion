@@ -4,22 +4,29 @@ Object = "{CDE57A40-8B86-11D0-B3C6-00A0C90AEA82}#1.0#0"; "MSDATGRD.OCX"
 Begin VB.Form frmBUSCLIENTES 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Busqueda de clientes"
-   ClientHeight    =   7950
+   ClientHeight    =   7740
    ClientLeft      =   6015
    ClientTop       =   1275
-   ClientWidth     =   8280
+   ClientWidth     =   8505
    Icon            =   "frmBUSCLIENTES.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   7950
-   ScaleWidth      =   8280
+   ScaleHeight     =   7740
+   ScaleWidth      =   8505
    Begin VB.Frame Frame2 
-      Height          =   1095
+      Height          =   1455
       Left            =   0
       TabIndex        =   3
       Top             =   0
-      Width           =   8175
+      Width           =   8295
+      Begin VB.TextBox txtCUIT 
+         Height          =   285
+         Left            =   120
+         TabIndex        =   10
+         Top             =   1080
+         Width           =   2295
+      End
       Begin VB.CommandButton btnBuscar 
          Caption         =   "Buscar"
          Height          =   705
@@ -52,6 +59,24 @@ Begin VB.Form frmBUSCLIENTES
          TabIndex        =   0
          Top             =   480
          Width           =   1215
+      End
+      Begin VB.Label Label1 
+         AutoSize        =   -1  'True
+         Caption         =   "CUIT/CUIL:"
+         BeginProperty Font 
+            Name            =   "MS Sans Serif"
+            Size            =   9.75
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         Height          =   240
+         Left            =   120
+         TabIndex        =   11
+         Top             =   840
+         Width           =   1155
       End
       Begin VB.Label Label10 
          AutoSize        =   -1  'True
@@ -102,21 +127,21 @@ Begin VB.Form frmBUSCLIENTES
          Strikethrough   =   0   'False
       EndProperty
       Height          =   705
-      Left            =   7200
+      Left            =   7440
       Picture         =   "frmBUSCLIENTES.frx":1C1A
       Style           =   1  'Graphical
       TabIndex        =   2
-      Top             =   6480
+      Top             =   6840
       Width           =   900
    End
    Begin MSDataGridLib.DataGrid DataGrid1 
-      Height          =   5175
+      Height          =   5295
       Left            =   0
       TabIndex        =   8
-      Top             =   1200
-      Width           =   8175
-      _ExtentX        =   14420
-      _ExtentY        =   9128
+      Top             =   1440
+      Width           =   8295
+      _ExtentX        =   14631
+      _ExtentY        =   9340
       _Version        =   393216
       AllowUpdate     =   0   'False
       HeadLines       =   1
@@ -227,9 +252,9 @@ Begin VB.Form frmBUSCLIENTES
       DataField       =   "ID"
       DataSource      =   "AdoControlBus"
       Height          =   255
-      Left            =   240
+      Left            =   0
       TabIndex        =   9
-      Top             =   6480
+      Top             =   6840
       Visible         =   0   'False
       Width           =   2175
    End
@@ -262,7 +287,7 @@ Call Busquedadatos
 
 End Sub
 
-Private Sub BtnSalir_Click()
+Private Sub btnSalir_Click()
     Unload Me
 End Sub
 
@@ -295,7 +320,12 @@ Private Function Busquedadatos()
     
     If Len(Trim$(Me.txtBusDescripcion.Text)) > 0 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", "")
-        ssql = ssql & " Clientes.Razonsoc LIKE   '" & Trim$(Me.txtBusDescripcion.Text) & "'  "
+        ssql = ssql & " Clientes.Razonsoc LIKE '%" & Trim$(Me.txtBusDescripcion.Text) & "%'  "
+    End If
+    
+    If Len(Trim$(Me.txtCuit.Text)) > 0 Then
+        ssql = IIf(Len(ssql) > 0, ssql & " AND ", "")
+        ssql = ssql & " Clientes.Cuit LIKE   '%" & Me.txtCuit.Text & "%'  "
     End If
     
     
@@ -304,17 +334,9 @@ Private Function Busquedadatos()
                                     IIf(Principal.lblflato.BorderStyle = 0, Connect, ConnectPRUEBA)
 
     
-    AdoControlBus.RecordSource = " SELECT Clientes.id, Clientes.CodCli as Codigo , Clientes.Razonsoc as Nombre " & _
+    AdoControlBus.RecordSource = " SELECT Clientes.id, Clientes.CodCli as Codigo , Clientes.Razonsoc as Nombre , cuit  " & _
                                  " From Clientes Where  Clientes.Activo = 1   " & IIf(Len(ssql) > 0, " AND " & ssql, "") & "   ORDER BY Clientes.Razonsoc "
 
-    
-    
-    
-    
-    
-    
-    
-    
     
     
     AdoControlBus.Refresh
@@ -322,7 +344,7 @@ Private Function Busquedadatos()
     DataGrid1.Columns(0).Width = 0 ' iD
     DataGrid1.Columns(1).Width = 1500 ' codigo
     DataGrid1.Columns(2).Width = 5000  ' Descripcion
-    'DataGrid1.Columns(3).Width = 0   ' Unidad
+    DataGrid1.Columns(3).Width = 1200    ' Unidad
     'DataGrid1.Columns(4).Width = 0   ' localidad
     
     MousePointer = vbNormal
@@ -339,10 +361,11 @@ End Function
 
 
 Private Sub Command1_Click()
+
 txtBusCodigo.Text = ""
 txtBusDescripcion.Text = ""
+txtCuit.Text = ""
 'Call cargotipos
-
 Call Busquedadatos
 
 
