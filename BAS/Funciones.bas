@@ -1003,7 +1003,7 @@ End Function
 
 
 Public Function RegistrarMovimientoCheque( _
-        ByVal idcheque As Long, _
+        ByVal idCheque As Long, _
         ByVal TipoCheq As Integer, _
         ByVal FechaMov As Date, _
         ByVal IdOperacion As Long, _
@@ -1030,7 +1030,7 @@ Public Function RegistrarMovimientoCheque( _
         .CommandType = adCmdStoredProc
         .CommandText = "sp_Cheq_Mov_Alta"
 
-        .Parameters.Append .CreateParameter("@IdCheque", adInteger, adParamInput, , idcheque)
+        .Parameters.Append .CreateParameter("@IdCheque", adInteger, adParamInput, , idCheque)
         .Parameters.Append .CreateParameter("@TipoCheq", adInteger, adParamInput, , TipoCheq)
         .Parameters.Append .CreateParameter("@Fec_Mov", adDate, adParamInput, , FechaMov)
         .Parameters.Append .CreateParameter("@IdOperacion", adInteger, adParamInput, , IdOperacion)
@@ -1054,8 +1054,118 @@ ErrorHandler:
 
 End Function
 
+' Consulta exclusivamente de lectura para los comprobantes vinculados por su clave.
+Public Sub MostrarComprobanteFinanciero(ByVal cn As ADODB.Connection, ByVal clase As String, _
+    ByVal idcomprobante As Long, ByVal flato As Long)
+    
+    Dim cmd As ADODB.Command
+    Dim rs As ADODB.Recordset
+    Dim detalle As String
+
+    On Error GoTo ErrorConsulta
+    Set cmd = New ADODB.Command
+    Set cmd.ActiveConnection = cn
+    cmd.CommandType = adCmdText
+    Select Case clase
+        Case "RC"
+            cmd.CommandText = "SELECT Nrosuc AS Sucursal, NroCompbte AS Numero, Fecha, Nombre AS Entidad, " & _
+                "ImpReci AS Importe, Anulado FROM dbo.Ctacte WHERE Id = ? AND flato = ? AND Tipo = 7"
+        Case "OP"
+            cmd.CommandText = "SELECT NROSUC AS Sucursal, NUMERO AS Numero, FECHA AS Fecha, RAZONSOCIAL AS Entidad, " & _
+                "IMPRECI AS Importe, Anulado FROM dbo.altas_de_datos WHERE ID = ? AND FLATO = ? AND TIPO = 7"
+        Case Else
+            Exit Sub
+    End Select
+    cmd.Parameters.Append cmd.CreateParameter("Id", adInteger, adParamInput, , idcomprobante)
+    cmd.Parameters.Append cmd.CreateParameter("Flato", adInteger, adParamInput, , flato)
+    Set rs = cmd.Execute
+    If rs.EOF Then
+        detalle = "El comprobante ya no se encuentra en este circuito."
+    Else
+        detalle = clase & " " & TextoComprobanteFinanciero(rs!sucursal) & "-" & TextoComprobanteFinanciero(rs!Numero) & _
+            vbCrLf & "Fecha: " & TextoComprobanteFinanciero(rs!fecha) & _
+            vbCrLf & "Entidad: " & TextoComprobanteFinanciero(rs!Entidad)
+        If Not IsNull(rs!importe) Then detalle = detalle & vbCrLf & "Importe: " & Format$(rs!importe, fmtIMPORTE2)
+        If Not IsNull(rs!Anulado) Then detalle = detalle & vbCrLf & "Anulado: " & CStr(rs!Anulado)
+    End If
+    rs.Close
+    MsgBox detalle, vbInformation, "Consulta de comprobante"
+    Exit Sub
+ErrorConsulta:
+    MsgBox Err.Description, vbExclamation, "Consulta de comprobante"
+End Sub
+
+Private Function TextoComprobanteFinanciero(ByVal valor As Variant) As String
+    If Not IsNull(valor) Then TextoComprobanteFinanciero = CStr(valor)
+End Function
 
 
+Public Function ValidarCondicionVentaNCND( _
+        ByVal AsocTipo As Integer, _
+        ByVal AsocNroSuc As String, _
+        ByVal AsocNroCpte As String, _
+        ByVal CondVtaActual As String, _
+        ByVal IdCli As Integer) As Boolean
+    
+    On Error GoTo ErrorHandler
+    
+    
+    Dim conn As ADODB.Connection
+    Set conn = New ADODB.Connection
+    
+    conn.ConnectionString = Connect
+    conn.Open
+    
+    
+    Dim rs As ADODB.Recordset
+    Dim sql As String
+    Dim CondVtaOrigen As String
 
+    ValidarCondicionVentaNCND = False
+
+    sql = " SELECT CondVta " & _
+          " FROM CtaCte " & _
+          " WHERE Tipo=" & AsocTipo & _
+          " AND Nrosuc='" & Trim(AsocNroSuc) & "'" & _
+          " AND NroCompbte='" & Trim(AsocNroCpte) & "'" & _
+          " AND Autorizado = 1 " & _
+          " AND IDcliente = " & IdCli
+    
+    Set rs = New ADODB.Recordset
+    rs.Open sql, conn, adOpenForwardOnly, adLockReadOnly
+
+    If rs.EOF Then
+        MsgBox "El comprobante asociado no se encuentra, no esta autorizado,  " & vbCrLf & vbCrLf & _
+               "o no coincide con el cliente al que emite el comprobante ", _
+               vbExclamation, "Validación"
+        ValidarCondicionVentaNCND = True
+        Exit Function
+    End If
+
+    CondVtaOrigen = Trim$(rs!CondVta & "")
+
+    rs.Close
+    Set rs = Nothing
+
+    If UCase$(CondVtaOrigen) <> UCase$(Trim$(CondVtaActual)) Then
+
+        MsgBox "La condición de venta debe coincidir con la del comprobante asociado. " & vbCrLf & vbCrLf & _
+               "Comprobante asociado: " & CondVtaOrigen & vbCrLf & _
+               "Comprobante actual: " & CondVtaActual, _
+               vbExclamation, "Validación"
+        
+        ValidarCondicionVentaNCND = True
+        Exit Function
+    End If
+
+    conn.Close
+    Exit Function
+
+ErrorHandler:
+    conn.Close
+    MsgBox Err.Description, vbCritical
+    ValidarCondicionVentaNCND = False
+
+End Function
 
 

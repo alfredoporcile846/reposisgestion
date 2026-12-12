@@ -4,10 +4,10 @@ Begin VB.Form frmCheques
    Appearance      =   0  'Flat
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Registro de cheques"
-   ClientHeight    =   7590
+   ClientHeight    =   8115
    ClientLeft      =   1245
    ClientTop       =   1800
-   ClientWidth     =   14745
+   ClientWidth     =   17250
    FillColor       =   &H00C0C0C0&
    BeginProperty Font 
       Name            =   "MS Sans Serif"
@@ -24,8 +24,39 @@ Begin VB.Form frmCheques
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   ScaleHeight     =   7590
-   ScaleWidth      =   14745
+   ScaleHeight     =   8115
+   ScaleWidth      =   17250
+   Begin VB.ComboBox cboTipo 
+      Height          =   315
+      Left            =   11280
+      Style           =   2  'Dropdown List
+      TabIndex        =   26
+      Top             =   480
+      Width           =   3495
+   End
+   Begin VB.ComboBox cboEstado 
+      Height          =   315
+      Left            =   11280
+      Style           =   2  'Dropdown List
+      TabIndex        =   27
+      Top             =   840
+      Width           =   3500
+   End
+   Begin VB.CommandButton btnHistorial 
+      Caption         =   "&Historial"
+      Height          =   375
+      Left            =   3720
+      TabIndex        =   28
+      Top             =   6600
+      Width           =   1450
+   End
+   Begin VB.TextBox txtCliente 
+      Height          =   285
+      Left            =   8280
+      TabIndex        =   31
+      Top             =   840
+      Width           =   2820
+   End
    Begin VB.CommandButton Command3 
       BackColor       =   &H80000005&
       Caption         =   "&Pagos"
@@ -65,7 +96,6 @@ Begin VB.Form frmCheques
       Height          =   285
       Left            =   6720
       TabIndex        =   20
-      Text            =   "0.00"
       Top             =   840
       Width           =   1455
    End
@@ -140,13 +170,13 @@ Begin VB.Form frmCheques
       End
    End
    Begin MSFlexGridLib.MSFlexGrid grdcheques 
-      Height          =   5055
+      Height          =   5295
       Left            =   0
       TabIndex        =   5
-      Top             =   1440
-      Width           =   14655
-      _ExtentX        =   25850
-      _ExtentY        =   8916
+      Top             =   1200
+      Width           =   17175
+      _ExtentX        =   30295
+      _ExtentY        =   9340
       _Version        =   393216
       BackColorBkg    =   16777215
       AllowUserResizing=   1
@@ -156,16 +186,16 @@ Begin VB.Form frmCheques
       Caption         =   "Ver solamente los que están en cartera"
       ForeColor       =   &H80000008&
       Height          =   255
-      Left            =   0
+      Left            =   11280
       TabIndex        =   3
-      Top             =   1200
+      Top             =   120
       Width           =   3735
    End
    Begin VB.CommandButton btnImprimir 
       BackColor       =   &H80000005&
       Caption         =   "&Imprimir"
       Height          =   375
-      Left            =   12120
+      Left            =   14640
       TabIndex        =   2
       Top             =   6600
       Width           =   1215
@@ -175,7 +205,7 @@ Begin VB.Form frmCheques
       Cancel          =   -1  'True
       Caption         =   "Cerrar"
       Height          =   375
-      Left            =   13440
+      Left            =   15960
       TabIndex        =   1
       Top             =   6600
       Width           =   1215
@@ -184,10 +214,26 @@ Begin VB.Form frmCheques
       BackColor       =   &H80000005&
       Caption         =   "&Consultar"
       Height          =   615
-      Left            =   13320
+      Left            =   15960
       TabIndex        =   0
-      Top             =   240
+      Top             =   360
       Width           =   1215
+   End
+   Begin VB.Label lblTotales 
+      BorderStyle     =   1  'Fixed Single
+      Height          =   375
+      Left            =   0
+      TabIndex        =   29
+      Top             =   7080
+      Width           =   17160
+   End
+   Begin VB.Label lblCliente 
+      Caption         =   "Cliente"
+      Height          =   255
+      Left            =   8280
+      TabIndex        =   30
+      Top             =   600
+      Width           =   705
    End
    Begin VB.Label Label7 
       Appearance      =   0  'Flat
@@ -261,7 +307,7 @@ Begin VB.Form frmCheques
       Height          =   375
       Left            =   0
       TabIndex        =   4
-      Top             =   7080
+      Top             =   7560
       Width           =   1335
    End
 End
@@ -290,161 +336,204 @@ Call IMPRIMIR
 End Sub
 
 Private Sub btnVer_Click()
+    Dim cmd As ADODB.Command
+    Dim rs As ADODB.Recordset
+    Dim tipo As Variant, estado As Variant, interno As Variant, importe As Variant
 
-Dim rs As New ADODB.Recordset
-Set rs = New ADODB.Recordset
+    On Error GoTo ErrorConsulta
+    tipo = Null
+    If cboTipo.ListIndex = 1 Then tipo = "Tercero"
+    If cboTipo.ListIndex = 2 Then tipo = "Echeq"
+    estado = Null
+    If cboEstado.ListIndex > 0 Then estado = cboEstado.ItemData(cboEstado.ListIndex)
+    interno = Null
+    If Len(Trim$(txtNroInterno.Text)) > 0 Then interno = CLng(txtNroInterno.Text)
+    importe = Null
+    If Len(Trim$(txtImporte.Text)) > 0 Then importe = CCur(txtImporte.Text)
 
-Dim strsql As String
-Dim fini, fEnd As Variant
-
-Dim ssql As String
-
-    'MousePointer = vbHourglass
-
-    ssql = ""
-    
-    If IsDate(Me.txtDesde.Text) = False Or IsDate(Me.txtHasta.Text) = False Then
-    
-    Else
-        fini = FechaToAAAAmmdd(Me.txtDesde.Text)
-        fEnd = FechaToAAAAmmdd(Me.txtHasta.Text)
-        ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-        ssql = ssql & "ChequexReci.Fecha Between " & fini & "  And  " & fEnd
-    
-    End If
-    
-    If Me.chkSoloCartera.Value = 1 Then
-        ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-        ssql = ssql & " Utilizado = 'N' "
-    End If
-    
-    
-    If IsDate(Me.txtfechadiferida.Text) Then
-        ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-        ssql = ssql & "FechaPagDif =  '" & FechaToAAAAmmdd(txtfechadiferida.Text) & "'"
-    End If
-    
-    
-    
-    If Len(Trim$(Me.txtnrocheque.Text)) > 0 Then
-        ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-        ssql = ssql & " Chequexreci.Nrocheque  LIKE '" & Trim$(txtnrocheque.Text) & "' "
-    End If
-    
-    
-    
-    
-    If Len(Trim$(Me.txtnrocuit.Text)) > 0 Then
-        ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-        ssql = ssql & " Chequexreci.cuit  LIKE '" & Trim$(Me.txtnrocuit.Text) & "' "
-    End If
-    
-    
-    If Len(Trim$(Me.txtbanco.Text)) > 0 Then
-        ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-        ssql = ssql & " Chequexreci.Banco LIKE '" & Trim$(txtbanco.Text) & "' "
-    End If
-    
-    
-    
-    If IsNumeric(Me.txtnrointerno.Text) Then
-        ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-        ssql = ssql & " Chequexreci.NroInterno = " & CLng(Me.txtnrointerno.Text)
-    End If
-    
-    
-    
-    
-    If IsNumeric(Me.txtimporte.Text) Then
-        If CDbl(Me.txtimporte.Text) > 0 Then
-            ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-            ssql = ssql & " Chequexreci.Importe = " & CDbl(Me.txtimporte.Text)
-        End If
-    End If
-    
-    
-    
-    
-    
-    ssql = ssql & IIf(Len(ssql) > 0, " AND ", " WHERE ")
-    ssql = ssql & "  ChequexReci.flato = " & CInt(lblflato.BorderStyle)
-    
-    strsql = " SELECT ChequexReci.Fecha, ChequexReci.Banco, ChequexReci.NroCheque, ChequexReci.Importe, ChequexReci.FechaPagDif, ChequexReci.NroReci, ChequexReci.AQuien, ChequexReci.FechaSalida, ChequexReciProv.Banco AS BancoOut, ChequexReciProv.Proveedor, ChequexReciProv.Fecha AS FechaOut, ChequexReci.Utilizado, ChequexReci.NroInterno, ChequexReci.cuit, ChequexReci.Cliente, ChequexReci.FechaRecibo, ChequexReciProv.NroOrdPago " & _
-             " FROM ChequexReci LEFT JOIN ChequexReciProv ON (ChequexReci.Banco = ChequexReciProv.Banco) AND (ChequexReci.NroCheque = ChequexReciProv.NroCheque) " & _
-            IIf(Len(ssql) > 0, ssql, "") & _
-             " ORDER BY ChequexReci.Fecha "
-
-    
-    rs.Open strsql, conn, adLockOptimistic
-
-    Call FillGrid(rs)
-    
+    Set cmd = New ADODB.Command
+    Set cmd.ActiveConnection = conn
+    cmd.CommandType = adCmdStoredProc
+    cmd.CommandText = "dbo.sp_Cheques_Consultar"
+    Parametro cmd, "@Flato", adInteger, CLng(lblflato.BorderStyle)
+    Parametro cmd, "@Desde", adDBDate, FechaFiltro(txtdesde.Text)
+    Parametro cmd, "@Hasta", adDBDate, FechaFiltro(txthasta.Text)
+    Parametro cmd, "@Diferida", adDBDate, FechaFiltro(txtfechadiferida.Text)
+    Parametro cmd, "@Cuit", adVarWChar, TextoFiltro(txtnrocuit.Text), 50
+    Parametro cmd, "@Banco", adVarWChar, TextoFiltro(txtbanco.Text), 50
+    Parametro cmd, "@Cheque", adVarWChar, TextoFiltro(txtnrocheque.Text), 30
+    Parametro cmd, "@Interno", adInteger, interno
+    Parametro cmd, "@Importe", adCurrency, importe
+    Parametro cmd, "@Tipo", adVarWChar, tipo, 50
+    Parametro cmd, "@Estado", adInteger, estado
+    Parametro cmd, "@Cliente", adVarWChar, TextoFiltro(txtCliente.Text), 80
+    Parametro cmd, "@IngresoDesde", adDBDate, Null
+    Parametro cmd, "@IngresoHasta", adDBDate, Null
+    Parametro cmd, "@SoloDisponible", adBoolean, (chkSoloCartera.Value = vbChecked)
+    Set rs = cmd.Execute
+    FillGrid rs
     rs.Close
-
+    Exit Sub
+ErrorConsulta:
+    grdcheques.Rows = 1
+    lblTotales.Caption = ""
+    MsgBox Err.Description, vbExclamation, "Registro de cheques"
 End Sub
 
-Private Sub FillGrid(ByRef rs As ADODB.Recordset)
-Dim Desp As Long
-
-    '.Row = 0
-    '.Col = 0: .Text = ""
-    '.Col = 1: .Text = "Orden Nº"
-    '.Col = 2: .Text = "Recibo Nº"
-    '.Col = 3: .Text = "F.Entrada"
-    '.Col = 4: .Text = "Endosante"
-    '.Col = 5: .Text = "Cliente"
-    '.Col = 6: .Text = "Banco"
-    '.Col = 7: .Text = "Nº Cheque"
-    '.Col = 8: .Text = "Nº Interno"
-    '.Col = 9: .Text = "Importe"
-    '.Col = 10: .Text = "F.Cheque"
-    '.Col = 11: .Text = "F.Diferida"
-    '.Col = 12: .Text = "Dest-F.Salida"
-    '.Col = 13: .Text = "Destino"
-    '.Col = 14: .Text = "Dest-Endoso A..."
-
-    
-    
-    
-
-    If (rs.BOF And rs.EOF) = False Then
-        rs.MoveFirst
-        MousePointer = 11
-        grdcheques.Rows = 5000
-        Desp = 1
-        Do While Not rs.EOF
-            grdcheques.Row = Desp
-            grdcheques.Col = 1: grdcheques.Text = Desp
-            grdcheques.Col = 2: grdcheques.Text = IIf(IsNull(rs!NroReci), "00000000", rs!NroReci)
-            grdcheques.Col = 3: grdcheques.Text = IIf(IsNull(rs!FechaRecibo), "", rs!FechaRecibo)
-            grdcheques.Col = 4: grdcheques.Text = ""
-            grdcheques.Col = 5: grdcheques.Text = IIf(IsNull(rs!Cliente), "", Left$(rs!Cliente, 25))                   'Rs!Cliente
-            grdcheques.Col = 6: grdcheques.Text = rs!Banco
-            grdcheques.Col = 7: grdcheques.Text = rs!NroCheque
-            grdcheques.Col = 8: grdcheques.Text = IIf(IsNull(rs!NroInterno), "", rs!NroInterno)    'Rs!NroInterno
-            grdcheques.Col = 9: grdcheques.Text = Format(rs!Importe, fmtIMPORTE2)
-            grdcheques.Col = 10: grdcheques.Text = IIf(IsNull(rs!Fecha), "", rs!Fecha)
-            grdcheques.Col = 11: grdcheques.Text = IIf(IsNull(rs!FechaPagDif), "", rs!FechaPagDif)
-            grdcheques.Col = 12: grdcheques.Text = IIf(rs!FechaSalida <> "", rs!FechaSalida, IIf(IsNull(rs!FechaOut), "", rs!FechaOut))
-            
-            
-            grdcheques.Col = 13: grdcheques.Text = IIf(IsNull(rs!NroOrdPago), "", rs!NroOrdPago) & " " & IIf(IsNull(rs!AQuien), "", rs!AQuien)
-            
-            
-            grdcheques.Col = 14: grdcheques.Text = IIf(IsNull(rs!Proveedor), "", rs!Proveedor)
-            rs.MoveNext
-            Desp = Desp + 1
-        Loop
-        grdcheques.Rows = Desp
-        MousePointer = 1
+Private Sub Parametro(ByVal cmd As ADODB.Command, ByVal Nombre As String, _
+    ByVal tipo As ADODB.DataTypeEnum, ByVal valor As Variant, Optional ByVal longitud As Long)
+    If longitud > 0 Then
+        If Len(TextoCheque(valor)) > longitud Then Err.Raise 5, , "Filtro demasiado largo: " & Nombre
+        cmd.Parameters.Append cmd.CreateParameter(Nombre, tipo, adParamInput, longitud, valor)
     Else
-        grdcheques.Rows = 2
-        grdcheques.Row = 1
-        For Desp = 0 To grdcheques.Cols - 1
-            grdcheques.Col = Desp
-            grdcheques.Text = ""
-        Next
+        cmd.Parameters.Append cmd.CreateParameter(Nombre, tipo, adParamInput, , valor)
     End If
+End Sub
+
+Private Function FechaFiltro(ByVal Texto As String) As Variant
+    FechaFiltro = Null
+    If Len(Trim$(Texto)) > 0 Then FechaFiltro = DateValue(Texto)
+End Function
+
+Private Function TextoFiltro(ByVal Texto As String) As Variant
+    TextoFiltro = Null
+    If Len(Trim$(Texto)) > 0 Then TextoFiltro = Trim$(Texto)
+End Function
+
+Private Function TextoCheque(ByVal valor As Variant) As String
+    If Not IsNull(valor) Then TextoCheque = CStr(valor)
+End Function
+
+Private Sub cboEstado_Click()
+    Dim cartera As Boolean
+    If cboEstado.ListIndex > 0 Then cartera = (cboEstado.ItemData(cboEstado.ListIndex) = 1)
+    If cartera And chkSoloCartera.Value <> vbChecked Then chkSoloCartera.Value = vbChecked
+    If Not cartera And chkSoloCartera.Value <> vbUnchecked Then chkSoloCartera.Value = vbUnchecked
+End Sub
+
+Private Sub chkSoloCartera_Click()
+    Dim i As Long
+    If cboEstado.ListIndex < 0 Then Exit Sub
+    If chkSoloCartera.Value = vbChecked Then
+        For i = 0 To cboEstado.ListCount - 1
+            If cboEstado.ItemData(i) = 1 Then
+                cboEstado.ListIndex = i
+                Exit Sub
+            End If
+        Next
+    ElseIf cboEstado.ItemData(cboEstado.ListIndex) = 1 Then
+        cboEstado.ListIndex = 0
+    End If
+End Sub
+
+Private Sub CargarFiltros()
+    Dim rs As ADODB.Recordset
+    cboTipo.AddItem "Todos los tipos"
+    cboTipo.AddItem "Cheque de terceros"
+    cboTipo.AddItem "ECHEQ"
+    cboTipo.ListIndex = 0
+    cboEstado.AddItem "Todos los estados"
+    cboEstado.AddItem "Sin movimiento"
+    cboEstado.ItemData(1) = -1
+    Set rs = conn.Execute("SELECT Id, Descripcion FROM dbo.Cheq_Estados ORDER BY Id")
+    Do Until rs.EOF
+        cboEstado.AddItem TextoCheque(rs!descripcion)
+        cboEstado.ItemData(cboEstado.NewIndex) = rs!Id
+        rs.MoveNext
+    Loop
+    rs.Close
+    cboEstado.ListIndex = 0
+End Sub
+
+Private Sub FillGrid(ByVal rs As ADODB.Recordset)
+    Dim Fila As Long, cantFisicos As Long, cantEcheqs As Long
+    Dim importe As Currency, fisicos As Currency, echeqs As Currency
+    Dim total As Currency, cartera As Currency
+    Dim recibo As String
+
+    grdcheques.Rows = 1
+    Do Until rs.EOF
+        Fila = grdcheques.Rows
+        grdcheques.Rows = Fila + 1
+        importe = 0
+        If Not IsNull(rs!importe) Then importe = CCur(rs!importe)
+        total = total + importe
+        Select Case TextoCheque(rs!tipo)
+            Case "Tercero"
+                fisicos = fisicos + importe
+                cantFisicos = cantFisicos + 1
+            Case "Echeq"
+                echeqs = echeqs + importe
+                cantEcheqs = cantEcheqs + 1
+        End Select
+        If rs!CarteraDisponible Then cartera = cartera + importe
+        recibo = ""
+        If TextoCheque(rs!NroReci) <> "" Then
+            recibo = "RC "
+            If TextoCheque(rs!NroSuc) <> "" Then recibo = recibo & TextoCheque(rs!NroSuc) & "-"
+            recibo = recibo & TextoCheque(rs!NroReci)
+        ElseIf UCase$(TextoCheque(rs!CargaInicial)) = "S" Then
+            recibo = "Carga inicial"
+        End If
+        With grdcheques
+            .TextMatrix(Fila, 1) = CStr(Fila)
+            .TextMatrix(Fila, 2) = recibo
+            .TextMatrix(Fila, 3) = TextoCheque(rs!FechaRecibo)
+            .TextMatrix(Fila, 4) = TextoCheque(rs!tipo)
+            .TextMatrix(Fila, 5) = TextoCheque(rs!Cliente)
+            .TextMatrix(Fila, 6) = TextoCheque(rs!Banco)
+            .TextMatrix(Fila, 7) = TextoCheque(rs!NroCheque)
+            .TextMatrix(Fila, 8) = TextoCheque(rs!NroInterno)
+            .TextMatrix(Fila, 9) = Format$(importe, fmtIMPORTE2)
+            .TextMatrix(Fila, 10) = TextoCheque(rs!fecha)
+            .TextMatrix(Fila, 11) = TextoCheque(rs!FechaPagDif)
+            .TextMatrix(Fila, 12) = TextoCheque(rs!FechaUltimoMovimiento)
+            .TextMatrix(Fila, 13) = TextoCheque(rs!EstadoActual)
+            .TextMatrix(Fila, 14) = TextoCheque(rs!CUIT)
+            .TextMatrix(Fila, 15) = CStr(rs!idCheque)
+            .TextMatrix(Fila, 16) = CStr(rs!flato)
+            .Row = Fila
+            .Col = 13
+            Select Case TextoCheque(rs!IdEstado)
+                Case "1"
+                    If rs!CarteraDisponible Then
+                        .CellForeColor = RGB(0, 100, 35)
+                    Else
+                        .CellForeColor = RGB(145, 78, 0)
+                    End If
+                Case "3": .CellForeColor = RGB(0, 100, 35)
+                Case "2", "5": .CellForeColor = RGB(0, 65, 145)
+                Case "4": .CellForeColor = RGB(165, 0, 0)
+                Case "6", "": .CellForeColor = RGB(145, 78, 0)
+            End Select
+            If TextoCheque(rs!tipo) = "Echeq" Then
+                .Col = 4
+                .CellForeColor = RGB(0, 65, 145)
+            End If
+        End With
+        rs.MoveNext
+    Loop
+    lblTotales.Caption = "Consultados | Fisicos: " & cantFisicos & " / " & Format$(fisicos, fmtIMPORTE2) & _
+        " | ECHEQ: " & cantEcheqs & " / " & Format$(echeqs, fmtIMPORTE2) & _
+        " | Total: " & (grdcheques.Rows - 1) & " / " & Format$(total, fmtIMPORTE2) & _
+        " | En cartera de esta consulta: " & Format$(cartera, fmtIMPORTE2)
+End Sub
+
+Private Sub btnHistorial_Click()
+    Dim Fila As Long
+    Fila = grdcheques.Row
+    If Fila <= 0 Then Exit Sub
+    frmChequesHistorial.Mostrar conn, CLng(grdcheques.TextMatrix(Fila, 15)), CLng(grdcheques.TextMatrix(Fila, 16)), _
+        "Interno " & grdcheques.TextMatrix(Fila, 8) & " | " & grdcheques.TextMatrix(Fila, 4) & _
+        " | " & grdcheques.TextMatrix(Fila, 6) & " | Cheque " & grdcheques.TextMatrix(Fila, 7) & _
+        " | CUIT " & grdcheques.TextMatrix(Fila, 14) & " | $" & grdcheques.TextMatrix(Fila, 9), _
+        "Emision " & grdcheques.TextMatrix(Fila, 10) & " | Diferida " & grdcheques.TextMatrix(Fila, 11) & _
+        " | " & grdcheques.TextMatrix(Fila, 5) & " | " & grdcheques.TextMatrix(Fila, 2) & _
+        " | " & grdcheques.TextMatrix(Fila, 13)
+End Sub
+
+Private Sub grdCheques_DblClick()
+    btnHistorial_Click
 End Sub
 
 Private Sub Command1_Click()
@@ -471,25 +560,23 @@ End Sub
 
 Private Sub Form_Load()
 
-If Principal.lblflato.BorderStyle = 0 Then
-    Me.BackColor = &H8000000F
-    conn.ConnectionString = Connect
-Else
-    Me.BackColor = &H80&
-    conn.ConnectionString = ConnectPRUEBA
-End If
+On Error GoTo ErrorCarga
+
+conn.ConnectionString = Connect
 conn.Open
 
+Call CargarFiltros
+
 With grdcheques
-    .Rows = 5000
-    .Cols = 16
+    .Rows = 1
+    .Cols = 17
     
     .Row = 0
     .Col = 0: .Text = ""
     .Col = 1: .Text = "Orden Nº"
     .Col = 2: .Text = "Recibo Nº"
     .Col = 3: .Text = "F.Entrada"
-    .Col = 4: .Text = "Endosante"
+    .Col = 4: .Text = "Tipo"
     .Col = 5: .Text = "Cliente"
     .Col = 6: .Text = "Banco"
     .Col = 7: .Text = "Nro Cheque"
@@ -497,9 +584,9 @@ With grdcheques
     .Col = 9: .Text = "Importe"
     .Col = 10: .Text = "F.Cheque"
     .Col = 11: .Text = "F.Diferida"
-    .Col = 12: .Text = "Dest-F.Salida"
-    .Col = 13: .Text = "Destino"
-    .Col = 14: .Text = "Dest-Endoso A..."
+    .Col = 12: .Text = "Ult. movimiento"
+    .Col = 13: .Text = "Estado actual"
+    .Col = 14: .Text = "CUIT"
     
     'Alineamiento
     .ColAlignment(1) = 1
@@ -517,24 +604,21 @@ With grdcheques
     'Ancho de las columnas
     .ColWidth(0) = 50
     .ColWidth(1) = 850
-    .ColWidth(2) = 1200
+    .ColWidth(2) = 2200
     .ColWidth(3) = 1200
-    .ColWidth(4) = 1
-    
-    .ColWidth(5) = 3000
-    
-    .ColWidth(6) = 2500
-    .ColWidth(7) = 1600
-    
+    .ColWidth(4) = 1100
+    .ColWidth(5) = 2000
+    .ColWidth(6) = 1500
+    .ColWidth(7) = 1500
     .ColWidth(8) = 0
-    
-    .ColWidth(9) = 1500
+    .ColWidth(9) = 1200
     .ColWidth(10) = 1200
     .ColWidth(11) = 1200
     .ColWidth(12) = 1200
-    .ColWidth(13) = 6000
-    .ColWidth(14) = 0
+    .ColWidth(13) = 1500
+    .ColWidth(14) = 1000
     .ColWidth(15) = 0
+    .ColWidth(16) = 0
 End With
 
 
@@ -545,6 +629,11 @@ Call CenterWin(Me)
 
 
     Call PieDeFormulario(Me)
+    Exit Sub
+ErrorCarga:
+    btnVer.Enabled = False
+    btnHistorial.Enabled = False
+    MsgBox Err.Description, vbExclamation, "Registro de cheques"
 End Sub
 
 
@@ -590,11 +679,11 @@ lblflato.Caption = "*"
 End Sub
 
 Private Sub txtDesde_KeyPress(KeyAscii As Integer)
-    KeyAscii = fmtFecha(txtDesde, KeyAscii)
+    KeyAscii = fmtFecha(txtdesde, KeyAscii)
 End Sub
 
 Private Sub txtHasta_KeyPress(KeyAscii As Integer)
-    KeyAscii = fmtFecha(txtHasta, KeyAscii)
+    KeyAscii = fmtFecha(txthasta, KeyAscii)
 End Sub
 
 
@@ -840,7 +929,7 @@ Private Sub Encabpendiente()
     
     
     Printer.CurrentX = 19.5
-    Printer.Print "Destino"
+    Printer.Print "Estado actual"
     
 
     Printer.CurrentX = 0
@@ -874,7 +963,7 @@ Else
     If KeyAscii = 13 Then
         KeyAscii = 0
         
-        If IsNumeric(txtimporte.Text) = False Then
+        If IsNumeric(txtImporte.Text) = False Then
             MsgBox "Error de dato"
             Exit Sub
         End If
@@ -891,10 +980,10 @@ End Sub
 Private Sub txtimporte_LostFocus()
 
 
-        If IsNumeric(txtimporte.Text) = False Then
+        If IsNumeric(txtImporte.Text) = False Then
             'MsgBox "Error de dato"
             'Exit Sub
-            txtimporte.Text = "0.00"
+            txtImporte.Text = "0.00"
         End If
 
 
@@ -907,6 +996,6 @@ End Sub
 
 
 
-Private Function FechaToAAAAmmdd(Fecha) As String
-    FechaToAAAAmmdd = "'" & Format(Year(Fecha), "0000") & Format(Month(Fecha), "00") & Format(Day(Fecha), "00") & "'"
+Private Function FechaToAAAAmmdd(fecha) As String
+    FechaToAAAAmmdd = "'" & Format(Year(fecha), "0000") & Format(Month(fecha), "00") & Format(Day(fecha), "00") & "'"
 End Function

@@ -59,7 +59,7 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
     
     Dim rs As ADODB.Recordset
     Set rs = New ADODB.Recordset
-    Dim ssql As String
+    Dim sSQL As String
     
     iva21b = 0
     netob = 0
@@ -73,8 +73,8 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
     conn.ConnectionString = Connect
     conn.Open
     
-    ssql = "select * from ctacte where id=" & idfac
-    rs.Open ssql, conn, adOpenDynamic
+    sSQL = "select * from ctacte where id=" & idfac
+    rs.Open sSQL, conn, adOpenDynamic
     
     If (rs.BOF And rs.EOF) = False Then
 
@@ -88,7 +88,7 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
         esTipoValido = True
 
         ' Obtener sucursal y modalidad del comprobante.
-        sucursalActual = CLng(rs.Fields!Nrosuc)
+        sucursalActual = CLng(rs.Fields!NroSuc)
         flatoActual = CLng(rs.Fields!flato)
 
         ' Traducir el tipo interno al tipo de la tabla
@@ -364,7 +364,7 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
         End If
         
         
-        punto_vta = CStr(rs.Fields!Nrosuc)
+        punto_vta = CStr(rs.Fields!NroSuc)
         cbte_nro = WSFEv1.CompUltimoAutorizado(tipo_cbte, punto_vta)
         
         If rs.Fields!nrocompbte <> "00000000" Then
@@ -394,9 +394,9 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
                     
                     If WFechaCC = WFecha And rs.Fields!total = WTotal Then
                         
-                        ssql = " UPDATE Ctacte SET Ctacte.Autorizado = 1, Ctacte.cae = '" & caeConsulta & "' , Ctacte.NrocpteFE = '" & CLng(cbte_nroConsulta) & "' ,   Ctacte.FvtoCAE = '" & WSFEv1.vencimiento & "' " & _
+                        sSQL = " UPDATE Ctacte SET Ctacte.Autorizado = 1, Ctacte.cae = '" & caeConsulta & "' , Ctacte.NrocpteFE = '" & CLng(cbte_nroConsulta) & "' ,   Ctacte.FvtoCAE = '" & WSFEv1.vencimiento & "' " & _
                                " WHERE  Ctacte.id = " & idfac
-                        conn.Execute ssql
+                        conn.Execute sSQL
                         
                         MsgBox " - El CAE de la " & compbteFE & " Nro. " & Format(cbte_nroConsulta, "00000000") & " Recuperado de la AFIP - "
                 
@@ -435,47 +435,45 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
         
         fecha = Format(rs.Fields!fecha, "yyyymmdd")
         
-        'concepto = 1
-        
         Dim tconcepto As String
+        tconcepto = CStr(rs.Fields!TipofactPS)
+        Concepto = tconcepto
         
-        concepto = "1"   ' IIf(IsNull(rs.Fields!TipofactPS), "1", CStr(rs.Fields!TipofactPS))
-        
-        
-        tconcepto = "1"  ' IIf(IsNull(rs.Fields!TipofactPS), "1", CStr(rs.Fields!TipofactPS))
-        
-        
-        
-        
-        If Left$(rs.Fields!CondIVA, 1) = 0 And Len(Trim$(rs.Fields!NroCuit)) < 3 And rs.Fields!total < 10000000 Then
+        Dim sDoc As String
+        Dim sCondIVA As String
+        ' Limpiamos nulos, espacios, guiones y puntos antes de evaluar
+        sDoc = Replace(Replace(Trim$(rs.Fields!NroCuit & ""), "-", ""), ".", "")
+        sCondIVA = Left$(Trim$(rs.Fields!CondIVA & ""), 1)
+
+        If sCondIVA = "0" And Len(sDoc) < 3 And rs.Fields!total < 10000000 Then
+            ' Consumidor Final sin identificar (menor a 10 millones)
             tipo_doc = 99
             nro_doc = "0"
-        ElseIf Left$(rs.Fields!CondIVA, 1) = 0 And Len(Trim$(rs.Fields!NroCuit)) < 10 Then   '28283778  para DNI
+        ElseIf sCondIVA = "0" And Len(sDoc) >= 7 And Len(sDoc) <= 8 Then
+            ' Consumidor Final con DNI (sirve para cualquier monto, incluso >= 10 millones)
             tipo_doc = 96
-            nro_doc = CStr(rs.Fields!NroCuit)
-        ElseIf Left$(rs.Fields!CondIVA, 1) = 0 And Len(Trim$(rs.Fields!NroCuit)) > 10 Then   ' es para CUIL
+            nro_doc = sDoc
+        ElseIf sCondIVA = "0" And Len(sDoc) = 11 Then
+            ' Consumidor Final con CUIL o CUIT
             tipo_doc = 86
-            nro_doc = CStr(rs.Fields!NroCuit)
-        ElseIf Left$(rs.Fields!CondIVA, 1) <> 0 And Len(Trim$(rs.Fields!NroCuit)) > 10 Then
-            Dim cuitdoc As String
-            cuitdoc = CUITFE(rs.Fields!NroCuit)
+            nro_doc = sDoc
+        ElseIf sCondIVA <> "0" And Len(sDoc) = 11 Then
+            ' Responsable Inscripto, Monotributo o Exento (obligatorio CUIT)
             tipo_doc = 80
-            nro_doc = cuitdoc
+            nro_doc = CUITFE(sDoc)
         Else
-            MsgBox "Error de tipo o nro de documento", vbInformation, "Atencion"
+            MsgBox "Error de tipo o nro de documento (verifique longitud o tope de $10.000.000)", vbInformation, "Atencion"
             Exit Sub
         End If
         
         cbte_nro = cbte_nro + 1
         cbt_desde = cbte_nro: cbt_hasta = cbte_nro
         
-        
-        
         If Left$(rs.Fields!CondIVA, 1) = 5 Then
             netob = CStr(rs.Fields!neto)
             iva21b = "0.00"
         Else
-            If rs.Fields("IVA10,5").Value = 0 Then
+            If rs.Fields("IVA105").Value = 0 Then
                 If rs.Fields!letra = "B" Then
                     netob = rs.Fields!neto / 1.21
                     iva21b = netob * 0.21
@@ -489,7 +487,7 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
                     iva21b = netob * 0.105
                 Else
                     netob = CStr(rs.Fields!neto)
-                    iva21b = CStr(rs.Fields("IVA10,5").Value)
+                    iva21b = CStr(rs.Fields("IVA105").Value)
                 End If
             End If
         End If
@@ -514,7 +512,7 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
         
         
         fecha_cbte = fecha
-        fecha_venc_pago = CStr(Format(rs.Fields!FVtodepago, "yyyymmdd"))
+        
         
         ' Fechas del período del servicio facturado (solo si concepto = 1?)
         'fecha_serv_desde = "": fecha_serv_hasta = ""
@@ -522,16 +520,19 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
         If tconcepto = 1 Then
             fecha_serv_desde = ""
             fecha_serv_hasta = ""
+            fecha_venc_pago = ""
         Else
             fecha_serv_desde = CStr(Format(rs.Fields!FServDesde, "yyyymmdd"))
             fecha_serv_hasta = CStr(Format(rs.Fields!FSerHasta, "yyyymmdd"))
+            fecha_venc_pago = CStr(Format(rs.Fields!FVtodepago, "yyyymmdd"))
         End If
+        
         
         'Fecha = Format(rs.Fields!Fecha, "yyyymmdd")
 
         moneda_id = "PES": moneda_ctz = "1.000"
 
-        ok = WSFEv1.CrearFactura(concepto, tipo_doc, nro_doc, tipo_cbte, punto_vta, _
+        ok = WSFEv1.CrearFactura(Concepto, tipo_doc, nro_doc, tipo_cbte, punto_vta, _
             cbt_desde, cbt_hasta, imp_total, imp_tot_conc, imp_neto, _
             imp_iva, imp_trib, imp_op_ex, fecha_cbte, fecha_venc_pago, _
             fecha_serv_desde, fecha_serv_hasta, _
@@ -550,7 +551,7 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
         If (rs.Fields!tipo = 2 Or rs.Fields!tipo = 3) Then           '      If False Then  solo nc/nd
             tipo = IIf(IsNull(rs.Fields!AsocTipo), "0", rs.Fields!AsocTipo)                          '19
             pto_vta = IIf(IsNull(rs.Fields!AsocNroSuc), "0", rs.Fields!AsocNroSuc)     ' 2
-            nro = IIf(IsNull(rs.Fields!AsocNrocpte), "0", rs.Fields!AsocNrocpte)             '1234
+            nro = IIf(IsNull(rs.Fields!AsocNroCpte), "0", rs.Fields!AsocNroCpte)             '1234
             ok = WSFEv1.AgregarCmpAsoc(tipo, pto_vta, nro)
         End If
         
@@ -560,8 +561,8 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
             Desc = "Percepcion IIBB"
             base_imp = CStr(Format(netob, "###0.00"))
             alic = CStr(Format(rs.Fields!tasaIB, "###0.00"))
-            Importe = CStr(Format(rs.Fields!retenibr, "###0.00"))
-            ok = WSFEv1.AgregarTributo(Id, Desc, base_imp, alic, Importe)
+            importe = CStr(Format(rs.Fields!retenibr, "###0.00"))
+            ok = WSFEv1.AgregarTributo(Id, Desc, base_imp, alic, importe)
         
         End If
         
@@ -591,8 +592,8 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
                 'xiva1 = ((100 * CDbl(rs.Fields!iva21)) / 21)
                 Id = 5 ' 21%
                 base_imp = CStr(Format(netob, "###0.00"))                 ' CStr(Format(xiva1, "###0.00"))
-                Importe = CStr(Format(iva21b, "###0.00"))
-                ok = WSFEv1.AgregarIva(Id, base_imp, Importe)
+                importe = CStr(Format(iva21b, "###0.00"))
+                ok = WSFEv1.AgregarIva(Id, base_imp, importe)
             End If
             'Agrego tasas de IVA al 0% (imp_tot_conc, solo para pruebas)
             'If CDbl(rs.Fields("IVA10,5").Value) > 0 Then
@@ -609,8 +610,8 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
                 'xiva1 = Round(xiva1, 1)
                 Id = 4 ' 10.5%
                 base_imp = CStr(Format(netob, "###0.00"))        ' CStr(Format(xiva1, "###0.00"))
-                Importe = CStr(Format(rs.Fields!iva105, "###0.00"))
-                ok = WSFEv1.AgregarIva(Id, base_imp, Importe)
+                importe = CStr(Format(rs.Fields!iva105, "###0.00"))
+                ok = WSFEv1.AgregarIva(Id, base_imp, importe)
             End If
         End If
         
@@ -756,10 +757,10 @@ Public Sub PRODUCCIONPIDOCAEWSFEv1(idfac As Long)
             autorizadocae = True
             
             
-            ssql = " UPDATE Ctacte SET Ctacte.Autorizado = 1, Ctacte.cae = '" & caefact & "' , Ctacte.NrocpteFE = '" & nrocptecae & "' ,  Ctacte.NroCompbte = '" & Format(nrocptecae, "00000000") & "'  , Ctacte.FvtoCAE = '" & fvtocae & "' " & _
+            sSQL = " UPDATE Ctacte SET Ctacte.Autorizado = 1, Ctacte.cae = '" & caefact & "' , Ctacte.NrocpteFE = '" & nrocptecae & "' ,  Ctacte.NroCompbte = '" & Format(nrocptecae, "00000000") & "'  , Ctacte.FvtoCAE = '" & fvtocae & "' " & _
                    " WHERE  Ctacte.id = " & idfac
             
-            conn.Execute ssql
+            conn.Execute sSQL
         
         
         End If
@@ -853,14 +854,14 @@ Private Function EsComprobantePropio( _
     cmd.CommandText = _
         "SELECT COUNT(*) AS Cantidad " & _
         "FROM pass u " & _
-        "INNER JOIN PuestosVentaXComprobantes p " & _
-        "ON p.IdPuesto = u.IdPuesto " & _
-        "WHERE u.IdUser = ? " & _
+        "INNER JOIN PuestosVentaXComprobantes p  ON p.IdPuesto = u.IdPuesto " & _
+        "INNER JOIN Nrofact n on n.Sucursal = p.sucursal " & _
+        "WHERE u.idUser = ? " & _
         "AND u.IdPuesto = ? " & _
-        "AND p.Sucursal = ? " & _
-        "AND p.Tipo = ? " & _
-        "AND p.Flato = ?"
-
+        "AND n.Sucursal = ? " & _
+        "AND n.Tipo = ? " & _
+        "AND n.Flato = ? "
+        
     cmd.Parameters.Append cmd.CreateParameter("pUser", adInteger, adParamInput, , idUser)
     cmd.Parameters.Append cmd.CreateParameter("pPuesto", adInteger, adParamInput, , idPuesto)
     cmd.Parameters.Append cmd.CreateParameter("pSucursal", adInteger, adParamInput, , sucursal)
@@ -868,9 +869,9 @@ Private Function EsComprobantePropio( _
     cmd.Parameters.Append cmd.CreateParameter("pFlato", adInteger, adParamInput, , flato)
 
     Set rsConsulta = cmd.Execute
-
+    'Evalúa si la cantidad es mayor que cero. El resultado de esa comparación es directamente un Boolean.
     If Not rsConsulta.EOF Then
-        EsComprobantePropio = (CLng(rsConsulta!Cantidad) > 0)
+        EsComprobantePropio = (CLng(rsConsulta!cantidad) > 0)
     End If
 
     rsConsulta.Close
@@ -1001,5 +1002,6 @@ ControlError:
     Set cmd = Nothing
 
 End Function
+
 
 

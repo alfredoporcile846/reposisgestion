@@ -819,7 +819,8 @@ sql = " SELECT c.Id, e.Descripcion as estado, c.Fecha, c.FechaPagDif, c.NroChequ
       " FROM Chequexreci c  " & _
             " INNER JOIN Cheq_Mov m ON c.ID = m.IdCheque " & _
             " INNER JOIN Cheq_Estados e ON e.ID = m.IdEstado " & _
-            " WHERE m.IdEstado = 1 AND m.Id = (SELECT MAX(Id) FROM Cheq_Mov  WHERE IdCheque = c.ID)  " & _
+            " WHERE m.IdEstado = 1 AND m.Id = (SELECT MAX(Id) FROM Cheq_Mov WHERE IdCheque = c.ID) " & _
+            " AND c.Utilizado = 'N' AND ISNULL(c.Rechazado, 0) = 0 " & _
             " AND c.flato = " & Me.lblflato.BorderStyle & _
             IIf(Len(Trim$(sql)) > 0, sql, "") & _
             " ORDER BY c.NroCheque, c.FechaPagDif "

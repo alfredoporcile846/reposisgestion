@@ -131,7 +131,7 @@ Begin VB.Form Principal
             Style           =   6
             Object.Width           =   5292
             MinWidth        =   5292
-            TextSave        =   "24/11/2026"
+            TextSave        =   "06/12/2026"
          EndProperty
       EndProperty
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
@@ -360,15 +360,15 @@ Begin VB.Form Principal
          Begin VB.Menu menuextraciones 
             Caption         =   "&Extracciones "
          End
+         Begin VB.Menu mnuAcreditacionCheques 
+            Caption         =   "&Acreditación de Cheques y ECHEQ"
+         End
          Begin VB.Menu VerExtractosbancarios 
             Caption         =   "&Extractos Bancarios"
          End
       End
       Begin VB.Menu menucheques 
          Caption         =   "Cheques"
-         Begin VB.Menu mnuConsCheques 
-            Caption         =   "Consulta de C&heques"
-         End
          Begin VB.Menu mnuRegCheques 
             Caption         =   "&Registro cheques"
          End
@@ -817,21 +817,15 @@ frmrptbalancedeudoresporviaj.Show vbModal
 End Sub
 
 Private Sub Cpteseletro_Click()
-
-
-frmFACTELETRO.Show vbModal
-
-
-
-
+    frmFACTELETRO.Show vbModal
 End Sub
 
+
+
+
+
 Private Sub esstock_Click()
-
-frmEstadoStock.Show vbModal
-
-
-
+    frmEstadoStock.Show vbModal
 End Sub
 
 Private Sub estadocaja_Click()
@@ -970,29 +964,17 @@ End Sub
 
 Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
 
- If MsgBox("¿Desea abandonar el Sistema?", vbYesNo + vbQuestion, kATENCION) = vbYes Then
-
-        MsgBox "Su configuración regional cambiará a sep.decimales=',' y sep.miles='.'", vbInformation, "Aviso"
-
-        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_SDECIMAL, ",")
-        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_SMONDECIMALSEP, ",")
-        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_STHOUSAND, ".")
-        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_SMONTHOUSANDSEP, ".")
-
-
-
-
-
-
-
-
-
-
-        Call IncorporarUsuarioEnCurso(False, strGLOBAL_ActualUser)
-    End
- Else
-    Cancel = 1
- End If
+' If MsgBox("¿Desea abandonar el Sistema?", vbYesNo + vbQuestion, kATENCION) = vbYes Then
+'        MsgBox "Su configuración regional cambiará a sep.decimales=',' y sep.miles='.'", vbInformation, "Aviso"
+'        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_SDECIMAL, ",")
+'        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_SMONDECIMALSEP, ",")
+'        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_STHOUSAND, ".")
+'        Call SetLocaleInfo(GetSystemDefaultLCID(), LOCALE_SMONTHOUSANDSEP, ".")
+'        Call IncorporarUsuarioEnCurso(False, strGLOBAL_ActualUser)
+'    End
+' Else
+'    Cancel = 1
+' End If
 
 
 End Sub
@@ -1201,12 +1183,7 @@ frmSALDOSINICIALESCHEQUES.Show vbModal
 
 End Sub
 
-Private Sub mnuConsCheques_Click()
 
-frmconsultacheques.Show vbModal
-
-
-End Sub
 
 Private Sub mnuGCActCondP_Click()
     FrmCondPagoProveedores.Show vbModal
@@ -1549,6 +1526,11 @@ frmListadoRankingRubrosss.Show
 
 
 
+End Sub
+
+Private Sub mnuAcreditacionCheques_Click()
+    If Not mnuMovDepBanc.Enabled Or Not mnuMovDepBanc.Visible Then Exit Sub
+    frmAcreditacionCheques.Show vbModal
 End Sub
 
 Private Sub VerExtractosbancarios_Click()

@@ -39,7 +39,7 @@ Set rs = New ADODB.Recordset
 conn.ConnectionString = Connect
 conn.Open
 
-Dim ssql As String
+Dim sSQL As String
 
 
 Dim BL As String
@@ -53,8 +53,8 @@ compbteFE = ""
 RazonSocialn = ""
 
 
-ssql = " Select * from " & IIf(p = False, "ctacte", "Proforma") & " where id= " & idfac
-rs.Open ssql, conn, adOpenDynamic
+sSQL = " Select * from " & IIf(p = False, "ctacte", "Proforma") & " where id= " & idfac
+rs.Open sSQL, conn, adOpenDynamic
 
 If (rs.BOF And rs.EOF) = False Then
     On Error GoTo ManejoError
@@ -68,7 +68,7 @@ If (rs.BOF And rs.EOF) = False Then
     RazonSocialn = rs.Fields!Nombre
     
     
-    If rs.Fields!Tipo = 1 Then
+    If rs.Fields!tipo = 1 Then
         If rs.Fields!letra = "A" Then
             tipo_cbte = 1
             compbteFE = "FC A"
@@ -76,7 +76,7 @@ If (rs.BOF And rs.EOF) = False Then
             tipo_cbte = 6
             compbteFE = "FC B"
         End If
-    ElseIf rs.Fields!Tipo = 2 Then
+    ElseIf rs.Fields!tipo = 2 Then
         If rs.Fields!letra = "A" Then
             tipo_cbte = 2
             compbteFE = "ND A"
@@ -84,7 +84,7 @@ If (rs.BOF And rs.EOF) = False Then
             tipo_cbte = 7
             compbteFE = "ND B"
         End If
-    ElseIf rs.Fields!Tipo = 3 Then
+    ElseIf rs.Fields!tipo = 3 Then
         If rs.Fields!letra = "A" Then
             tipo_cbte = 3
             compbteFE = "NC A"
@@ -94,7 +94,7 @@ If (rs.BOF And rs.EOF) = False Then
         End If
     End If
     
-    cpteFcc = rs.Fields!Tipo
+    cpteFcc = rs.Fields!tipo
     compbteFE = compbteFE & " " & CStr(Format(rs.Fields!NroSuc, "0000")) & "-" & IIf(IsNull(rs.Fields!NrocpteFE), CStr(Format(rs.Fields!nrocompbte, "00000000")), CStr(Format(rs.Fields!NrocpteFE, "00000000"))) & " " & RazonSocialn & ".PDF"
     punto_vta = CStr(Format(rs.Fields!NroSuc, "0000"))
     
@@ -139,15 +139,6 @@ If (rs.BOF And rs.EOF) = False Then
     ' Fechas del período del servicio facturado
     fecha_serv_desde = CStr(rs.Fields!FServDesde)
     fecha_serv_hasta = CStr(rs.Fields!FSerHasta)
-    
-    
-
-    
-    
-    
-    
-    
-    
     
     moneda_id = "PES"
     moneda_ctz = "1.000"
@@ -222,9 +213,9 @@ If (rs.BOF And rs.EOF) = False Then
         If Left(compbteFE, 2) = "NC" Or Left(compbteFE, 2) = "ND" Then
             Select Case rs.Fields!AsocTipo
                 Case 1:
-                    ok = PyFEPDF.EstablecerParametro("cpteasoc", "Comprobante Asociado: FC " & rs.Fields!AsocNroSuc & "-" & rs.Fields!AsocNrocpte)
+                    ok = PyFEPDF.EstablecerParametro("cpteasoc", "Cbte. Asoc.: FC " & rs.Fields!AsocNroSuc & "-" & rs.Fields!AsocNroCpte)
                 Case 2
-                    ok = PyFEPDF.EstablecerParametro("cpteasoc", "Comprobante Asociado: ND " & rs.Fields!AsocNroSuc & "-" & rs.Fields!AsocNrocpte)
+                    ok = PyFEPDF.EstablecerParametro("cpteasoc", "Cbte. Asoc.: ND " & rs.Fields!AsocNroSuc & "-" & rs.Fields!AsocNroCpte)
              End Select
         End If
         
@@ -238,8 +229,8 @@ If (rs.BOF And rs.EOF) = False Then
         ' Agrego subtotales de IVA (uno por alicuota)
         iva_id = 5      ' Codigo para alícuota del 21%
         base_imp = CStr(Format(netob, "###0.00"))
-        Importe = CStr(Format(iva21b, "###0.00"))
-        ok = PyFEPDF.AgregarIva(iva_id, base_imp, Importe)
+        importe = CStr(Format(iva21b, "###0.00"))
+        ok = PyFEPDF.AgregarIva(iva_id, base_imp, importe)
     
         'iva_id = 4      ' Codigo para alícuota del 21%
         'base_imp = CStr(Format(netob, "###0.00"))
@@ -250,8 +241,8 @@ If (rs.BOF And rs.EOF) = False Then
         iva_id = 4      ' Codigo para alícuota del 21%
         'base_imp = CStr(Format(rs.Fields("Neto105"), "###0.00"))
         base_imp = CStr(Format(netob, "###0.00"))
-        Importe = CStr(Format(rs.Fields!iva105, "###0.00"))
-        ok = PyFEPDF.AgregarIva(iva_id, base_imp, Importe)
+        importe = CStr(Format(rs.Fields!iva105, "###0.00"))
+        ok = PyFEPDF.AgregarIva(iva_id, base_imp, importe)
 
         
         ' Agregar cada impuesto (por ej. IIBB, retenciones, percepciones, etc.):
@@ -259,21 +250,21 @@ If (rs.BOF And rs.EOF) = False Then
         Desc = "Percepciones"
         base_imp = CStr(Format(netob, "###0.00"))
         alic = CStr(Format(rs.Fields!tasaIB, "###0.00"))                  ' alicuota (porcentaje) de este tributo
-        Importe = CStr(Format(rs.Fields!retenibr, "###0.00"))        ' rs.Fields!Retenibr        ' importe liquidado de este tributo
-        ok = PyFEPDF.AgregarTributo(tributo_id, Desc, base_imp, alic, Importe)
+        importe = CStr(Format(rs.Fields!retenibr, "###0.00"))        ' rs.Fields!Retenibr        ' importe liquidado de este tributo
+        ok = PyFEPDF.AgregarTributo(tributo_id, Desc, base_imp, alic, importe)
         
         tributo_id = 99          ' codigo para 99-otros tributo
         Desc = "No Gravado"
         base_imp = ""   'CStr(Format(netob, "###0.00"))
         alic = ""       'CStr(Format(rs.Fields!tasaIB, "###0.00"))                  ' alicuota (porcentaje) de este tributo
-        Importe = CStr(Format(rs.Fields!NetoNoGrav, "###0.00"))        ' CStr(Format(rs.Fields!Retenibr, "###0.00"))        ' rs.Fields!Retenibr        ' importe liquidado de este tributo
-        ok = PyFEPDF.AgregarTributo(tributo_id, Desc, base_imp, alic, Importe)
+        importe = CStr(Format(rs.Fields!NetoNoGrav, "###0.00"))        ' CStr(Format(rs.Fields!Retenibr, "###0.00"))        ' rs.Fields!Retenibr        ' importe liquidado de este tributo
+        ok = PyFEPDF.AgregarTributo(tributo_id, Desc, base_imp, alic, importe)
         
         Dim rsaxf As ADODB.Recordset
         Set rsaxf = New ADODB.Recordset
     
-        ssql = " SELECT  * From   " & IIf(p = False, " ArtXFact", "ArtXProforma") & " WHERE  IDCompbte = " & idfac & " order by id "
-        rsaxf.Open ssql, conn, adOpenStatic, adLockOptimistic
+        sSQL = " SELECT  * From   " & IIf(p = False, " ArtXFact", "ArtXProforma") & " WHERE  IDCompbte = " & idfac & " order by id "
+        rsaxf.Open sSQL, conn, adOpenStatic, adLockOptimistic
         If (rsaxf.BOF And rsaxf.EOF) = False Then
             rsaxf.MoveFirst
             Do While Not rsaxf.EOF
@@ -285,7 +276,7 @@ If (rs.BOF And rs.EOF) = False Then
                 cod_mtx = ""                                     ' Codigo de barras
                 codigo = CStr(rsaxf.Fields!Codigoart)                  ' codigo interno a imprimir (ej. "articulo")
                 Ds = Left$(CStr(rsaxf.Fields!descripcion) & "" & BL$, 38)    '& Left$(CStr(rsaxf.Fields!Color) & "" & BL$, 20) & Left$(CStr(rsaxf.Fields!EnvaseLargo) & "" & BL$, 20)
-                qty = CStr(Format(CInt(rsaxf.Fields!Cantidad), "###"))                                                       ' cantidad
+                qty = CStr(Format(CInt(rsaxf.Fields!cantidad), "###"))                                                       ' cantidad
                 'Item.Cant01 = CStr(Format(CInt(rsaxf.Fields!Cantidad), "###"))                                                      ' cantidad
                 umed = ""  '7                                         ' Codigo de unidad de medida (ej. 7 para "unidades")
                 'PRECIO = CStr(Format(rsaxf.Fields!PU, "###0"))                                               ' precio neto (A) o iva incluido (B)
@@ -305,16 +296,16 @@ If (rs.BOF And rs.EOF) = False Then
                     imp_iva = ""                                     ' importe liquidado de iva
                 End If
                 'Importe = CStr(Format(IIf(rs.Fields!letra = "B", rsaxf.Fields!Importe / 1.21, rsaxf.Fields!Importe), "###0.00"))                                                             ' importe total del item
-                Importe = CStr(Format(rsaxf.Fields!Importe, "###0.00"))                                                                 ' importe total del item
+                importe = CStr(Format(rsaxf.Fields!importe, "###0.00"))                                                                 ' importe total del item
                 despacho = ""                           ' numero de despacho de importación
-                dato_a = CStr(CInt(rsaxf.Fields!Cantidad))                                                     ' primer dato adicional del item
+                dato_a = CStr(CInt(rsaxf.Fields!cantidad))                                                     ' primer dato adicional del item
                 dato_b = ""
                 dato_c = ""
                 dato_d = ""
                 dato_e = ""                                      ' ultimo dato adicional del item
                 
                 ok = PyFEPDF.AgregarDetalleItem(u_mtx, cod_mtx, codigo, Ds, qty, umed, _
-                     PRECIO, bonif, iva_id, imp_iva, Importe, despacho, _
+                     PRECIO, bonif, iva_id, imp_iva, importe, despacho, _
                      dato_a, dato_b, dato_c, dato_d, dato_e)
             
                 
@@ -327,10 +318,14 @@ rs.Close
     
     ' Agrego datos adicionales fijos:
     ok = PyFEPDF.AgregarDato("logo", oEmp.Logo)
-    ok = PyFEPDF.AgregarDato("EMPRESA", sDomicilio)
-    ok = PyFEPDF.AgregarDato("MEMBRETE1", CStr(oEmp.Domicilio))
-    ok = PyFEPDF.AgregarDato("MEMBRETE2", CStr(oEmp.Localidad) & " - CP (" & CStr(oEmp.CP) & ") - " & CStr(oEmp.Provincia))
-    ok = PyFEPDF.AgregarDato("MEMBRETE3", "Telefono: ")
+    ok = PyFEPDF.AgregarDato("EMPRESA", CStr(oEmp.RazonSocial))
+    'ok = PyFEPDF.AgregarDato("MEMBRETE1", CStr(oEmp.Domicilio) & " LOC. " & CStr(oEmp.Localidad) & " - CP (" & CStr(oEmp.CP) & ") - " & CStr(oEmp.Provincia))
+    'ok = PyFEPDF.AgregarDato("MEMBRETE2", "")    'CStr(oEmp.Localidad) & " - CP (" & CStr(oEmp.CP) & ") - " & CStr(oEmp.Provincia))
+    'ok = PyFEPDF.AgregarDato("MEMBRETE3", "Telefono: ")
+    
+    ok = PyFEPDF.AgregarDato("MEMBRETE1", CStr(oEmp.Membrete1))
+    ok = PyFEPDF.AgregarDato("MEMBRETE2", CStr(oEmp.Membrete2))
+    ok = PyFEPDF.AgregarDato("MEMBRETE3", CStr(oEmp.Membrete3))
     
     ok = PyFEPDF.AgregarDato("CUIT", CStr(oEmp.CUIT))
     ok = PyFEPDF.AgregarDato("IIBB", CStr(oEmp.IIBBFormateado))
@@ -348,7 +343,8 @@ rs.Close
         If cpteFcc = 1 Then
             ok = PyFEPDF.CargarFormato(oEmp.Plantillas & "\factura.csv")
         Else
-            ok = PyFEPDF.CargarFormato(oEmp.Plantillas & "\facturaNCND.csv")
+            'ok = PyFEPDF.CargarFormato(oEmp.Plantillas & "\facturaNCND.csv")
+            ok = PyFEPDF.CargarFormato(oEmp.Plantillas & "\factura.csv")
         End If
     Else
         ok = PyFEPDF.CargarFormato(oEmp.Plantillas & "\FCProforma.csv")
@@ -512,7 +508,7 @@ Dim aux As String
 conn.ConnectionString = Connect
 conn.Open
 
-Dim ssql As String
+Dim sSQL As String
 Dim tipocbte As String
 Dim nrodoc As String
 Dim puntovta As String
@@ -526,12 +522,12 @@ Dim tipocbteleyenda As String
 Dim txtoriginal As String
 
 
-ssql = "select * from ctacte where id= " & idfac
-rs.Open ssql, conn, adOpenDynamic
+sSQL = "select * from ctacte where id= " & idfac
+rs.Open sSQL, conn, adOpenDynamic
 
 If (rs.BOF And rs.EOF) = False Then
     
-    If rs.Fields!Tipo = 1 Then
+    If rs.Fields!tipo = 1 Then
         If rs.Fields!letra = "A" Then
             tipocbte = 1
         Else
@@ -541,7 +537,7 @@ If (rs.BOF And rs.EOF) = False Then
         tipocbteleyenda = "F A C T U R A"
         
         
-    ElseIf rs.Fields!Tipo = 2 Then
+    ElseIf rs.Fields!tipo = 2 Then
         If rs.Fields!letra = "A" Then
             tipocbte = 2
         Else
@@ -550,7 +546,7 @@ If (rs.BOF And rs.EOF) = False Then
         
         tipocbteleyenda = "N O T A   D E   D E B I T O"
     
-    ElseIf rs.Fields!Tipo = 3 Then
+    ElseIf rs.Fields!tipo = 3 Then
         If rs.Fields!letra = "A" Then
             tipocbte = 3
         Else
@@ -703,15 +699,15 @@ If (rs.BOF And rs.EOF) = False Then
             .CurrentY = 9.6
         
         
-            ssql = " SELECT * From ArtXFact Where IDCompbte= " & idfac & " ORDER BY Artxfact.ID "
-            rsDetalle.Open ssql, conn, adOpenDynamic
+            sSQL = " SELECT * From ArtXFact Where IDCompbte= " & idfac & " ORDER BY Artxfact.ID "
+            rsDetalle.Open sSQL, conn, adOpenDynamic
             If (rsDetalle.BOF And rsDetalle.EOF) = False Then
                 rsDetalle.MoveFirst
                 Do While Not rsDetalle.EOF
                     
-                    aux = Right("00,000", Len(Format(rsDetalle.Fields!Cantidad, "#,##0")))
+                    aux = Right("00,000", Len(Format(rsDetalle.Fields!cantidad, "#,##0")))
                     Printer.CurrentX = 1 + Printer.TextWidth("00,000") - Printer.TextWidth(aux)
-                    Printer.Print Format(rsDetalle.Fields!Cantidad, "#,##0");
+                    Printer.Print Format(rsDetalle.Fields!cantidad, "#,##0");
             
                     .CurrentX = 5
                     Printer.Print rsDetalle.Fields!descripcion;
@@ -721,9 +717,9 @@ If (rs.BOF And rs.EOF) = False Then
                     Printer.Print Format(rsDetalle.Fields!PU, "#,##0.00");
                 
             
-                    aux = Right("00,000.00", Len(Format(rsDetalle.Fields!Importe, "#,##0.00")))
+                    aux = Right("00,000.00", Len(Format(rsDetalle.Fields!importe, "#,##0.00")))
                     Printer.CurrentX = 18 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
-                    Printer.Print Format(rsDetalle.Fields!Importe, "#,##0.00")
+                    Printer.Print Format(rsDetalle.Fields!importe, "#,##0.00")
                 
                 
                 
@@ -979,16 +975,16 @@ ok = PyFEPDF.EstablecerParametro("resultado", "A")
 ' Agrego subtotales de IVA (uno por alicuota)
 iva_id = 5      ' Codigo para alícuota del 21%
 base_imp = 100  ' importe neto sujeto a esta alícuota
-Importe = 21    ' importe liquidado de iva
-ok = PyFEPDF.AgregarIva(iva_id, base_imp, Importe)
+importe = 21    ' importe liquidado de iva
+ok = PyFEPDF.AgregarIva(iva_id, base_imp, importe)
 
 ' Agregar cada impuesto (por ej. IIBB, retenciones, percepciones, etc.):
 tributo_id = 99         ' codigo para 99-otros tributos
 Desc = "Impuesto Municipal Matanza"
 base_imp = "100.00"     ' importe sujeto a este tributo
 alic = "1.00"           ' alicuota (porcentaje) de este tributo
-Importe = "1.00"        ' importe liquidado de este tributo
-ok = PyFEPDF.AgregarTributo(tributo_id, Desc, base_imp, alic, Importe)
+importe = "1.00"        ' importe liquidado de este tributo
+ok = PyFEPDF.AgregarTributo(tributo_id, Desc, base_imp, alic, importe)
 
 ' Agrego detalles de cada item de la factura:
 u_mtx = 123456              ' unidades
@@ -1001,10 +997,10 @@ PRECIO = 100                ' precio neto (A) o iva incluido (B)
 bonif = 0                   ' importe de descuentos
 iva_id = 5                  ' Codigo para alícuota del 21%
 imp_iva = 42                ' importe liquidado de iva
-Importe = 242               ' importe total del item
+importe = 242               ' importe total del item
 despacho = "Nº 123456"      ' numero de despacho de importación
 ok = PyFEPDF.AgregarDetalleItem(u_mtx, cod_mtx, codigo, Ds, qty, umed, _
-        PRECIO, bonif, iva_id, imp_iva, Importe, despacho)
+        PRECIO, bonif, iva_id, imp_iva, importe, despacho)
 
 
 
@@ -1036,14 +1032,14 @@ ok = PyFEPDF.AgregarDato("ObservacionesGenerales1", "Nota al pie1")
 ok = PyFEPDF.CargarFormato(PyFEPDF.InstallDir + "\factura.csv")
 
 ' Agrego campos manualmente (opcional):
-Nombre = "prueba": Tipo = "T"           ' "T" texto, "L" lineas, "I" imagen, etc.
+Nombre = "prueba": tipo = "T"           ' "T" texto, "L" lineas, "I" imagen, etc.
 X1 = 50: Y1 = 150: X2 = 150: Y2 = 255   ' coordenadas (en milimetros)
 Font = "Arial": Size = 20: Bold = 1: Italic = 1: Underline = 1 ' tipo de letra
 foreground = "000000": Background = "FFFFFF"    ' colores de frente y fondo
 Align = "C" ' Alineación: Centrado, Izquierda, Derecha
 prioridad = 2 ' Orden Z, menor prioridad se dibuja primero (para superposiciones)
 Text = "¡prueba!"
-ok = PyFEPDF.AgregarCampo(Nombre, Tipo, X1, Y1, X2, Y2, _
+ok = PyFEPDF.AgregarCampo(Nombre, tipo, X1, Y1, X2, Y2, _
                     Font, Size, Bold, Italic, Underline, _
                     foreground, Background, _
                     Align, Text, Priority)

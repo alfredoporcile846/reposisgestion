@@ -159,19 +159,26 @@ Begin VB.Form FormNOTASDECREDITOS
       _ExtentY        =   12726
       _Version        =   393216
       Style           =   1
-      Tab             =   2
       TabHeight       =   520
       TabCaption(0)   =   "Datos de cliente"
       TabPicture(0)   =   "FormNOTASDECREDITOS.frx":1F44
-      Tab(0).ControlEnabled=   0   'False
-      Tab(0).Control(0)=   "fracompteasoc"
-      Tab(0).Control(1)=   "BtnSiguiente"
-      Tab(0).Control(2)=   "Frameencabezado"
-      Tab(0).Control(3)=   "Framecliente"
-      Tab(0).Control(4)=   "Frame1"
-      Tab(0).Control(5)=   "txttasaiibb"
-      Tab(0).Control(6)=   "Label29"
-      Tab(0).Control(7)=   "Label33"
+      Tab(0).ControlEnabled=   -1  'True
+      Tab(0).Control(0)=   "Label33"
+      Tab(0).Control(0).Enabled=   0   'False
+      Tab(0).Control(1)=   "Label29"
+      Tab(0).Control(1).Enabled=   0   'False
+      Tab(0).Control(2)=   "txttasaiibb"
+      Tab(0).Control(2).Enabled=   0   'False
+      Tab(0).Control(3)=   "Frame1"
+      Tab(0).Control(3).Enabled=   0   'False
+      Tab(0).Control(4)=   "Framecliente"
+      Tab(0).Control(4).Enabled=   0   'False
+      Tab(0).Control(5)=   "Frameencabezado"
+      Tab(0).Control(5).Enabled=   0   'False
+      Tab(0).Control(6)=   "BtnSiguiente"
+      Tab(0).Control(6).Enabled=   0   'False
+      Tab(0).Control(7)=   "fracompteasoc"
+      Tab(0).Control(7).Enabled=   0   'False
       Tab(0).ControlCount=   8
       TabCaption(1)   =   "Detalle"
       TabPicture(1)   =   "FormNOTASDECREDITOS.frx":1F60
@@ -210,11 +217,9 @@ Begin VB.Form FormNOTASDECREDITOS
       Tab(1).ControlCount=   31
       TabCaption(2)   =   "Busqueda"
       TabPicture(2)   =   "FormNOTASDECREDITOS.frx":1F7C
-      Tab(2).ControlEnabled=   -1  'True
-      Tab(2).Control(0)=   "grdbusqueda"
-      Tab(2).Control(0).Enabled=   0   'False
-      Tab(2).Control(1)=   "Frame3"
-      Tab(2).Control(1).Enabled=   0   'False
+      Tab(2).ControlEnabled=   0   'False
+      Tab(2).Control(0)=   "Frame3"
+      Tab(2).Control(1)=   "grdbusqueda"
       Tab(2).ControlCount=   2
       Begin VB.ComboBox ComboCondVta 
          Height          =   315
@@ -226,7 +231,7 @@ Begin VB.Form FormNOTASDECREDITOS
       Begin VB.Frame fracompteasoc 
          Caption         =   "Comprobante Asociado a la Nota de Credito"
          Height          =   735
-         Left            =   -74640
+         Left            =   360
          TabIndex        =   93
          Top             =   4320
          Width           =   4335
@@ -267,7 +272,7 @@ Begin VB.Form FormNOTASDECREDITOS
             Strikethrough   =   0   'False
          EndProperty
          Height          =   375
-         Left            =   -65520
+         Left            =   9480
          TabIndex        =   88
          Top             =   4440
          Width           =   1335
@@ -309,7 +314,7 @@ Begin VB.Form FormNOTASDECREDITOS
       End
       Begin VB.Frame Frameencabezado 
          Height          =   1575
-         Left            =   -74640
+         Left            =   360
          TabIndex        =   53
          Top             =   360
          Width           =   10455
@@ -336,7 +341,6 @@ Begin VB.Form FormNOTASDECREDITOS
             Left            =   2160
             TabIndex        =   101
             Top             =   180
-            Value           =   1  'Checked
             Width           =   1335
          End
          Begin VB.CheckBox Chckproductos 
@@ -345,6 +349,7 @@ Begin VB.Form FormNOTASDECREDITOS
             Left            =   900
             TabIndex        =   100
             Top             =   180
+            Value           =   1  'Checked
             Width           =   1335
          End
          Begin VB.TextBox txtnrofact 
@@ -434,7 +439,7 @@ Begin VB.Form FormNOTASDECREDITOS
             _ExtentX        =   2778
             _ExtentY        =   556
             _Version        =   393216
-            Format          =   94830593
+            Format          =   95289345
             CurrentDate     =   42184
          End
          Begin MSComCtl2.DTPicker DTPservHasta 
@@ -446,7 +451,7 @@ Begin VB.Form FormNOTASDECREDITOS
             _ExtentX        =   2566
             _ExtentY        =   556
             _Version        =   393216
-            Format          =   94830593
+            Format          =   95289345
             CurrentDate     =   42184
          End
          Begin MSComCtl2.DTPicker DTPVtodepago 
@@ -458,7 +463,7 @@ Begin VB.Form FormNOTASDECREDITOS
             _ExtentX        =   2778
             _ExtentY        =   556
             _Version        =   393216
-            Format          =   94830593
+            Format          =   95289345
             CurrentDate     =   42184
          End
          Begin VB.Label Label38 
@@ -560,7 +565,7 @@ Begin VB.Form FormNOTASDECREDITOS
       End
       Begin VB.Frame Framecliente 
          Height          =   2415
-         Left            =   -74640
+         Left            =   360
          TabIndex        =   34
          Top             =   1920
          Width           =   10455
@@ -821,7 +826,7 @@ Begin VB.Form FormNOTASDECREDITOS
       End
       Begin VB.Frame Frame3 
          Height          =   1455
-         Left            =   120
+         Left            =   -74880
          TabIndex        =   24
          Top             =   480
          Width           =   10815
@@ -1016,7 +1021,7 @@ Begin VB.Form FormNOTASDECREDITOS
       End
       Begin VB.Frame Frame1 
          Height          =   975
-         Left            =   -61440
+         Left            =   13560
          TabIndex        =   10
          Top             =   1920
          Visible         =   0   'False
@@ -1163,7 +1168,7 @@ Begin VB.Form FormNOTASDECREDITOS
             Strikethrough   =   0   'False
          EndProperty
          Height          =   420
-         Left            =   -73440
+         Left            =   1560
          TabIndex        =   8
          Text            =   "0.00"
          Top             =   5760
@@ -1172,7 +1177,7 @@ Begin VB.Form FormNOTASDECREDITOS
       End
       Begin MSFlexGridLib.MSFlexGrid grdbusqueda 
          Height          =   4815
-         Left            =   120
+         Left            =   -74880
          TabIndex        =   62
          Top             =   2040
          Width           =   10815
@@ -1626,7 +1631,7 @@ Begin VB.Form FormNOTASDECREDITOS
             Strikethrough   =   0   'False
          EndProperty
          Height          =   360
-         Left            =   -72390
+         Left            =   2610
          TabIndex        =   65
          Top             =   5760
          Visible         =   0   'False
@@ -1646,7 +1651,7 @@ Begin VB.Form FormNOTASDECREDITOS
             Strikethrough   =   0   'False
          EndProperty
          Height          =   195
-         Left            =   -74400
+         Left            =   600
          TabIndex        =   64
          Top             =   5760
          Visible         =   0   'False
@@ -1726,11 +1731,11 @@ Call LimpioPantalla
 modif = False
 Call EnableEdit(True)
 Call cargocombostodos
-cmbTipo.Text = "Nota de Credito"
+CmbTipo.Text = "Nota de Credito"
 Call CargarNroSUCXUsuarioPuesto
 ComboCondVta.Text = "Cta.Cte."
 ComboCondPago.Text = "CONTADO"
-textfecha.Text = Date
+TextFecha.Text = Date
 ComboIva.Text = "0 - Consumidor Final"
 Me.SSTab1.Tab = 0
 Command2.SetFocus
@@ -1804,8 +1809,8 @@ Else
 End If
 
 
-If cmbLetra.Text <> "" Then
-    sql = sql & " and letra='" & cmbLetra.Text & "'"
+If cmbletra.Text <> "" Then
+    sql = sql & " and letra='" & cmbletra.Text & "'"
 End If
 
 
@@ -2011,9 +2016,9 @@ End Sub
 
 Private Sub btnquitarnombre_Click()
 
-cmbLetra.Clear
-cmbLetra.AddItem "A"
-cmbLetra.AddItem "B"
+cmbletra.Clear
+cmbletra.AddItem "A"
+cmbletra.AddItem "B"
 txtbuscofecha.Text = ""
 txtbusconrofact.Text = ""
 lblclientebusqueda.Caption = ""
@@ -2255,8 +2260,8 @@ Call SeteoGridBusqueda
 
 fccliente = False
 Call flotosn
-cmbLetra.AddItem "A"
-cmbLetra.AddItem "B"
+cmbletra.AddItem "A"
+cmbletra.AddItem "B"
 idclientefc = 0
 
 Me.SSTab1.Tab = 0
@@ -2338,10 +2343,10 @@ Private Sub textFecha_KeyPress(KeyAscii As Integer)
     
     If KeyAscii = 13 Then
         KeyAscii = 0
-        textfecha.Text = Format(Date, "dd/mm/yyyy")
-        textfecha.SelStart = Len(Me.textfecha.Text)
+        TextFecha.Text = Format(Date, "dd/mm/yyyy")
+        TextFecha.SelStart = Len(Me.TextFecha.Text)
     Else
-     KeyAscii = fmtFecha(textfecha, KeyAscii)
+     KeyAscii = fmtFecha(TextFecha, KeyAscii)
      
     End If
 
@@ -2351,74 +2356,74 @@ Private Sub textFecha_LostFocus()
 Dim a, B, c, d, e, f, Aux1, Aux2 As String
 Dim fecha As String
 
-    If textfecha.Text <> "" Then
-        fecha = textfecha.Text
-        textfecha.Text = valFecha(fecha)
+    If TextFecha.Text <> "" Then
+        fecha = TextFecha.Text
+        TextFecha.Text = valFecha(fecha)
     End If
 
-    If Len(textfecha.Text) = 4 Or Len(textfecha.Text) = 5 Then
+    If Len(TextFecha.Text) = 4 Or Len(TextFecha.Text) = 5 Then
         Beep
         MsgBox "Debe ingresar la fecha con el formato ddmmaa", 4144, "Error"
-        textfecha.SetFocus
+        TextFecha.SetFocus
         SendKeys "{HOME}" & "+" & "{END}"
-    ElseIf Len(textfecha.Text) = 6 Then
-        a = Left(textfecha.Text, 2)
-        B = Right(Left(textfecha.Text, 4), 2)
-        c = Right(textfecha.Text, 2)
+    ElseIf Len(TextFecha.Text) = 6 Then
+        a = Left(TextFecha.Text, 2)
+        B = Right(Left(TextFecha.Text, 4), 2)
+        c = Right(TextFecha.Text, 2)
         d = Right(a, 1)
         e = Right(B, 1)
         If d = "/" And e = "/" Or d = "-" And e = "-" Then
-            textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
+            TextFecha.Text = Format(TextFecha.Text, "dd/mm/yy")
         ElseIf d = "/" And e <> "/" Then
-            Aux1 = Left(textfecha.Text, 4)
-            Aux2 = Right(textfecha.Text, 2)
-            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(TextFecha.Text, 4)
+            Aux2 = Right(TextFecha.Text, 2)
+            TextFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf d = "-" And e <> "-" Then
-            Aux1 = Left(textfecha.Text, 4)
-            Aux2 = Right(textfecha.Text, 2)
-            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(TextFecha.Text, 4)
+            Aux2 = Right(TextFecha.Text, 2)
+            TextFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         ElseIf d <> "/" And e = "/" Or d <> "-" And e = "-" Then
             Beep
             MsgBox "Debe ingresar la fecha correctamente", 4144, "Error"
-            textfecha.SetFocus
+            TextFecha.SetFocus
             SendKeys "{HOME}" & "+" & "{END}"
         Else
-            textfecha.Text = a & "/" & B & "/" & c
+            TextFecha.Text = a & "/" & B & "/" & c
         End If
-    ElseIf Len(textfecha.Text) = 7 Then
-        a = Left(textfecha.Text, 2)
-        B = Left(textfecha.Text, 3)
-        c = Right(textfecha.Text, 3)
+    ElseIf Len(TextFecha.Text) = 7 Then
+        a = Left(TextFecha.Text, 2)
+        B = Left(TextFecha.Text, 3)
+        c = Right(TextFecha.Text, 3)
         d = Right(a, 1)
         e = Right(B, 1)
         f = Left(c, 1)
         If (d = "/" And f = "/") Or (e = "/" And f = "/") Or (d = "-" And f = "-") Or (e = "-" And f = "-") Then
-            textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
+            TextFecha.Text = Format(TextFecha.Text, "dd/mm/yy")
         ElseIf (e = "/" And f <> "/") Then
-            Aux1 = Left(textfecha.Text, 5)
-            Aux2 = Right(textfecha.Text, 2)
-            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(TextFecha.Text, 5)
+            Aux2 = Right(TextFecha.Text, 2)
+            TextFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf (e <> "/" And f = "/") Then
-            Aux1 = Left(textfecha.Text, 2)
-            Aux2 = Right(textfecha.Text, 5)
-            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(TextFecha.Text, 2)
+            Aux2 = Right(TextFecha.Text, 5)
+            TextFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf (e = "-" And f <> "-") Then
-            Aux1 = Left(textfecha.Text, 5)
-            Aux2 = Right(textfecha.Text, 2)
-            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(TextFecha.Text, 5)
+            Aux2 = Right(TextFecha.Text, 2)
+            TextFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         ElseIf (e <> "-" And f = "-") Then
-            Aux1 = Left(textfecha.Text, 2)
-            Aux2 = Right(textfecha.Text, 5)
-            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(TextFecha.Text, 2)
+            Aux2 = Right(TextFecha.Text, 5)
+            TextFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         End If
-    ElseIf Len(textfecha.Text) = 8 Then
-        textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
+    ElseIf Len(TextFecha.Text) = 8 Then
+        TextFecha.Text = Format(TextFecha.Text, "dd/mm/yy")
     End If
 
-    If textfecha.Text <> "" And Not IsDate(textfecha.Text) Then
+    If TextFecha.Text <> "" And Not IsDate(TextFecha.Text) Then
         Beep
         MsgBox "La fecha ingresada es incorrecta", 4144, "Error"
-        textfecha.SetFocus
+        TextFecha.SetFocus
         SendKeys "{HOME}" & "+" & "{END}"
     End If
 
@@ -2567,15 +2572,15 @@ Public Function cargadatos(nrocliente As Long)
             persibesn = False
         End If
 
-        If Not IsNull(rs.Fields("CondVenta")) Then
-            If rs.Fields("CondVenta") = "0 - CONTADO" Then
-                ComboCondVta.Text = "Efectivo"
-                'ElseIf rs.Fields("CondVenta") = 2 Then
-                '    ComboCondVta.Text = "Tarj. de crédito"
-                Else
-                ComboCondVta.Text = "Cta.Cte."
-            End If
-        End If
+'        If Not IsNull(rs.Fields("CondVenta")) Then
+'            If rs.Fields("CondVenta") = "0 - CONTADO" Then
+'                ComboCondVta.Text = "Efectivo"
+'                'ElseIf rs.Fields("CondVenta") = 2 Then
+'                '    ComboCondVta.Text = "Tarj. de crédito"
+'                Else
+'                ComboCondVta.Text = "Cta.Cte."
+'            End If
+'        End If
 
         If Not IsNull(rs.Fields("IVA")) Then
             ComboIva.Text = rs.Fields("IVA").Value
@@ -2612,7 +2617,7 @@ End Function
 Private Sub LimpioPantalla()
 
 
-textfecha.Text = ""
+TextFecha.Text = ""
 TextLetra.Text = ""
 txtnrofact.Text = ""
 
@@ -2656,7 +2661,7 @@ ComboCondVta.Clear
 ComboNomTarj.Clear
 ComboCuotas.Clear
 ComboCondPago.Clear
-cmbTipo.Clear
+CmbTipo.Clear
 
 CmbNroSuc.Clear
 CmbNroSuc.AddItem "(Otro)"
@@ -2671,11 +2676,11 @@ Label17.Visible = True
 
 
 lblSubTotal1.Caption = "0.00"
-lbliva105.Caption = "0.00"
-lbliva21.Caption = "0.00"
+lblIva105.Caption = "0.00"
+lblIva21.Caption = "0.00"
 lblSubtotal2.Caption = "0.00"
 lblDescuento.Caption = "0.00"
-lbltotal.Caption = "0.00"
+lblTotal.Caption = "0.00"
 
 idclientefc = 0
 idcomprobante = 0
@@ -2689,8 +2694,8 @@ Me.DTPservHasta.Value = ultimodia & "/" & Format(Month(Date), "00") & "/" & Year
 Me.DTPVtodepago.Value = ultimodia & "/" & Format(Month(Date), "00") & "/" & Year(Date)
 
 
-Chckproductos.Value = 0
-ChckServicios.Value = 1
+Chckproductos.Value = 1
+ChckServicios.Value = 0
 
 
 
@@ -2775,19 +2780,19 @@ Private Sub EnableEdit(lEdit As Boolean)
     If idcomprobante > 0 Then
         btnModificacion.Enabled = Not lEdit
         btnanular.Enabled = Not lEdit
-        btnEliminar.Enabled = Not lEdit
+        btneliminar.Enabled = Not lEdit
         btnreimprimir.Enabled = Not lEdit
         SSTab1.TabEnabled(1) = True
     Else
         SSTab1.TabEnabled(1) = lEdit
         btnModificacion.Enabled = False
         btnanular.Enabled = False
-        btnEliminar.Enabled = False
+        btneliminar.Enabled = False
         btnreimprimir.Enabled = False
     End If
 
     btnAlta.Enabled = Not lEdit
-    btnGuardar.Enabled = lEdit
+    btnguardar.Enabled = lEdit
     btnquit.Caption = IIf(lEdit, "Cancelar", "Salir")
     
     
@@ -2829,8 +2834,8 @@ Dim i As Integer
     '---------------------
 
     
-    cmbTipo.Clear
-    cmbTipo.AddItem "Nota de Credito"
+    CmbTipo.Clear
+    CmbTipo.AddItem "Nota de Credito"
     
 
     
@@ -2849,7 +2854,7 @@ Dim i As Integer
 
     ComboCondVta.AddItem "Efectivo"
     ComboCondVta.AddItem "Cta.Cte."
-    ComboCondVta.AddItem "Tarj. de crédito"
+    'ComboCondVta.AddItem "Tarj. de crédito"
 
     '-------------------
     'Tarjeta de crédito.
@@ -3040,15 +3045,15 @@ Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
 
 sql = " select  n.Sucursal , n.NroFact " & _
-          " from Pass as u " & _
-          " Inner join PuestosVentaXComprobantes as p on p.IdPuesto = u.IdPuesto " & _
-          " Inner join Nrofact as n ON n.Sucursal = p.sucursal  AND p.Tipo = n.Tipo " & _
-          " Where u.idUser = " & nIdGLOBAL_ActualUser & _
-          " AND p.sucursal = " & CInt(Me.txtsucufact.Text) & _
-          " AND p.Tipo = " & IIf(Me.TextLetra.Text = "A", 3, 8) & _
-          " AND p.flato = 0 "
-    
-    
+      " From Pass as u " & _
+      " Inner join PuestosVentaXComprobantes as p on p.IdPuesto = u.IdPuesto " & _
+      " Inner join Nrofact as n ON n.Sucursal = p.sucursal " & _
+      " Where u.idUser = " & nIdGLOBAL_ActualUser & _
+      " AND n.sucursal = " & CInt(Me.txtsucufact.Text) & _
+      " AND n.Tipo =  " & IIf(Me.TextLetra.Text = "A", 3, 8) & _
+      " AND n.flato = 0  " & _
+      " AND u.IdPuesto = " & nIdGLOBAL_ActualPuesto
+
 If sql <> "" Then
     rs.Open sql, conn, adLockOptimistic
     If (rs.EOF And rs.BOF) = False Then
@@ -3105,8 +3110,8 @@ If Principal.lblflato.BorderStyle = 1 Then
     Label21.Visible = False
     'Label17.Visible = False
     'lblSubTotal1.Visible = False
-    lbliva105.Visible = False
-    lbliva21.Visible = False
+    lblIva105.Visible = False
+    lblIva21.Visible = False
     'lblSubtotal2.Visible = False
     
 Else
@@ -3117,8 +3122,8 @@ Else
     Label21.Visible = True
     Label17.Visible = True
     lblSubTotal1.Visible = True
-    lbliva105.Visible = True
-    lbliva21.Visible = True
+    lblIva105.Visible = True
+    lblIva21.Visible = True
     lblSubtotal2.Visible = True
 
 
@@ -3284,8 +3289,8 @@ Tot0 = 0
     
     
     
-    lblNOGravado.Caption = Tot0 + Impcaperco
-    lblNOGravado.Caption = Format(lblNOGravado.Caption, fmtIMPORTE2)
+    lblNoGravado.Caption = Tot0 + Impcaperco
+    lblNoGravado.Caption = Format(lblNoGravado.Caption, fmtIMPORTE2)
     
     
     
@@ -3312,15 +3317,15 @@ Tot0 = 0
     If lblflato.BorderStyle = 0 Then
         
         If Me.TextLetra.Text = "A" Then             '  ComboIva.Text = "1 - Inscripto" Then
-            lbliva21.Caption = (Tot21 * 1.21) - Tot21
-            lbliva105.Caption = (Tot105 * 1.105) - Tot105
-            lbliva105.Caption = Format(lbliva105.Caption, fmtNro)
-            lbliva21.Caption = Format(lbliva21.Caption, fmtNro)
+            lblIva21.Caption = (Tot21 * 1.21) - Tot21
+            lblIva105.Caption = (Tot105 * 1.105) - Tot105
+            lblIva105.Caption = Format(lblIva105.Caption, fmtNro)
+            lblIva21.Caption = Format(lblIva21.Caption, fmtNro)
         Else
-            lbliva105.Caption = 0
-            lbliva105.Caption = Format(lbliva105.Caption, fmtNro)
-            lbliva21.Caption = 0
-            lbliva21.Caption = Format(lbliva21.Caption, fmtNro)
+            lblIva105.Caption = 0
+            lblIva105.Caption = Format(lblIva105.Caption, fmtNro)
+            lblIva21.Caption = 0
+            lblIva21.Caption = Format(lblIva21.Caption, fmtNro)
         End If
     
     
@@ -3331,14 +3336,14 @@ Tot0 = 0
         
         Tot21flato1 = Tot21 - (Tot21 / 1.21)
         lblSubtotal2.Caption = lblSubtotal2.Caption - Tot21flato1
-        lbliva21.Caption = Tot21flato1
-        lbliva21.Caption = Format(lbliva21.Caption, fmtNro)
+        lblIva21.Caption = Tot21flato1
+        lblIva21.Caption = Format(lblIva21.Caption, fmtNro)
         
         
         Tot105flato1 = Tot105 - (Tot105 / 1.105)
         lblSubtotal2.Caption = lblSubtotal2.Caption - Tot105flato1
-        lbliva105.Caption = Tot105flato1
-        lbliva105.Caption = Format(lbliva105.Caption, fmtNro)
+        lblIva105.Caption = Tot105flato1
+        lblIva105.Caption = Format(lblIva105.Caption, fmtNro)
         
         
         
@@ -3351,8 +3356,8 @@ Tot0 = 0
     
     
     
-    lbltotal.Caption = (CDbl(lblSubtotal2.Caption) + CDbl(lbliva21.Caption) + CDbl(lbliva105.Caption) + CDbl(lblPERCP.Caption) + CDbl(Me.lblNOGravado.Caption))
-    lbltotal.Caption = Format(lbltotal.Caption, fmtNro)
+    lblTotal.Caption = (CDbl(lblSubtotal2.Caption) + CDbl(lblIva21.Caption) + CDbl(lblIva105.Caption) + CDbl(lblPERCP.Caption) + CDbl(Me.lblNoGravado.Caption))
+    lblTotal.Caption = Format(lblTotal.Caption, fmtNro)
     
     Call numerargrid
     
@@ -3452,10 +3457,10 @@ End Sub
 
 Private Sub Valido(halt As Boolean)
 
-If textfecha.Text = "" Then
+If TextFecha.Text = "" Then
     MsgBox "Introduzca la fecha del comprobante", vbInformation, "Aviso"
     SSTab1.Tab = 0
-    textfecha.SetFocus
+    TextFecha.SetFocus
     halt = True
     Exit Sub
 End If
@@ -3469,7 +3474,7 @@ If Me.txtnombredecliente.Text = "" Then
      Me.txtnombredecliente.Text = "SN"
 End If
 
-If lbltotal.Caption = "" Then
+If lblTotal.Caption = "" Then
     MsgBox "Introduzca un monto para el comprobante", vbInformation, "Aviso"
     SSTab1.Tab = 1
     halt = True
@@ -3485,6 +3490,20 @@ If Me.ComboIva.Text = "" Then
 End If
 
 
+If ValidarCondicionVentaNCND( _
+    Val(TCAsoc), _
+    txtDAPvta.Text, _
+    txtDANroComprobante.Text, _
+    ComboCondVta, idclientefc) Then
+    halt = True
+    Exit Sub
+End If
+
+
+
+
+
+
 If Me.TextLetra = "A" And Me.TextCuit.Text = "" Then
     MsgBox "Introduzca un Numero de Cuit valido", vbInformation, "Aviso"
     SSTab1.Tab = 0
@@ -3492,7 +3511,6 @@ If Me.TextLetra = "A" And Me.TextCuit.Text = "" Then
     halt = True
     Exit Sub
 End If
-
 
 If modif = False Then
     If Not txtsucufact.Text = "0004" Then
@@ -3555,7 +3573,7 @@ End If
 
 
 If Principal.lblflato.BorderStyle = 0 Then
-    If Lblvalortasaiibb.Caption > 0 And Me.lbltotal.Caption > 0 Then
+    If Lblvalortasaiibb.Caption > 0 And Me.lblTotal.Caption > 0 Then
         If Me.lblPERCP.Caption = 0 Then
             MsgBox "Error de dato en calculo de Percepción ", vbInformation, "Aviso"
             halt = True
@@ -3629,7 +3647,7 @@ With rs
     .Fields("Provincia").Value = IIf(Me.TextProvin.Text = "", "", TextProvin.Text)
     .Fields("NroCuit").Value = IIf(TextCuit.Text = "", "0", TextCuit.Text)
     .Fields("CondIva").Value = IIf(ComboIva.Text = "", "", ComboIva.Text)
-    .Fields("Fecha").Value = IIf(textfecha.Text = "", "", textfecha.Text)
+    .Fields("Fecha").Value = IIf(TextFecha.Text = "", "", TextFecha.Text)
     .Fields("Teleffact").Value = IIf(Texttelefono.Text = "", "", Texttelefono.Text)
     .Fields("NroSuc").Value = IIf(Me.txtsucufact.Text = "", "0004", Me.txtsucufact.Text)
     
@@ -3664,11 +3682,11 @@ With rs
     .Fields("LugEnt").Value = IIf(TextEntrega.Text = "", ".", TextEntrega.Text)
     
     
-    .Fields("total").Value = CDbl(Me.lbltotal)
+    .Fields("total").Value = CDbl(Me.lblTotal)
     .Fields("Neto2desc").Value = CDbl(lblSubTotal1.Caption)
     .Fields("neto").Value = CDbl(lblSubtotal2.Caption)
-    .Fields("iva21").Value = CDbl(lbliva21.Caption)
-    .Fields("IVA10,5").Value = CDbl(Me.lbliva105)
+    .Fields("iva21").Value = CDbl(lblIva21.Caption)
+    .Fields("IVA10,5").Value = CDbl(Me.lblIva105)
     .Fields("Desc").Value = CDbl(Me.lblDescuento)
     
     .Fields("Retenibr").Value = CDbl(lblPERCP.Caption)
@@ -3695,7 +3713,7 @@ With rs
     
     
     If ComboCondVta.Text = "Efectivo" Then
-        .Fields("efectivo").Value = CDbl(Me.lbltotal.Caption)
+        .Fields("efectivo").Value = CDbl(Me.lblTotal.Caption)
     End If
     
     .Fields("flato").Value = IIf(Principal.lblflato.BorderStyle = 1, 1, 0)
@@ -3707,7 +3725,7 @@ With rs
     
     .Fields!AsocTipo = TCAsoc
     .Fields!AsocNroSuc = txtDAPvta.Text
-    .Fields!AsocNrocpte = txtDANroComprobante.Text
+    .Fields!AsocNroCpte = txtDANroComprobante.Text
 
     
     
@@ -3757,7 +3775,7 @@ Dim cmd As New ADODB.Command
 ' NO llamar a ProximoNroCompbte (doble incremento)
 ' =====================================================
 Dim dblTotal As Double
-dblTotal = CDbl(lbltotal.Caption)
+dblTotal = CDbl(lblTotal.Caption)
 
 
 If CmbNroSuc.ListIndex > 0 Then
@@ -3773,7 +3791,7 @@ With cmd
     .CommandText = "sp_Factura_CrearCabecera"
 
     ' ===== El orden de los parametros DEBE ser el mismo que el del SP =====
-    .Parameters.Append .CreateParameter("@Fecha", adDate, adParamInput, , CDate(textfecha.Text))
+    .Parameters.Append .CreateParameter("@Fecha", adDate, adParamInput, , CDate(TextFecha.Text))
     .Parameters.Append .CreateParameter("@Letra", adVarChar, adParamInput, 1, TextLetra.Text)
     .Parameters.Append .CreateParameter("@Flato", adInteger, adParamInput, , IIf(lblflato.BorderStyle = 1, 1, 0))
     .Parameters.Append .CreateParameter("@NroSuc", adVarChar, adParamInput, 50, IIf(Me.txtsucufact.Text = "", "0004", Me.txtsucufact.Text))
@@ -3806,12 +3824,12 @@ With cmd
     .Parameters.Append .CreateParameter("@total", adDouble, adParamInput, , dblTotal)
     .Parameters.Append .CreateParameter("@Neto2desc", adDouble, adParamInput, , CDbl(lblSubTotal1.Caption))
     .Parameters.Append .CreateParameter("@neto", adDouble, adParamInput, , CDbl(lblSubtotal2.Caption))
-    .Parameters.Append .CreateParameter("@IVA21", adDouble, adParamInput, , CDbl(lbliva21.Caption))
-    .Parameters.Append .CreateParameter("@IVA105", adDouble, adParamInput, , CDbl(lbliva105.Caption))
+    .Parameters.Append .CreateParameter("@IVA21", adDouble, adParamInput, , CDbl(lblIva21.Caption))
+    .Parameters.Append .CreateParameter("@IVA105", adDouble, adParamInput, , CDbl(lblIva105.Caption))
     .Parameters.Append .CreateParameter("@Descuento", adDouble, adParamInput, , CDbl(lblDescuento.Caption))
     .Parameters.Append .CreateParameter("@RetenIBR", adDouble, adParamInput, , CDbl(lblPERCP.Caption))
-    .Parameters.Append .CreateParameter("@NetoNoGrav", adDouble, adParamInput, , Null)
-    .Parameters.Append .CreateParameter("@valorDesc", adDouble, adParamInput, , Null)
+    .Parameters.Append .CreateParameter("@NetoNoGrav", adDouble, adParamInput, , CDbl(lblNoGravado.Caption))
+    .Parameters.Append .CreateParameter("@valorDesc", adDouble, adParamInput, , 0)
     .Parameters.Append .CreateParameter("@TasaIB", adDouble, adParamInput, , CDbl(Lblvalortasaiibb.Caption))
     .Parameters.Append .CreateParameter("@ImpReci", adDouble, adParamInput, , 0)
 
@@ -3911,14 +3929,14 @@ For nDesp = 1 To Me.gridDetalle.Rows - 1
                 
                 
                 !Idcompbte = Id
-                !fecha = Me.textfecha.Text
+                !fecha = Me.TextFecha.Text
                 !nrocompbte = Me.txtnrofact.Text
-                !Tipo = 3
+                !tipo = 3
                 !letra = UCase(Me.TextLetra.Text)
                 !Idart = IIf(gridDetalle.TextMatrix(nDesp, 0) <> "", CLng(gridDetalle.TextMatrix(nDesp, 0)), 0)
                 !Codigoart = IIf(gridDetalle.TextMatrix(nDesp, 2) <> "", gridDetalle.TextMatrix(nDesp, 2), " ")
                 !descripcion = gridDetalle.TextMatrix(nDesp, 3)
-                !Cantidad = IIf(gridDetalle.TextMatrix(nDesp, 5) = "", 0, CInt(gridDetalle.TextMatrix(nDesp, 5)))
+                !cantidad = IIf(gridDetalle.TextMatrix(nDesp, 5) = "", 0, CInt(gridDetalle.TextMatrix(nDesp, 5)))
                 
                 !IVA = IIf(gridDetalle.TextMatrix(nDesp, 9) = "", 0, gridDetalle.TextMatrix(nDesp, 9))
                 
@@ -3930,7 +3948,7 @@ For nDesp = 1 To Me.gridDetalle.Rows - 1
                 
                 !bonif = CDbl(gridDetalle.TextMatrix(nDesp, 8))
                 
-                !Importe = CDbl(gridDetalle.TextMatrix(nDesp, 10))
+                !importe = CDbl(gridDetalle.TextMatrix(nDesp, 10))
                 !Anulado = False
                 !Eliminado = "N"
                 
@@ -3999,8 +4017,8 @@ rs.Open sql, conn, adOpenDynamic, adLockOptimistic
             With rs
                 .AddNew
                     !idcomprobante = Id
-                    !fecha = Me.textfecha.Text
-                    !Tipo = 3
+                    !fecha = Me.TextFecha.Text
+                    !tipo = 3
                     !NroCpbte = Me.txtnrofact.Text
                     !idarticulo = IIf(gridDetalle.TextMatrix(nDesp, 0) <> "", CLng(gridDetalle.TextMatrix(nDesp, 0)), 0)
                     
@@ -4021,7 +4039,7 @@ rs.Open sql, conn, adOpenDynamic, adLockOptimistic
                     
                     !CodArt = gridDetalle.TextMatrix(nDesp, 2)
                     !descripcion = gridDetalle.TextMatrix(nDesp, 3)
-                    !Cantidad = IIf(gridDetalle.TextMatrix(nDesp, 4) = "", 0, gridDetalle.TextMatrix(nDesp, 4))
+                    !cantidad = IIf(gridDetalle.TextMatrix(nDesp, 4) = "", 0, gridDetalle.TextMatrix(nDesp, 4))
                     !EOS = "E"
                     '!EMPRESA = "1 - TODOMOTOR"
                     !flato = IIf(Principal.lblflato.BorderStyle = 1, 1, 0)
@@ -4160,7 +4178,7 @@ If grdbusqueda.Rows > 1 Then
         'End If
         
         ComboIva.Text = IIf(IsNull(rs!CondIVA), "", rs!CondIVA)
-        textfecha.Text = IIf(IsNull(rs!fecha), "", rs!fecha)
+        TextFecha.Text = IIf(IsNull(rs!fecha), "", rs!fecha)
         txtnrofact.Text = IIf(IsNull(rs!nrocompbte), "", rs!nrocompbte)
         TextLetra.Text = IIf(IsNull(rs!letra), "", rs!letra)
         Texttelefono.Text = IIf(IsNull(rs!Teleffact), "", rs!Teleffact)
@@ -4184,16 +4202,16 @@ If grdbusqueda.Rows > 1 Then
         
         
         
-        lbltotal.Caption = IIf(IsNull(rs!total), 0, rs!total)
-        lbltotal.Caption = Format(lbltotal.Caption, fmtNro)
+        lblTotal.Caption = IIf(IsNull(rs!total), 0, rs!total)
+        lblTotal.Caption = Format(lblTotal.Caption, fmtNro)
         lblSubTotal1.Caption = IIf(IsNull(rs.Fields("Neto2desc")), 0, rs.Fields("Neto2desc"))
         lblSubTotal1.Caption = Format(lblSubTotal1.Caption, fmtNro)
         lblSubtotal2.Caption = IIf(IsNull(rs.Fields("Neto")), 0, rs.Fields("Neto"))
         lblSubtotal2.Caption = Format(lblSubtotal2.Caption, fmtNro)
-        lbliva21.Caption = rs.Fields("iva21").Value
-        lbliva21.Caption = Format(lbliva21.Caption, fmtNro)
-        lbliva105.Caption = rs.Fields!iva105
-        lbliva105.Caption = Format(lbliva105.Caption, fmtNro)
+        lblIva21.Caption = rs.Fields("iva21").Value
+        lblIva21.Caption = Format(lblIva21.Caption, fmtNro)
+        lblIva105.Caption = rs.Fields!iva105
+        lblIva105.Caption = Format(lblIva105.Caption, fmtNro)
         lblDescuento.Caption = rs.Fields!Descuento
         lblDescuento.Caption = Format(lblDescuento.Caption, fmtNro)
         
@@ -4237,7 +4255,7 @@ If grdbusqueda.Rows > 1 Then
 
 
         txtsucufact.Text = IIf(IsNull(rs!NroSuc), "0000", rs!NroSuc)
-        cmbTipo.Text = "Nota de Credito"
+        CmbTipo.Text = "Nota de Credito"
         Call muestravend(rs.Fields("VendFact").Value)
         Call muestraTransporte(rs.Fields("TranspFact").Value)
         Call muestrachofer(rs.Fields("chofer").Value)
@@ -4251,7 +4269,7 @@ If grdbusqueda.Rows > 1 Then
         
         
         txtDAPvta.Text = IIf(IsNull(rs!AsocNroSuc), "", rs!AsocNroSuc)
-        txtDANroComprobante.Text = IIf(IsNull(rs!AsocNrocpte), "", rs!AsocNrocpte)
+        txtDANroComprobante.Text = IIf(IsNull(rs!AsocNroCpte), "", rs!AsocNroCpte)
         
         If IsNull(rs.Fields!AsocTipo) = False Then
             Call cargaTipoDocAsociado(rs.Fields!AsocTipo)
@@ -4304,8 +4322,8 @@ With gridDetalle
             .TextMatrix(i, 1) = i
             .TextMatrix(i, 2) = rs!Codigoart
             .TextMatrix(i, 3) = rs!descripcion
-            .TextMatrix(i, 4) = rs!Cantidad
-            .TextMatrix(i, 5) = rs!Cantidad
+            .TextMatrix(i, 4) = rs!cantidad
+            .TextMatrix(i, 5) = rs!cantidad
             .TextMatrix(i, 5) = Format(.TextMatrix(i, 5), "###")
             
             .TextMatrix(i, 7) = rs!PU
@@ -4316,7 +4334,7 @@ With gridDetalle
             
             .TextMatrix(i, 9) = rs!IVA
             
-            .TextMatrix(i, 10) = rs!Importe
+            .TextMatrix(i, 10) = rs!importe
             .TextMatrix(i, 10) = Format(.TextMatrix(i, 10), fmtNro)
             
             .TextMatrix(i, 11) = IIf(IsNull(rs.Fields("Bultos").Value) = False, rs.Fields("Bultos").Value, "")
@@ -4428,7 +4446,7 @@ BL$ = "                                                                         
     
     
     
-    Print #1, Spc(54); "FECHA  " & textfecha.Text     '6
+    Print #1, Spc(54); "FECHA  " & TextFecha.Text     '6
     
     Print #1, "" ' 7
     Print #1, "" '8
@@ -4598,9 +4616,9 @@ BL$ = "                                                                         
     Print #1, Spc(0); Left(Format(lblSubTotal1.Caption, fmtIMPORTE2) + BL$, 12);
     Print #1, Spc(1); " - " & Left(Format(lblDescuento.Caption, fmtIMPORTE2) + BL$, 15);
     Print #1, Spc(1); Left(Format(lblSubtotal2.Caption, fmtIMPORTE2) + BL$, 11);
-    Print #1, Spc(1); Left(Format(lbliva21.Caption, fmtIMPORTE2) + BL$, 8);
-    Print #1, Spc(6); Left(Format(lbliva105.Caption, fmtIMPORTE2) + BL$, 10);
-    Print #1, Spc(1); Format(lbltotal.Caption, fmtIMPORTE2)    ' 42
+    Print #1, Spc(1); Left(Format(lblIva21.Caption, fmtIMPORTE2) + BL$, 8);
+    Print #1, Spc(6); Left(Format(lblIva105.Caption, fmtIMPORTE2) + BL$, 10);
+    Print #1, Spc(1); Format(lblTotal.Caption, fmtIMPORTE2)    ' 42
     
     
     
@@ -4869,13 +4887,13 @@ With Printer
         
         .CurrentY = 3.8
         .CurrentX = 13.8
-        sTemp = Left$(Me.textfecha.Text, 2)
+        sTemp = Left$(Me.TextFecha.Text, 2)
         Printer.Print sTemp;
         .CurrentX = 15
-        sTemp = Mid$(Me.textfecha.Text, 4, 2)
+        sTemp = Mid$(Me.TextFecha.Text, 4, 2)
         Printer.Print sTemp;
         .CurrentX = 16.2
-        sTemp = Mid$(Me.textfecha.Text, 7, 4)
+        sTemp = Mid$(Me.TextFecha.Text, 7, 4)
         Printer.Print sTemp
     
         .CurrentY = 2.5
@@ -5047,16 +5065,16 @@ With Printer
         'Printer.Print Me.lbliva21.Caption;
         
         
-        aux = Right("00,000.00", Len(Format(Me.lbliva21.Caption, "#,##0.00")))
+        aux = Right("00,000.00", Len(Format(Me.lblIva21.Caption, "#,##0.00")))
         Printer.CurrentX = 10.5 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
-        Printer.Print Format(Me.lbliva21.Caption, "#,##0.00");
+        Printer.Print Format(Me.lblIva21.Caption, "#,##0.00");
         
         
         
         
-        aux = Right("00,000.00", Len(Format(Me.lbliva105.Caption, "#,##0.00")))
+        aux = Right("00,000.00", Len(Format(Me.lblIva105.Caption, "#,##0.00")))
         Printer.CurrentX = 13.5 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
-        Printer.Print Format(Me.lbliva105.Caption, "#,##0.00");
+        Printer.Print Format(Me.lblIva105.Caption, "#,##0.00");
 
         
         
@@ -5065,9 +5083,9 @@ With Printer
         '.CurrentX = 17.5
         'Printer.Print Me.lblTotal.Caption
         
-        aux = Right("00,000.00", Len(Format(Me.lbltotal.Caption, "#,##0.00")))
+        aux = Right("00,000.00", Len(Format(Me.lblTotal.Caption, "#,##0.00")))
         Printer.CurrentX = 17.5 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
-        Printer.Print Format(Me.lbltotal.Caption, "#,##0.00")
+        Printer.Print Format(Me.lblTotal.Caption, "#,##0.00")
         
         
         
@@ -5082,15 +5100,15 @@ With Printer
         
         .CurrentY = 3.5
         .CurrentX = 13.8
-        sTemp = Left$(Me.textfecha.Text, 2)
+        sTemp = Left$(Me.TextFecha.Text, 2)
         Printer.Print sTemp;
         
         .CurrentX = 15
-        sTemp = Mid$(Me.textfecha.Text, 4, 2)
+        sTemp = Mid$(Me.TextFecha.Text, 4, 2)
         Printer.Print sTemp;
         
         .CurrentX = 16.2
-        sTemp = Mid$(Me.textfecha.Text, 7, 4)
+        sTemp = Mid$(Me.TextFecha.Text, 7, 4)
         Printer.Print sTemp
     
         .CurrentY = 2.6
@@ -5221,9 +5239,9 @@ With Printer
         Printer.Print "Percepción IIBB " & Format(Me.lblPERCP.Caption, "#,##0.00");
         
         .CurrentY = 18.1
-        aux = Right("00,000.00", Len(Format(Me.lbltotal.Caption, "#,##0.00")))
+        aux = Right("00,000.00", Len(Format(Me.lblTotal.Caption, "#,##0.00")))
         Printer.CurrentX = 17.5 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
-        Printer.Print Format(Me.lbltotal.Caption, "#,##0.00");
+        Printer.Print Format(Me.lblTotal.Caption, "#,##0.00");
 
         
         
@@ -5525,21 +5543,19 @@ Dim i As Integer
    conn.ConnectionString = Connect
    conn.Open
    
-   
    CmbNroSuc.Clear
    CmbNroSuc.AddItem "(Otro)"
    CmbNroSuc.ItemData(CmbNroSuc.NewIndex) = 0
 
-   sql = " Select  n.sucursal , n.Id  " & _
-        "  From pass as u " & _
-        "  Inner join PuestosVentaXComprobantes as  p  ON p.IdPuesto = u.IdPuesto " & _
-        "  Inner Join Nrofact as n ON n.Tipo = p.Tipo and n.Flato = p.Flato " & _
-        "  Where u.IdUser  = " & nIdGLOBAL_ActualUser & _
-        "  AND p.Tipo = 1 AND p.Flato = " & Me.lblflato.BorderStyle
-    
-    
-    'Set RsDest = Db.OpenRecordset("SELECT IdDestino, Descripcion FROM TDestinosGraTorta ORDER BY Descripcion", dbOpenSnapshot)
-    
+    sql = " Select  n.sucursal , n.Id  " & _
+          " From pass as u " & _
+          " Inner join PuestosVentaXComprobantes as  p  ON p.IdPuesto = u.IdPuesto " & _
+          " Inner Join Nrofact as n ON n.Sucursal = p.sucursal " & _
+          " Where u.IdUser  = " & nIdGLOBAL_ActualUser & _
+          " AND n.Tipo = 3 " & _
+          " AND n.Flato = " & Me.lblflato.BorderStyle & _
+          " AND u.IdPuesto = " & nIdGLOBAL_ActualPuesto
+        
     rs.Open sql, conn, adOpenStatic, adLockOptimistic
     Do While Not rs.EOF
         CmbNroSuc.AddItem IIf(IsNull(rs!sucursal), "", rs!sucursal)

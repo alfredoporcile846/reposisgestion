@@ -392,233 +392,108 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
-
 Dim conn As New ADODB.Connection
 Const fmtNro = "######0.00"
-
-
 Dim xtipo As Long
-
-
 Dim lFirstActivate As Boolean
-
-
-
-
-
-
-
-
-
-
 
 'Dim rs As New ADODB.Recordset
 'Dim lNew As Boolean
-
-
-
-
-
-
-
-
-
 Private Sub btnBuscar_Click()
-
-Call Busquedadatos
-
+    Call Busquedadatos
 End Sub
 
 Private Sub btnbusqaddmedico_Click()
-
-
 With frmBUSPROVEEDORES
-    .lbldestino.Caption = "BUSPtos"
+    .lblDestino.Caption = "BUSPtos"
     .Show vbModal
 End With
-
-
-
 'Call Busquedadatos
-
-
-
 End Sub
 
 Private Sub btnbusqquitarmedico_Click()
-
-lblIDProveedor.Caption = 0
+lblidproveedor.Caption = 0
 lblcodigoproveedor.Caption = ""
 lblbusproveedor.Caption = ""
-
 Call Busquedadatos
-
-
-
-
-
-
-
-
-
-
 End Sub
 
 Private Sub btnSalir_Click()
     'Unload Me
-
     Me.Visible = False
-
 End Sub
 
 Private Function Busquedadatos()
-
-
-
-
     Dim ssql As String
-    
-    
     Dim txtprecios As String
-    
-    
-    
     MousePointer = vbHourglass
-    
-    
-    
     On Error GoTo HayError
-    
-    
     If LblBusrubro.Caption <> "" Then
         CmbBUSTIPOS.Text = LblBusrubro.Caption
         LblBusrubro.Caption = ""
     End If
-    
-    
-    'MsgBox Err.Number & Err.Description
-    
 HayError:
-    
     If Err.Number = 383 Then
-        
-        Me.CmbBUSTIPOS.Text = "Todos"
-    
+        CmbBUSTIPOS.Text = "Todos"
     End If
-    
-    
-    
     ssql = ""
     
-    If Len(Trim$(Me.txtbuscodigo.Text)) > 0 Then
-        ssql = "   Codigoart LIKE '%" & Trim$(txtbuscodigo.Text) & "%'"
+    If Len(Trim$(txtBusCodigo.Text)) > 0 Then
+        ssql = "   Codigoart LIKE '%" & Trim$(txtBusCodigo.Text) & "%'"
     End If
     
-    
-    If Len(Trim$(Me.txtBusdescripcion.Text)) > 0 Then
+    If Len(Trim$(Me.txtBusDescripcion.Text)) > 0 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", "")
-        ssql = ssql & "  Productos.Descripcion LIKE '%" & Trim$(txtBusdescripcion.Text) & "%' "
+        ssql = ssql & "  P.Descripcion LIKE '%" & Trim$(txtBusDescripcion.Text) & "%' "
     End If
-    
-    
-    
-    
-    
-    
-    If Len(Trim$(Me.CmbBUSTIPOS.Text)) > 0 And CmbBUSTIPOS.Text <> "Todos" Then
+    If Len(Trim$(CmbBUSTIPOS.Text)) > 0 And CmbBUSTIPOS.Text <> "Todos" Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", "")
-        ssql = ssql & "  Tipodeproductos.Descripcion  LIKE '%" & Trim$(CmbBUSTIPOS.Text) & "%'"
+        ssql = ssql & "  T.Descripcion  LIKE '%" & Trim$(CmbBUSTIPOS.Text) & "%'"
     End If
-    
-    
-    
-    
-    If lblIDProveedor.Caption > 0 Then
+    If lblidproveedor.Caption > 0 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND  ", "")
-        ssql = ssql & " Productos.Proveedor = " & CLng(lblIDProveedor.Caption) & " "
+        ssql = ssql & " P.Proveedor = " & CLng(lblidproveedor.Caption) & " "
     End If
-    
-    
-    
-    If Len(Trim$(Me.cmbSubTipo.Text)) > 0 And cmbSubTipo.Text <> "Todos" Then
+    If Len(Trim$(cmbSubTipo.Text)) > 0 And cmbSubTipo.Text <> "Todos" Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", "")
-        ssql = ssql & " subtiposdeproductos.Descripcion LIKE '%" & Trim$(Me.cmbSubTipo.Text) & "%'"
+        ssql = ssql & " S.Descripcion LIKE '%" & Trim$(Me.cmbSubTipo.Text) & "%'"
     End If
     
+    AdoControlBus.ConnectionString = Connect
     
-    
-    
-    
-    AdoControlBus.ConnectionString = "Provider=Microsoft.Jet.OLEDB.4.0; " & _
-                                     Connect
-
-    
-    
-    
-    
-    If lbldestino.Caption = "COMPAS" Then
+    If lblDestino.Caption = "COMPAS" Then
         txtprecios = ""
     Else
         txtprecios = "  , ([PrecioBase]*(1+([Utilidad]/100))) AS P_Venta  , Productos.PVtaAnterior as P_Ant         "
     End If
-
+    
+    ssql = " SELECT P.ID AS IDprod, T.Descripcion AS Rubro, S.Descripcion AS Sub_Rubro, P.Codigoart AS Codigo, P.Descripcion AS Detalle, " & _
+            " P.PrecioBase * (1 + (P.Utilidad / 100)) AS P_Venta,  " & _
+            " P.PVtaAnterior AS P_Ant  " & _
+            " FROM Productos P  " & _
+            " INNER JOIN  Tipodeproductos T  ON P.Tipo = T.Codigo  " & _
+            " INNER JOIN subtiposdeproductos S ON P.subtipo = S.Codigo  " & _
+            " WHERE p.ELIMINADO = 0 " & IIf(Len(ssql) > 0, " AND " & ssql, "") & _
+            " ORDER BY T.Descripcion, S.Descripcion, P.Descripcion  "
     
     
-    
-        
-    
-    
-    
-    
-    
-    ssql = " SELECT Productos.ID AS  IDprod  , Tipodeproductos.Descripcion AS Rubro , subtiposdeproductos.Descripcion AS Sub_Rubro , Productos.Codigoart AS Codigo, Productos.Descripcion AS Detalle  " & txtprecios & _
-           " FROM (Productos INNER JOIN Tipodeproductos ON Productos.Tipo = Tipodeproductos.Codigo) INNER JOIN subtiposdeproductos ON Productos.subtipo = subtiposdeproductos.Codigo " & _
-           " Where (((Productos.ELIMINADO) = 0  ) " & IIf(Len(ssql) > 0, " AND " & ssql, "") & ")" & _
-           " ORDER BY Tipodeproductos.Descripcion, subtiposdeproductos.Descripcion, Productos.Descripcion  "
-    
-    
-    
-    
-    
-    
-    Me.AdoControlBus.RecordSource = ssql
+    AdoControlBus.RecordSource = ssql
     AdoControlBus.Refresh
     Set DataGrid1.DataSource = AdoControlBus.Recordset
-    
-    
-    
     DataGrid1.Columns(0).Width = 0 ' iD
     DataGrid1.Columns(4).Width = 3500 ' iD
-    
-    
-    
-    If lbldestino.Caption <> "COMPAS" Then
+    If lblDestino.Caption <> "COMPAS" Then
         DataGrid1.Columns(5).Width = 900 ' iD
         DataGrid1.Columns(6).Width = 900 ' iD
-        
         DataGrid1.Columns(5).Alignment = dbgRight
         DataGrid1.Columns(5).NumberFormat = fmtIMPORTE2
         DataGrid1.Columns(6).Alignment = dbgRight
         DataGrid1.Columns(6).NumberFormat = fmtIMPORTE2
-        
     End If
-    
-    
     Me.lblcantidadregistros.Caption = AdoControlBus.Recordset.RecordCount
-    
-    
     MousePointer = vbNormal
-    
-    
     'DataGrid1.Col = 2
     'DataGrid1.TabIndex = 0
-
-    
-    
-    
-
-
-
 End Function
 
 
@@ -633,83 +508,54 @@ Private Sub cmbSubTipo_Click()
 End Sub
 
 Private Sub Command1_Click()
-txtbuscodigo.Text = ""
-txtBusdescripcion.Text = ""
+txtBusCodigo.Text = ""
+txtBusDescripcion.Text = ""
 CmbBUSTIPOS.Text = "Todos"
 'cmbSubTipo.Text = "Todos"
 Call Busquedadatos
 End Sub
 
 Private Sub DataGrid1_DblClick()
-    
-    If lbldestino.Caption = "COMPAS" Then
-        
+    If lblDestino.Caption = "COMPAS" Then
         With frmCANTIDADXINGRESOCOMP
-            .lbldestino.Caption = "COMPAS"
-            Call .mostrardatosproducto(Me.Lblidbus.Caption)
+            .lblDestino.Caption = "COMPAS"
+            Call .mostrardatosproducto(Me.lblIDBUS.Caption)
             .Show vbModal
         End With
-        
-        
-    ElseIf lbldestino = "MVPRODUCTOS" Then
-        frmMovdeStock.lblidproducto.Caption = Lblidbus.Caption
+    ElseIf lblDestino = "MVPRODUCTOS" Then
+        frmMovdeStock.lblidproducto.Caption = lblIDBUS.Caption
         frmMovdeStock.Label2.Caption = Lblbuscodigo.Caption
         frmMovdeStock.Label5.Caption = Lblbusdescripcion.Caption
-    
-    ElseIf lbldestino.Caption = "FACTURABUSQ" Then
-
+    ElseIf lblDestino.Caption = "FACTURABUSQ" Then
         With frmDETALLEDEITEMFACTCAPERCO
-            
-            If IsNumeric(Lblidbus.Caption) Then
+            If IsNumeric(lblIDBUS.Caption) Then
                 .lblflato.BorderStyle = lblflato.BorderStyle
-                .lbldestino.Caption = "FACTURABUSQ"
-                Call .mostrardatosXXID(Me.Lblidbus.Caption, Me.lblIDCliente.Caption)
-                
+                .lblDestino.Caption = "FACTURABUSQ"
+                Call .mostrardatosXXID(Me.lblIDBUS.Caption, Me.lblidcliente.Caption)
                 If OPIMPRIMIR <> "NOencontrado" Then
                     .Show vbModal
                 End If
-                
-                
-                
-                
-                
             End If
-            
         End With
-    
-    
-    
-    ElseIf lbldestino.Caption = "NOTADECREDITOBUSQ" Then
-        
+    ElseIf lblDestino.Caption = "NOTADECREDITOBUSQ" Then
         With frmDETALLEDEITEMFACTCAPERCO
-            If IsNumeric(Lblidbus.Caption) Then
+            If IsNumeric(lblIDBUS.Caption) Then
                 .lblflato.BorderStyle = lblflato.BorderStyle
-                .lbldestino.Caption = "NOTADECREDITOBUSQ"
-                Call .mostrardatosXXID(Me.Lblidbus.Caption, lblIDCliente.Caption)
+                .lblDestino.Caption = "NOTADECREDITOBUSQ"
+                Call .mostrardatosXXID(Me.lblIDBUS.Caption, lblidcliente.Caption)
                 .Show vbModal
             End If
         End With
-    
-    
-    
-    ElseIf lbldestino.Caption = "NOTADEDEBITOBUSQ" Then
-        
+    ElseIf lblDestino.Caption = "NOTADEDEBITOBUSQ" Then
         With frmDETALLEDEITEMFACTCAPERCO
-            If IsNumeric(Lblidbus.Caption) Then
+            If IsNumeric(lblIDBUS.Caption) Then
                 .lblflato.BorderStyle = lblflato.BorderStyle
-                .lbldestino.Caption = "NOTADEDEBITOBUSQ"
-                Call .mostrardatosXXID(Me.Lblidbus.Caption, lblIDCliente.Caption)
+                .lblDestino.Caption = "NOTADEDEBITOBUSQ"
+                Call .mostrardatosXXID(Me.lblIDBUS.Caption, lblidcliente.Caption)
                 .Show vbModal
             End If
         End With
-        
-        
-    
-    
-    
-    
     Else
-        
         'If frmINSUMOSPORPRODUCTOS.Visible = True Then
         '    frmINSUMOSPORPRODUCTOS.lblCodprod.Caption = Lblbuscodigo.Caption
         '    frmINSUMOSPORPRODUCTOS.LblIDProd.Caption = Lblidbus.Caption
@@ -718,92 +564,55 @@ Private Sub DataGrid1_DblClick()
         '    Call prodprecios(Me.Lblidbus.Caption)
         '    frmPRECIOPRODPORCLIENTE.Show vbModal
         'End If
-    
-    
     End If
     
     
-    
-    
     Me.Visible = False
-
 End Sub
 
 Private Sub DataGrid1_KeyPress(KeyAscii As Integer)
 If KeyAscii = vbKeyReturn Then
     KeyAscii = 0
-    
-    If Me.lbldestino.Caption = "COMPAS" Then
-        
+    If Me.lblDestino.Caption = "COMPAS" Then
         With frmCANTIDADXINGRESOCOMP
-            .lbldestino.Caption = "COMPAS"
-            Call .mostrardatosproducto(Me.Lblidbus.Caption)
+            .lblDestino.Caption = "COMPAS"
+            Call .mostrardatosproducto(Me.lblIDBUS.Caption)
             .Show vbModal
         End With
-        
-
-    ElseIf lbldestino.Caption = "MVPRODUCTOS" Then
-        
-        frmMovdeStock.lblidproducto.Caption = Lblidbus.Caption
+    ElseIf lblDestino.Caption = "MVPRODUCTOS" Then
+        frmMovdeStock.lblidproducto.Caption = lblIDBUS.Caption
         frmMovdeStock.Label2.Caption = Lblbuscodigo.Caption
         frmMovdeStock.Label5.Caption = Lblbusdescripcion.Caption
-    
-    
-    
-    ElseIf lbldestino.Caption = "FACTURABUSQ" Then
-        
+    ElseIf lblDestino.Caption = "FACTURABUSQ" Then
         With frmDETALLEDEITEMFACTCAPERCO
-            If IsNumeric(Lblidbus.Caption) Then
+            If IsNumeric(lblIDBUS.Caption) Then
                 .lblflato.BorderStyle = lblflato.BorderStyle
-                .lbldestino.Caption = "FACTURABUSQ"
-                
-                Call .mostrardatosXXID(Me.Lblidbus.Caption, lblIDCliente.Caption)
-                
-                'lblIDBUS.Caption = 0
-                'lblidcliente.Caption = 1
-                
+                .lblDestino.Caption = "FACTURABUSQ"
+                Call .mostrardatosXXID(Me.lblIDBUS.Caption, lblidcliente.Caption)
                 If OPIMPRIMIR <> "NOencontrado" Then
                     .Show vbModal
                 End If
-                
             End If
         End With
-
-        
-        
-        
-    ElseIf lbldestino.Caption = "NOTADECREDITOBUSQ" Then
-        
+    ElseIf lblDestino.Caption = "NOTADECREDITOBUSQ" Then
         With frmDETALLEDEITEMFACTCAPERCO
-            If IsNumeric(Lblidbus.Caption) Then
+            If IsNumeric(lblIDBUS.Caption) Then
                 .lblflato.BorderStyle = lblflato.BorderStyle
-                .lbldestino.Caption = "NOTADECREDITOBUSQ"
-                Call .mostrardatosXXID(Me.Lblidbus.Caption, lblIDCliente.Caption)
+                .lblDestino.Caption = "NOTADECREDITOBUSQ"
+                Call .mostrardatosXXID(Me.lblIDBUS.Caption, lblidcliente.Caption)
                 .Show vbModal
             End If
         End With
-        
-        
-        
-    ElseIf lbldestino.Caption = "NOTADEDEBITOBUSQ" Then
-        
+    ElseIf lblDestino.Caption = "NOTADEDEBITOBUSQ" Then
         With frmDETALLEDEITEMFACTCAPERCO
-            If IsNumeric(Lblidbus.Caption) Then
+            If IsNumeric(lblIDBUS.Caption) Then
                 .lblflato.BorderStyle = lblflato.BorderStyle
-                .lbldestino.Caption = "NOTADEDEBITOBUSQ"
-                Call .mostrardatosXXID(Me.Lblidbus.Caption, lblIDCliente.Caption)
+                .lblDestino.Caption = "NOTADEDEBITOBUSQ"
+                Call .mostrardatosXXID(Me.lblIDBUS.Caption, lblidcliente.Caption)
                 .Show vbModal
             End If
         End With
-        
-        
-        
-        
-    
-    
-    
     Else
-        
         'If frmINSUMOSPORPRODUCTOS.Visible = True Then
         '    frmINSUMOSPORPRODUCTOS.lblCodprod.Caption = Lblbuscodigo.Caption
         '    frmINSUMOSPORPRODUCTOS.LblIDProd.Caption = Lblidbus.Caption
@@ -812,36 +621,21 @@ If KeyAscii = vbKeyReturn Then
         '    Call prodprecios(Me.Lblidbus.Caption)
         '    frmPRECIOPRODPORCLIENTE.Show vbModal
         'End If
-    
     End If
-    
-    
-    
     Me.Visible = False
-    
-
 End If
-
 End Sub
 
 Private Sub Form_Activate()
-
 If lFirstActivate Then
     lFirstActivate = False
     Call cargotipos
-    
-    
-    
 End If
-
-
-
-
 Call Busquedadatos
-
 End Sub
 
 Private Sub Form_Load()
+
 Call CenterWin(Me)
 Set conn = New ADODB.Connection
 conn.ConnectionString = Connect
@@ -856,10 +650,7 @@ Private Function cargotipos()
 Dim sql As String
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
-
-
 sql = " SELECT Codigo, Descripcion From Tipodeproductos ORDER BY  Descripcion "
-
 rs.Open sql, conn, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     rs.MoveFirst
@@ -870,32 +661,20 @@ If (rs.BOF And rs.EOF) = False Then
         CmbBUSTIPOS.ItemData(CmbBUSTIPOS.ListCount - 1) = rs.Fields!codigo
         rs.MoveNext
     Loop
-    
-    
     Me.CmbBUSTIPOS.Text = "Todos"
-
 End If
 rs.Close
 
-
-
-
-
 End Function
 
-
-
-
 Private Function prodprecios(i As Long)
+Dim sql As String
 Dim rs As New ADODB.Recordset
+sql = " SELECT Productos.ID, Productos.Codigoart, Productos.Descripcion, Productos.tipo, Productos.Utilidad, Productos.UnidadVta, " & _
+      " Productos.PrecioVta, Productos.Activo " & _
+      " From Productos WHERE  Productos.ID= " & i
 
-'rs.Open " SELECT Tipodeproductos.Descripcion From Tipodeproductos ORDER BY Tipodeproductos.Descripcion ", Conn, adLockOptimistic
-
-rs.Open " SELECT Productos.ID, Productos.Codigoart, Productos.Descripcion, Productos.tipo, Productos.Utilidad, Productos.UnidadVta, Productos.PrecioVta, Productos.Activo " & _
-        " From Productos WHERE  Productos.ID= " & i & " ", conn, adLockOptimistic
-
-rs.Requery
-
+rs.Open sql, conn, adOpenStatic, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     frmPRECIOPRODPORCLIENTE.Lblcodigo.Caption = rs.Fields("Codigoart").Value
     frmPRECIOPRODPORCLIENTE.Lbldetalle.Caption = rs.Fields("Descripcion").Value
@@ -907,78 +686,33 @@ End If
 
 rs.Close
 End Function
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Private Sub txtbuscodigo_Change()
-
-If Me.lbldestino.Caption <> "" Then
-
-'Call Busquedadatos
-
-End If
-
+    If Me.lblDestino.Caption <> "" Then
+        'Call Busquedadatos
+    End If
 End Sub
 
 Private Sub txtbuscodigo_KeyPress(KeyAscii As Integer)
-
-
 If KeyAscii = vbKeyReturn Then
     KeyAscii = 0
-    
     DataGrid1.SetFocus
-
     'DataGrid1.Col = 1
     'DataGrid1.TabIndex = 0
-
-
-
-
-
 End If
-
-
-
 End Sub
 
 Private Sub txtBusdescripcion_Change()
-
 'Call Busquedadatos
-
-
 End Sub
 
 Private Sub txtBusdescripcion_KeyPress(KeyAscii As Integer)
-
 Dim f As String
 f = UCase(Chr(KeyAscii))
 KeyAscii = Asc(f)
 
 If KeyAscii = vbKeyReturn Then
     KeyAscii = 0
-    
     DataGrid1.SetFocus
-
-    'DataGrid1.Col = 1
-    'DataGrid1.TabIndex = 0
-
-
-
-
-
 End If
 
 End Sub
@@ -987,71 +721,36 @@ Private Function SubTiposscargo(idtipo As Long)
 Dim sql As String
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
-
-
 sql = " SELECT SubtipoXtipo.Idtipo, subtiposdeproductos.Codigo, subtiposdeproductos.Descripcion " & _
       " FROM SubtipoXtipo INNER JOIN subtiposdeproductos ON SubtipoXtipo.Idsubtipo = subtiposdeproductos.Codigo " & _
       " Where (((SubtipoXtipo.idtipo) = " & idtipo & ")) " & _
       " ORDER BY subtiposdeproductos.Descripcion "
-
-
 rs.Open sql, conn, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     rs.MoveFirst
-    
-    
     With cmbSubTipo
         .Clear
-        
         .AddItem "Todos"
         Do While Not rs.EOF
             .AddItem rs.Fields("Descripcion").Value
             .ItemData(.ListCount - 1) = rs.Fields!codigo
             rs.MoveNext
         Loop
-    
-    
     End With
-    
-    
 End If
 rs.Close
-
-
-
-
-
 End Function
 
-
 Public Function ProveeBUS(n As Long)
-
 Dim ssql As String
 Dim rs As New ADODB.Recordset
 ssql = "  SELECT  * From Proveedores  WHERE  Proveedores.Id = " & n
 rs.Open ssql, conn, adOpenStatic, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
-    lblIDProveedor.Caption = rs.Fields!Id
+    lblidproveedor.Caption = rs.Fields!Id
     lblcodigoproveedor.Caption = rs.Fields!codigo
     lblbusproveedor.Caption = rs.Fields!RazonSoc
 End If
-
 rs.Close
-
-
-
-
 End Function
-
-
-
-
-
-
-
-
-
-
-
-
 

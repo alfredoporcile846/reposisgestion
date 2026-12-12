@@ -315,31 +315,17 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
-
 Dim conn As New ADODB.Connection
-
 Public idc As Long
-
-
 Private Sub btnquitarnombre_Click()
-
 idc = 0
 lblcodigocliente.Caption = ""
 lblnombrecliente.Caption = ""
 lvrecibos.ListItems.Clear
 Me.lvfacturas.ListItems.Clear
-
-
-
-
-
-
-
 End Sub
 
 Private Sub cmdimputar_Click()
-
-
 Dim debitos As Boolean
 Dim creditos As Boolean
 Dim i As Integer
@@ -361,22 +347,13 @@ If creditos = True And debitos = True Then
 Else
     MsgBox "Debe seleccionar una OP o NC y una FC o ND para completar la operatoria", vbInformation, "Aviso"
 End If
-
-
-
-
 End Sub
 
 Private Sub cmdsalir_Click()
-
 Unload Me
-
-
 End Sub
 
 Private Sub Command2_Click()
-
-
 OPIMPRIMIR = ""
 OPIMPRIMIR = "COMPENSA_CLIENTE"
 frmBUSCLIENTES.Show vbModal
@@ -386,18 +363,9 @@ If Len(Trim$(lblnombrecliente.Caption)) > 0 Then
     Call LlenoRecibos
     Call LLenoFacturas
 End If
-
-
-
-
-
-
 End Sub
 
 Private Sub Command5_Click()
-
-
-
 'OPIMPRIMIR = "CCREDITO"
 'frmBUS_ObrasSociales.Show vbModal
 'OPIMPRIMIR = ""
@@ -406,9 +374,6 @@ Private Sub Command5_Click()
 '    Call LlenoRecibos
 '    Call LLenoFacturas
 'End If
-
-
-
 End Sub
 
 Private Sub Form_Activate()
@@ -437,20 +402,6 @@ Call CenterWin(Me)
     Call PieDeFormulario(Me)
 End Sub
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Private Sub LLenoFacturas()
 
 
@@ -466,12 +417,12 @@ Dim safavor As Double
 
 
 Dim Resta As Double
-Dim Saldo As Double
+Dim saldo As Double
 Dim comprobante As String
 Dim OPSN As Boolean
 
 
-Saldo = 0
+saldo = 0
 Resta = 0
 indice = 1
 lvfacturas.ListItems.Clear
@@ -503,9 +454,9 @@ If OPSN = True Then
         lvfacturas.ListItems.Add , , ""
         lvfacturas.ListItems(indice).SubItems(1) = rs.Fields!Fechamod
         lvfacturas.ListItems(indice).SubItems(2) = "Saldo Inicial"
-        lvfacturas.ListItems(indice).SubItems(3) = Format(rs.Fields!Saldo, fmtIMPORTE2)
+        lvfacturas.ListItems(indice).SubItems(3) = Format(rs.Fields!saldo, fmtIMPORTE2)
         lvfacturas.ListItems(indice).SubItems(4) = Format(rs.Fields!SumaDePagado, fmtIMPORTE2)
-        lvfacturas.ListItems(indice).SubItems(5) = rs.Fields!Saldo - rs.Fields!SumaDePagado
+        lvfacturas.ListItems(indice).SubItems(5) = rs.Fields!saldo - rs.Fields!SumaDePagado
         lvfacturas.ListItems(indice).SubItems(6) = rs.Fields!Id
         indice = indice + 1
         lvfacturas.Refresh
@@ -524,41 +475,30 @@ If OPSN = False Then
     
     rs.Open sql, conn, adLockOptimistic
     If (rs.EOF And rs.BOF) = False Then
-        If rs.Fields!Tipo = "D" Then
+        If rs.Fields!tipo = "D" Then
             lvfacturas.ListItems.Add , , ""
             lvfacturas.ListItems(indice).SubItems(1) = rs.Fields!Fechamod
             lvfacturas.ListItems(indice).SubItems(2) = "Saldo Inicial"
-            lvfacturas.ListItems(indice).SubItems(3) = Format(rs.Fields!Saldo, fmtIMPORTE2)
+            lvfacturas.ListItems(indice).SubItems(3) = Format(rs.Fields!saldo, fmtIMPORTE2)
             lvfacturas.ListItems(indice).SubItems(4) = Format(0, fmtIMPORTE2)
-            lvfacturas.ListItems(indice).SubItems(5) = Format(rs.Fields!Saldo, fmtIMPORTE2)
+            lvfacturas.ListItems(indice).SubItems(5) = Format(rs.Fields!saldo, fmtIMPORTE2)
             lvfacturas.ListItems(indice).SubItems(6) = rs.Fields!Id
             indice = indice + 1
             lvfacturas.Refresh
         Else
-            safavor = rs.Fields!Saldo
+            safavor = rs.Fields!saldo
         End If
     End If
     rs.Close
 End If
     
 
-
-'
-'sql = " SELECT Factxreci.Idcompbte, Ctacte.Fecha, Ctacte.IDcliente, Ctacte.Total, Sum(Factxreci.Pagado) AS SumaDePagado"
-'      " ,Ctacte.Tipo, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.id, Ctacte.Anulado, Ctacte.Autorizado, Ctacte.flato " & _
-'      " FROM Factxreci RIGHT JOIN Ctacte ON Factxreci.Idcompbte = Ctacte.id " & _
-'      " GROUP BY Factxreci.Idcompbte, Ctacte.Fecha, Ctacte.IDcliente, Ctacte.Total,  Ctacte.Tipo, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.id, Ctacte.Anulado, Ctacte.Autorizado, Ctacte.flato " & _
-'      " Having (((Ctacte.idcliente) = " & idc & "  ) And (Sum(FactXReci.pagado) Is Null Or Sum(FactXReci.pagado)) < [Ctacte].[total]) And ((Ctacte.Tipo) = 1 Or (Ctacte.Tipo) = 2) And ((Ctacte.Anulado) = 0  ) And ((Ctacte.Autorizado) = 1  ) And ((Ctacte.flato) = 0)) " & _
-'      " ORDER BY Ctacte.Fecha, Ctacte.NroCompbte "
-
-
-
 sql = " SELECT Ctacte.id, Ctacte.Fecha, Ctacte.IDcliente, Ctacte.Total, " & _
       " ISNULL(SUM(Factxreci.Pagado),0) AS  SumaDePagado , " & _
       " Ctacte.Total - ISNULL(SUM(Factxreci.Pagado),0) AS Saldo " & _
       " ,Ctacte.Tipo, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Anulado, Ctacte.Autorizado, Ctacte.flato , Ctacte.CondVta "
 sql = sql & "FROM Ctacte LEFT JOIN Factxreci ON Ctacte.id = Factxreci.Idcompbte "
-sql = sql & "WHERE Ctacte.idcliente = 2 " & _
+sql = sql & "WHERE Ctacte.idcliente = " & idc & _
             "AND Ctacte.Tipo IN (1,2) " & _
             "AND Ctacte.Anulado = 0 " & _
             "AND Ctacte.flato = " & Me.lblflato.BorderStyle & _
@@ -575,36 +515,36 @@ rs.Open sql, conn, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     rs.MoveFirst
     Do While Not rs.EOF
-        If rs!Tipo = 1 Then
+        If rs!tipo = 1 Then
             comprobante = "FC"
-        ElseIf rs!Tipo = 2 Then
+        ElseIf rs!tipo = 2 Then
             comprobante = "ND"
-        ElseIf rs!Tipo = 7 Then
+        ElseIf rs!tipo = 7 Then
             comprobante = "RC"
-        ElseIf rs!Tipo = 3 Then
+        ElseIf rs!tipo = 3 Then
             comprobante = "Nc"
         End If
         
-        Saldo = 0
+        saldo = 0
         
         If IsNumeric(rs.Fields!SumaDePagado) Then
-            Saldo = rs.Fields!SumaDePagado
+            saldo = rs.Fields!SumaDePagado
         Else
-            Saldo = 0
+            saldo = 0
         End If
         
         If safavor > 0 Then
-            Saldo = Saldo + safavor
+            saldo = saldo + safavor
             safavor = 0
         End If
         
-        If rs.Fields!total > Saldo Then
+        If rs.Fields!total > saldo Then
             lvfacturas.ListItems.Add , , ""
             lvfacturas.ListItems(indice).SubItems(1) = rs.Fields!fecha
             lvfacturas.ListItems(indice).SubItems(2) = comprobante & " " & rs.Fields!NroSuc & " - " & rs.Fields!nrocompbte
             lvfacturas.ListItems(indice).SubItems(3) = Format(rs.Fields!total, fmtIMPORTE2)
-            lvfacturas.ListItems(indice).SubItems(4) = Format(Saldo, fmtIMPORTE2)
-            lvfacturas.ListItems(indice).SubItems(5) = Format(rs.Fields!total - Saldo, fmtIMPORTE2)
+            lvfacturas.ListItems(indice).SubItems(4) = Format(saldo, fmtIMPORTE2)
+            lvfacturas.ListItems(indice).SubItems(5) = Format(rs.Fields!total - saldo, fmtIMPORTE2)
             lvfacturas.ListItems(indice).SubItems(6) = rs.Fields!Id
             
             lvfacturas.ListItems(indice).SubItems(7) = rs.Fields!NroSuc & " - " & rs.Fields!nrocompbte
@@ -616,7 +556,7 @@ If (rs.BOF And rs.EOF) = False Then
             lvfacturas.Refresh
             rs.MoveNext
         Else
-            safavor = Saldo - rs.Fields!total
+            safavor = saldo - rs.Fields!total
             rs.MoveNext
         End If
     Loop
@@ -668,13 +608,13 @@ Dim sql As String
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
     
-Dim Saldo As Double
+Dim saldo As Double
 Dim pagado As Double
 Dim comprobante As String
 
 
 
-Saldo = 0
+saldo = 0
 lvrecibos.ListItems.Clear
 
 
@@ -711,11 +651,11 @@ If (rs.BOF And rs.EOF) = False Then
         
         lvrecibos.ListItems.Add , , ""
         lvrecibos.ListItems(indice).SubItems(1) = rs!fecha
-        If rs!Tipo = 15 Then
+        If rs!tipo = 15 Then
             comprobante = "OP"
-        ElseIf rs!Tipo = 3 Then
+        ElseIf rs!tipo = 3 Then
             comprobante = "NC"
-        ElseIf rs!Tipo = 7 Then
+        ElseIf rs!tipo = 7 Then
             comprobante = "RC"
         End If
         
@@ -724,13 +664,13 @@ If (rs.BOF And rs.EOF) = False Then
         'End If
         
         
-        lvrecibos.ListItems(indice).SubItems(2) = IIf(rs!Tipo = 15, comprobante & " " & rs!nrocompbte, comprobante & " " & rs!NroSuc & "-" & rs!nrocompbte)
+        lvrecibos.ListItems(indice).SubItems(2) = IIf(rs!tipo = 15, comprobante & " " & rs!nrocompbte, comprobante & " " & rs!NroSuc & "-" & rs!nrocompbte)
         lvrecibos.ListItems(indice).SubItems(3) = Format(rs!total, fmtIMPORTE2)
         lvrecibos.ListItems(indice).SubItems(4) = Format(pagado, fmtIMPORTE2)
         
-        Saldo = rs!total - pagado
+        saldo = rs!total - pagado
         
-        lvrecibos.ListItems(indice).SubItems(5) = Format(Saldo, fmtIMPORTE2)
+        lvrecibos.ListItems(indice).SubItems(5) = Format(saldo, fmtIMPORTE2)
         lvrecibos.ListItems(indice).SubItems(6) = rs!Id
         
         lvrecibos.ListItems(indice).SubItems(7) = rs!NroSuc

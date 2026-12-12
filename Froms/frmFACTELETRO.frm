@@ -3,16 +3,16 @@ Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmFACTELETRO 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Factura Eletronica"
-   ClientHeight    =   7245
+   ClientHeight    =   7440
    ClientLeft      =   1815
    ClientTop       =   2880
-   ClientWidth     =   13155
+   ClientWidth     =   13275
    Icon            =   "frmFACTELETRO.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   7245
-   ScaleWidth      =   13155
+   ScaleHeight     =   7440
+   ScaleWidth      =   13275
    Begin VB.PictureBox Picture1 
       Height          =   375
       Left            =   13680
@@ -331,9 +331,9 @@ Begin VB.Form frmFACTELETRO
          Strikethrough   =   0   'False
       EndProperty
       Height          =   255
-      Left            =   2160
+      Left            =   2880
       TabIndex        =   14
-      Top             =   6840
+      Top             =   6960
       Width           =   6975
    End
 End
@@ -345,15 +345,9 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-
-
-
 Dim conn As New ADODB.Connection
-
 Dim i As Integer
-
 Dim Id As Long
-
 Const fmtNro = "####,##0.00"
 
 
@@ -580,43 +574,30 @@ If Not Me.cmbletra.Text = "Todos" Then
     sql = sql & "  AND ((Ctacte.Letra) = '" & Me.cmbletra.Text & "') "
 End If
 
-
-
-
-
-
 sql = " SELECT Ctacte.id, Ctacte.Fecha, Ctacte.Tipo, Ctacte.Letra, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Nombre, Ctacte.CondIva, Ctacte.NroCuit, Ctacte.Total, Ctacte.Neto, Ctacte.IVA21, Ctacte.IVA105 , Ctacte.NetoNoGrav, Ctacte.Anulado, Ctacte.flato, Ctacte.Retenibr,  Ctacte.cae, Ctacte.NrocpteFE , Ctacte.FvtoCAE , IIf([ctacte].[tipo]=1,'FC',IIf([ctacte].[tipo]=2,'ND','NC')) AS FFC " & _
       " From Ctacte " & _
       " WHERE ((Ctacte.Tipo)=1 Or (Ctacte.Tipo)=2 Or (Ctacte.Tipo)=3) AND ((Ctacte.Anulado)= 0 ) AND ((Ctacte.flato)=0)   " & _
        IIf(sql <> "", sql, "") & _
       " ORDER BY id , Ctacte.Fecha, Ctacte.Tipo, Ctacte.Letra, Ctacte.Nrosuc, Ctacte.NroCompbte  "
 
-
-
-
-
-
 rs.Open sql, conn, adOpenStatic, adLockOptimistic
 
 If (rs.BOF And rs.EOF) = False Then
-    
     indice = 1
-    
-    
     Do While Not rs.EOF
         With Me.Listcompbte
             .ListItems.Add
             .ListItems(indice).SubItems(1) = rs.Fields!Id
             .ListItems(indice).SubItems(2) = rs.Fields!fecha
             .ListItems(indice).SubItems(3) = rs.Fields!FFC & " - " & rs.Fields!letra
-            .ListItems(indice).SubItems(4) = rs.Fields!Nrosuc & " - " & rs!NroCompbte
+            .ListItems(indice).SubItems(4) = rs.Fields!NroSuc & " - " & rs!nrocompbte
             .ListItems(indice).SubItems(5) = rs.Fields!Nombre
-            .ListItems(indice).SubItems(6) = IIf(ISNULL(rs.Fields!CondIVA), "", rs.Fields!CondIVA)
+            .ListItems(indice).SubItems(6) = IIf(IsNull(rs.Fields!CondIVA), "", rs.Fields!CondIVA)
             .ListItems(indice).SubItems(7) = rs.Fields!NroCuit
             .ListItems(indice).SubItems(8) = Format(rs.Fields!total, fmtIMPORTE2)
-            .ListItems(indice).SubItems(9) = IIf(ISNULL(rs.Fields!cae), "", rs.Fields!cae)
-            .ListItems(indice).SubItems(10) = IIf(ISNULL(rs.Fields!NrocpteFE), "", Format(rs.Fields!NrocpteFE, "00000000"))
-            .ListItems(indice).SubItems(11) = IIf(ISNULL(rs.Fields!fvtocae), "", rs.Fields!fvtocae)
+            .ListItems(indice).SubItems(9) = IIf(IsNull(rs.Fields!cae), "", rs.Fields!cae)
+            .ListItems(indice).SubItems(10) = IIf(IsNull(rs.Fields!NrocpteFE), "", Format(rs.Fields!NrocpteFE, "00000000"))
+            .ListItems(indice).SubItems(11) = IIf(IsNull(rs.Fields!fvtocae), "", rs.Fields!fvtocae)
             
             '.ListItems(indice).SubItems(12) = IIf(IsNull(rs.Fields!cae), "", rs.Fields!cae)
             '.ListItems(indice).SubItems(13) = IIf(IsNull(rs.Fields!NrocpteFE), "", rs.Fields!IDFE)
@@ -627,15 +608,7 @@ If (rs.BOF And rs.EOF) = False Then
 End If
 
 
-
-
-
 End Function
-
-
-
-
-
 
 
 Private Sub ConfListcompbte()
@@ -673,16 +646,6 @@ Private Sub ConfListcompbte()
 End Sub
 
 
-
-
-
-
-
-
-
-
-
-
 Private Function cargocmb()
 
 cmbTipo.Clear
@@ -692,13 +655,11 @@ cmbTipo.AddItem "ND"
 cmbTipo.AddItem "Todos"
 cmbTipo.Text = "Todos"
 
-
 cmbestado.Clear
 cmbestado.AddItem "Autorizado"
 cmbestado.AddItem "Sin Autorizar"
 cmbestado.AddItem "Todos"
 cmbestado.Text = "Todos"
-
 
 Me.cmbletra.Clear
 Me.cmbletra.AddItem "A"
@@ -706,50 +667,19 @@ Me.cmbletra.AddItem "B"
 Me.cmbletra.AddItem "Todos"
 Me.cmbletra.Text = "Todos"
 
-
-
-
-
 End Function
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Private Sub Form_Unload(Cancel As Integer)
-
-
     On Error Resume Next
     conn.Close
-
-
-
-
-
 End Sub
+
 
 Private Sub TextFechaDesde_KeyPress(KeyAscii As Integer)
-
-KeyAscii = fmtFecha(TextFechaDesde, KeyAscii)
-
-
-
-
+    KeyAscii = fmtFecha(TextFechaDesde, KeyAscii)
 End Sub
 
+
 Private Sub TextFechaHasta_KeyPress(KeyAscii As Integer)
-
-KeyAscii = fmtFecha(TextFechaHasta, KeyAscii)
-
-
+    KeyAscii = fmtFecha(TextFechaHasta, KeyAscii)
 End Sub

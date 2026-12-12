@@ -3,8 +3,8 @@ Begin {C0E45035-5775-11D0-B388-00A0C9055D8E} DataEnvironment1
    ClientHeight    =   13530
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   20580
-   _ExtentX        =   36301
+   ClientWidth     =   15600
+   _ExtentX        =   27517
    _ExtentY        =   23865
    FolderFlags     =   1
    TypeLibGuid     =   "{1CF726CE-5EA6-4508-8D41-CDC1AF857942}"
@@ -16,7 +16,7 @@ Begin {C0E45035-5775-11D0-B388-00A0C9055D8E} DataEnvironment1
       ConnectionName  =   "Connection1"
       ConnDispId      =   1001
       SourceOfData    =   3
-      ConnectionSource=   "Provider=SQLOLEDB.1;Persist Security Info=False;User ID=applaguisa;Initial Catalog=LaguiSA;Data Source=LENO1\SQLEXPRESS"
+      ConnectionSource=   $"DataEnvironment1.dsx":0000
       QuoteChar       =   34
       SeparatorChar   =   46
    EndProperty

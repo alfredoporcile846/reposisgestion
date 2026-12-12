@@ -1312,6 +1312,10 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
+Private debitoGasto As Boolean
+Private fechaDebito As Date
+Private referenciaDebito As String
+Private observacionDebito As String
 
 
 Public restaadelanto, Tot As Double
@@ -1395,6 +1399,10 @@ lbltotal.Caption = Format(0, fmtNro)
 
 lblbanco.Caption = Format(0, fmtNro)
 lblnombbanco.Caption = ""
+debitoGasto = False
+fechaDebito = 0
+referenciaDebito = ""
+observacionDebito = ""
 lblsumanetosIIBB.Caption = Format(0, fmtNro)
 gridcheques.Rows = 1
 lblterceros.Caption = Format(0, fmtNro)
@@ -2589,7 +2597,11 @@ If CDbl(Me.txtimporteapagar.Text) > 0 Then
 
 
     If CLng(idbanco.Caption) > 0 Then
-        Call OPbancoOP(Id)
+        If debitoGasto Then
+            RegistrarDebitoGasto Id
+        Else
+            OPbancoOP Id
+        End If
     End If
 
 
@@ -4942,6 +4954,31 @@ End Sub
 
 
 
+Public Sub ConfigurarDebitoGasto(ByVal confirmado As Boolean, ByVal fecha As Date, _
+    ByVal referencia As String, ByVal observacion As String)
+    debitoGasto = confirmado
+    fechaDebito = fecha
+    referenciaDebito = referencia
+    observacionDebito = observacion
+End Sub
+
+Private Sub RegistrarDebitoGasto(ByVal idOrden As Long)
+    Dim cmd As ADODB.Command
+    Set cmd = New ADODB.Command
+    Set cmd.ActiveConnection = conn
+    cmd.CommandType = adCmdStoredProc
+    cmd.CommandText = "dbo.sp_Bancos_RegistrarDebitoGasto"
+    cmd.Parameters.Append cmd.CreateParameter("@Orden", adInteger, adParamInput, , idOrden)
+    cmd.Parameters.Append cmd.CreateParameter("@Banco", adInteger, adParamInput, , CLng(idbanco.Caption))
+    cmd.Parameters.Append cmd.CreateParameter("@Cuenta", adInteger, adParamInput, , CLng(idctabanco.Caption))
+    cmd.Parameters.Append cmd.CreateParameter("@Flato", adInteger, adParamInput, , CLng(lblflato.BorderStyle))
+    cmd.Parameters.Append cmd.CreateParameter("@Fecha", adDBDate, adParamInput, , fechaDebito)
+    cmd.Parameters.Append cmd.CreateParameter("@Importe", adCurrency, adParamInput, , CCur(lblbanco.Caption))
+    cmd.Parameters.Append cmd.CreateParameter("@Referencia", adVarWChar, adParamInput, 100, referenciaDebito)
+    cmd.Parameters.Append cmd.CreateParameter("@Observacion", adVarWChar, adParamInput, 250, observacionDebito)
+    cmd.Execute , , adExecuteNoRecords
+End Sub
+
 Private Sub OPbancoOP(ByVal idrc As Long)
 
 Dim i As Integer
@@ -5054,10 +5091,10 @@ sql = " SELECT altas_de_datos.ID, altas_de_datos.FECHA, altas_de_datos.Idprov, a
       " LEFT JOIN ComprobantesXOP ON altas_de_datos.ID = ComprobantesXOP.Idcompbte " & _
       " GROUP BY altas_de_datos.ID, altas_de_datos.FECHA, altas_de_datos.Idprov, altas_de_datos.TOTAL " & _
       " ,ComprobantesXOP.TipoComp, altas_de_datos.TIPO, altas_de_datos.NROSUC, altas_de_datos.NUMERO " & _
-      " ,altas_de_datos.NETO, altas_de_datos.NETO2, altas_de_datos.NETO3, altas_de_datos.FLATO " & _
+      " ,altas_de_datos.NETO, altas_de_datos.NETO2, altas_de_datos.NETO3, altas_de_datos.FLATO, altas_de_datos.GOC " & _
       " Having (((altas_de_datos.IDprov) = " & IDprov & " ) " & _
       " AND ((Sum(ComprobantesXOP.pagado)) Is Null Or (Sum(ComprobantesXOP.pagado)) < altas_de_datos.[total]) " & _
-      " AND ((altas_de_datos.Tipo) = 1 Or (altas_de_datos.Tipo) = 2 Or (altas_de_datos.Tipo) = 4 Or (altas_de_datos.Tipo) = 5) " & _
+      " AND ((altas_de_datos.Tipo) = 1 Or (altas_de_datos.Tipo) = 2 Or (altas_de_datos.Tipo) = 4 Or (altas_de_datos.Tipo) = 5 Or (altas_de_datos.Tipo = 6 And altas_de_datos.GOC = 'Gasto bancario')) " & _
       " AND ((altas_de_datos.FLATO) = " & Me.lblflato.BorderStyle & " )) " & _
       " ORDER BY altas_de_datos.FECHA "
     
@@ -5073,6 +5110,8 @@ sql = " SELECT altas_de_datos.ID, altas_de_datos.FECHA, altas_de_datos.Idprov, a
                 comprobante = "FC"
             ElseIf rs!Tipo = 2 Then
                 comprobante = "ND"
+            ElseIf rs!Tipo = 6 Then
+                comprobante = "Extracto"
             ElseIf rs!Tipo = 7 Then
                 comprobante = "RC"
             ElseIf rs!Tipo = 3 Then
@@ -5809,7 +5848,11 @@ If CDbl(Me.txtimporteapagar.Text) > 0 Then
     
     
     If CLng(idbanco.Caption) > 0 Then
-        Call OPbancoOP(Id)
+        If debitoGasto Then
+            RegistrarDebitoGasto Id
+        Else
+            OPbancoOP Id
+        End If
     End If
 
     

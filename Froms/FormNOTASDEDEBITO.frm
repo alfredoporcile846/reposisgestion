@@ -960,7 +960,6 @@ Begin VB.Form FormNOTASDEDEBITO
             Left            =   2040
             TabIndex        =   102
             Top             =   180
-            Value           =   1  'Checked
             Width           =   1095
          End
          Begin VB.CheckBox Chckproductos 
@@ -969,6 +968,7 @@ Begin VB.Form FormNOTASDEDEBITO
             Left            =   840
             TabIndex        =   101
             Top             =   180
+            Value           =   1  'Checked
             Width           =   1095
          End
          Begin VB.TextBox txtsucufact 
@@ -1058,7 +1058,7 @@ Begin VB.Form FormNOTASDEDEBITO
             _ExtentX        =   2778
             _ExtentY        =   556
             _Version        =   393216
-            Format          =   130023425
+            Format          =   95289345
             CurrentDate     =   42184
          End
          Begin MSComCtl2.DTPicker DTPservHasta 
@@ -1070,7 +1070,7 @@ Begin VB.Form FormNOTASDEDEBITO
             _ExtentX        =   2566
             _ExtentY        =   556
             _Version        =   393216
-            Format          =   130023425
+            Format          =   95289345
             CurrentDate     =   42184
          End
          Begin MSComCtl2.DTPicker DTPVtodepago 
@@ -1082,7 +1082,7 @@ Begin VB.Form FormNOTASDEDEBITO
             _ExtentX        =   2778
             _ExtentY        =   556
             _Version        =   393216
-            Format          =   130023425
+            Format          =   95289345
             CurrentDate     =   42184
          End
          Begin VB.Label Label38 
@@ -2772,8 +2772,8 @@ Me.DTPservHasta.Value = ultimodia & "/" & Format(Month(Date), "00") & "/" & Year
 Me.DTPVtodepago.Value = ultimodia & "/" & Format(Month(Date), "00") & "/" & Year(Date)
 
 
-Chckproductos.Value = 0
-ChckServicios.Value = 1
+Chckproductos.Value = 1
+ChckServicios.Value = 0
 
 
 
@@ -3103,17 +3103,15 @@ Dim sql As String
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
 
-    
 sql = " select  n.Sucursal , n.NroFact " & _
-          " from Pass as u " & _
-          " Inner join PuestosVentaXComprobantes as p on p.IdPuesto = u.IdPuesto " & _
-          " Inner join Nrofact as n ON n.Sucursal = p.sucursal  AND p.Tipo = n.Tipo " & _
-          " Where u.idUser = " & nIdGLOBAL_ActualUser & _
-          " AND p.sucursal = " & CInt(Me.txtsucufact.Text) & _
-          " AND p.Tipo = " & IIf(Me.TextLetra.Text = "A", 2, 7) & _
-          " AND p.flato = 0 "
-    
-
+      " From Pass as u " & _
+      " Inner join PuestosVentaXComprobantes as p on p.IdPuesto = u.IdPuesto " & _
+      " Inner join Nrofact as n ON n.Sucursal = p.sucursal " & _
+      " Where u.idUser = " & nIdGLOBAL_ActualUser & _
+      " AND n.sucursal = " & CInt(Me.txtsucufact.Text) & _
+      " AND n.Tipo =  " & IIf(Me.TextLetra.Text = "A", 2, 7) & _
+      " AND n.flato = 0  " & _
+      " AND u.IdPuesto = " & nIdGLOBAL_ActualPuesto
 
 If sql <> "" Then
     rs.Open sql, conn, adLockOptimistic
@@ -3641,10 +3639,21 @@ End If
 
 
 
+If ValidarCondicionVentaNCND( _
+    Val(TCAsoc), _
+    txtDAPvta.Text, _
+    txtDANroComprobante.Text, _
+    ComboCondVta, idclientefc) Then
+    halt = True
+    Exit Sub
+End If
+
+
+
 
 
 If modif = False Then
-    If Not Me.txtsucufact.Text = "0004" Then
+    If Me.lblflato.BorderStyle = 1 Then
         If validNrofact = True Then
             MsgBox "Nro de comprobante Duplicado", vbCritical, "Atencion"
             halt = True
@@ -3831,7 +3840,7 @@ With rs
     
     .Fields!AsocTipo = TCAsoc
     .Fields!AsocNroSuc = txtDAPvta.Text
-    .Fields!AsocNrocpte = txtDANroComprobante.Text
+    .Fields!AsocNroCpte = txtDANroComprobante.Text
 
     
     
@@ -4032,12 +4041,12 @@ For nDesp = 1 To Me.gridDetalle.Rows - 1
                 !Idcompbte = Id
                 !fecha = Me.TextFecha.Text
                 !nrocompbte = Me.txtnrofact.Text
-                !Tipo = 2
+                !tipo = 2
                 !letra = UCase(Me.TextLetra.Text)
                 !Idart = IIf(gridDetalle.TextMatrix(nDesp, 0) <> "", CLng(gridDetalle.TextMatrix(nDesp, 0)), 0)
                 !Codigoart = IIf(gridDetalle.TextMatrix(nDesp, 2) <> "", gridDetalle.TextMatrix(nDesp, 2), " ")
                 !descripcion = gridDetalle.TextMatrix(nDesp, 3)
-                !Cantidad = IIf(gridDetalle.TextMatrix(nDesp, 5) = "", 0, CInt(gridDetalle.TextMatrix(nDesp, 5)))
+                !cantidad = IIf(gridDetalle.TextMatrix(nDesp, 5) = "", 0, CInt(gridDetalle.TextMatrix(nDesp, 5)))
                 !IVA = IIf(gridDetalle.TextMatrix(nDesp, 9) = "", 0, gridDetalle.TextMatrix(nDesp, 9))
                 !PU = CDbl(gridDetalle.TextMatrix(nDesp, 7))
                 If Len(Trim$(gridDetalle.TextMatrix(nDesp, 6))) = 0 Then
@@ -4047,7 +4056,7 @@ For nDesp = 1 To Me.gridDetalle.Rows - 1
                     gridDetalle.TextMatrix(nDesp, 8) = 0
                 End If
                 !bonif = CDbl(gridDetalle.TextMatrix(nDesp, 8))
-                !Importe = CDbl(gridDetalle.TextMatrix(nDesp, 10))
+                !importe = CDbl(gridDetalle.TextMatrix(nDesp, 10))
                 !Anulado = False
                 !Eliminado = "N"
                 !Bultos = IIf(gridDetalle.TextMatrix(nDesp, 11) = "", 0, gridDetalle.TextMatrix(nDesp, 11))
@@ -4112,7 +4121,7 @@ rs.Open sql, conn, adOpenDynamic, adLockOptimistic
                 .AddNew
                     !idcomprobante = Id
                     !fecha = Me.TextFecha.Text
-                    !Tipo = 3
+                    !tipo = 3
                     !NroCpbte = Me.txtnrofact.Text
                     !idarticulo = IIf(gridDetalle.TextMatrix(nDesp, 0) <> "", CLng(gridDetalle.TextMatrix(nDesp, 0)), 0)
                     
@@ -4133,7 +4142,7 @@ rs.Open sql, conn, adOpenDynamic, adLockOptimistic
                     
                     !CodArt = gridDetalle.TextMatrix(nDesp, 2)
                     !descripcion = gridDetalle.TextMatrix(nDesp, 3)
-                    !Cantidad = IIf(gridDetalle.TextMatrix(nDesp, 4) = "", 0, gridDetalle.TextMatrix(nDesp, 4))
+                    !cantidad = IIf(gridDetalle.TextMatrix(nDesp, 4) = "", 0, gridDetalle.TextMatrix(nDesp, 4))
                     !EOS = "E"
                     '!EMPRESA = "1 - TODOMOTOR"
                     !flato = IIf(Principal.lblflato.BorderStyle = 1, 1, 0)
@@ -4167,11 +4176,8 @@ Private Function validNrofact() As Boolean
 Dim sql As String
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
-
-sql = " SELECT NroCompbte From Ctacte WHERE  Tipo = 1 and  NroCompbte = '" & Me.txtnrofact.Text & "'"
-
+sql = " Select * from Ctacte where NroSuc = '" & txtsucufact.Text & "' AND Nrofact = '" & txtnrofact.Text & "' AND Tipo = 2 AND Letra = '" & TextLetra.Text & "'  AND flato = " & lblflato.BorderStyle
 rs.Open sql, conn, adLockOptimistic
-
 If (rs.BOF And rs.EOF) = False Then
     validNrofact = True
 Else
@@ -4377,7 +4383,7 @@ If grdbusqueda.Rows > 1 Then
         CmbTipo.Text = "Nota de Débito"
         
         txtDAPvta.Text = IIf(IsNull(rs!AsocNroSuc), "", rs!AsocNroSuc)
-        txtDANroComprobante.Text = IIf(IsNull(rs!AsocNrocpte), "", rs!AsocNrocpte)
+        txtDANroComprobante.Text = IIf(IsNull(rs!AsocNroCpte), "", rs!AsocNroCpte)
         
         If IsNull(rs.Fields!AsocTipo) = False Then
             Call cargaTipoDocAsociado(rs.Fields!AsocTipo)
@@ -4444,7 +4450,7 @@ If (rs.BOF And rs.EOF) = False Then
         
         gridDetalle.TextMatrix(i, 4) = ""
         
-        gridDetalle.TextMatrix(i, 5) = rs!Cantidad
+        gridDetalle.TextMatrix(i, 5) = rs!cantidad
         
         gridDetalle.TextMatrix(i, 7) = rs!PU
         gridDetalle.TextMatrix(i, 7) = Format(gridDetalle.TextMatrix(i, 7), fmtNro)
@@ -4455,7 +4461,7 @@ If (rs.BOF And rs.EOF) = False Then
         
         gridDetalle.TextMatrix(i, 9) = rs!IVA
         
-        gridDetalle.TextMatrix(i, 10) = rs!Importe
+        gridDetalle.TextMatrix(i, 10) = rs!importe
         gridDetalle.TextMatrix(i, 10) = Format(gridDetalle.TextMatrix(i, 10), fmtNro)
         
         
@@ -5723,19 +5729,19 @@ Dim i As Integer
    conn.Open
    
    
-   CmbNroSuc.Clear
-   CmbNroSuc.AddItem "(Otro)"
-   CmbNroSuc.ItemData(CmbNroSuc.NewIndex) = 0
+    CmbNroSuc.Clear
+    CmbNroSuc.AddItem "(Otro)"
+    CmbNroSuc.ItemData(CmbNroSuc.NewIndex) = 0
 
-   sql = " Select  n.sucursal , n.Id  " & _
-        "  From pass as u " & _
-        "  Inner join PuestosVentaXComprobantes as  p  ON p.IdPuesto = u.IdPuesto " & _
-        "  Inner Join Nrofact as n ON n.Tipo = p.Tipo and n.Flato = p.Flato " & _
-        "  Where u.IdUser  = " & nIdGLOBAL_ActualUser & _
-        "  AND p.Tipo = 1 AND p.Flato = " & Me.lblflato.BorderStyle
-    
-    
-    'Set RsDest = Db.OpenRecordset("SELECT IdDestino, Descripcion FROM TDestinosGraTorta ORDER BY Descripcion", dbOpenSnapshot)
+    sql = " Select  n.sucursal , n.Id  " & _
+          " From pass as u " & _
+          " Inner join PuestosVentaXComprobantes as  p  ON p.IdPuesto = u.IdPuesto " & _
+          " Inner Join Nrofact as n ON n.Sucursal = p.sucursal " & _
+          " Where u.IdUser  = " & nIdGLOBAL_ActualUser & _
+          " AND n.Tipo = 2 " & _
+          " AND n.Flato = " & Me.lblflato.BorderStyle & _
+          " AND u.IdPuesto = " & nIdGLOBAL_ActualPuesto
+        
     
     rs.Open sql, conn, adOpenStatic, adLockOptimistic
     Do While Not rs.EOF

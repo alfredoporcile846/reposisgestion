@@ -2285,7 +2285,7 @@ Private Sub Form_Load()
     sConn.Open
     
     Set sRs = New ADODB.Recordset
-    allsql = " SELECT * From Proveedores "
+    allsql = " SELECT * From Proveedores order by codigo "
     sRs.Open allsql, sConn, adOpenDynamic, adLockOptimistic
     
     Call ResetData
@@ -2402,7 +2402,7 @@ Private Sub MostrarRegistro()
             End If
             
             Me.TextNota.Text = NullVacio(.Fields("Obs"))
-            Me.txtsucursales.Text = NullVacio(.Fields("Sucursales"))
+            Me.txtSucursales.Text = NullVacio(.Fields("Sucursales"))
             Me.txtpaguinaweb.Text = NullVacio(.Fields("Pagweb"))
             
             If .Fields("RETIIBBSN").Value = True Then
@@ -2611,8 +2611,8 @@ Private Sub GuardarRegistro()
         End If
         
         
-        If Len(Trim$(Me.txtsucursales.Text)) > 0 Then
-            sRs.Fields("Sucursales").Value = Me.txtsucursales.Text
+        If Len(Trim$(Me.txtSucursales.Text)) > 0 Then
+            sRs.Fields("Sucursales").Value = Me.txtSucursales.Text
         End If
         
         
@@ -3181,7 +3181,7 @@ Private Sub txthorario_KeyPress(KeyAscii As Integer)
 
     If KeyAscii = 13 Then
         KeyAscii = 0
-        Me.txtsucursales.SetFocus
+        Me.txtSucursales.SetFocus
     End If
 
 
@@ -3363,7 +3363,7 @@ End Sub
 
 Private Sub txtSucursales_GotFocus()
 
-Me.txtsucursales.BackColor = &HC0FFC0
+Me.txtSucursales.BackColor = &HC0FFC0
 
 End Sub
 
@@ -3379,7 +3379,7 @@ End Sub
 
 Private Sub txtsucursales_LostFocus()
 
-Me.txtsucursales.BackColor = &H80000005
+Me.txtSucursales.BackColor = &H80000005
 
 End Sub
 
@@ -3486,7 +3486,7 @@ Private Sub tabuladoresssss()
     txtpersonaatratar.TabIndex = 14
     txthorario.TabIndex = 15
     TextNota.TabIndex = 16
-    txtsucursales.TabIndex = 17
+    txtSucursales.TabIndex = 17
     BtnAddTipoProveedor.TabIndex = 18
     txtEmail.TabIndex = 19
     txtpaguinaweb.TabIndex = 20

@@ -1955,38 +1955,7 @@ Dim lFirstActivate As Boolean
 Dim lInEdit As Boolean
 Dim lModificacion As Boolean
 
-Private Sub GastoBancario(Id As Long)
 
-Dim rs As New ADODB.Recordset
-Set rs = New ADODB.Recordset
-Dim sql As String
-
-sql = " DELETE FROM BancosOperaciones WHERE IdOdepago = " & Id
-conn.Execute (sql)
-
-'If lModificacion = False Then
-    
-    If UCase(cmbTipo.Text) = "GASTO BANCARIO" Then
-        sql = "select * from BancosOperaciones"
-        rs.Open sql, conn, adOpenDynamic, adLockOptimistic
-        rs.AddNew
-            rs!DepExt = "G"    'Gasto Bancario
-            rs!FechaOperacion = Format(Date, "dd/mm/yyyy")
-            If cmbBco.Text <> "" Then
-                rs!BancoOperacion = GetRightCode(cmbBco.Text)
-                rs!BancoCheque = GetRightCode(cmbBco.Text)
-            End If
-            rs!ImpCheque = 0
-            rs!ImpEfectivo = CCur(Me.txttotal.Text)
-            rs!IdOdepago = Id
-        rs.Update
-        rs.Close
-    End If
-
-'End If
-
-
-End Sub
 
 Private Sub btnaddcliente_Click()
     OPIMPRIMIR = "CCBUSPROV"
@@ -2205,8 +2174,6 @@ If idcomprobante > 0 Then
         sql = "delete from artxfact_comp where idheader=" & idcomprobante
         conn.Execute (sql)
         
-        sql = "Delete * From BancosOperaciones WHERE IdOdepago=" & idcomprobante
-        conn.Execute (sql)
 
         
         
@@ -2510,9 +2477,7 @@ If cmbTipo.ListIndex > -1 Then
         Me.cmbCompbte.Text = "Extracto"
         Me.cmbLetra.Text = "-"
         Me.cmbTipoProve.Text = "3 - Banco"
-        Me.cmbCondPago.Text = "0 - CONTADO"
-        txtNroSuc.Text = "0000"
-        txtNro.Text = "00000000"
+        ' El gasto queda pendiente hasta imputar la orden de pago.
             
     Else
         LoadComboTipoCompmod cmbCompbte
@@ -2568,8 +2533,6 @@ If idcomprobante > 0 Then
     sql = "delete from stock where idheader=" & idcomprobante
     conn.Execute (sql)
     sql = "delete from artxfact_comp where idheader=" & idcomprobante
-    conn.Execute (sql)
-    sql = "Delete * From BancosOperaciones WHERE IdOdepago=" & idcomprobante
     conn.Execute (sql)
     MsgBox "Comprobante eliminado exitosamente", vbInformation, "Aviso"
     
@@ -2808,10 +2771,22 @@ idAltaDeDatos = 0
 If Not ComprobanteExistente() Then
     
 ' =====================================================
+' Extracto es un tipo administrativo sin IVA Compras. Los gastos con IVA usan el tipo fiscal respaldado.
+If Me.cmbCompbte.Text = "Extracto" Then
+    If Me.cmbTipo.Text <> "Gasto bancario" Or CCur(Me.txttotal.Text) <= 0 Or XIDprov <= 0 Then
+        MsgBox "El extracto requiere proveedor banco y un importe positivo.", vbExclamation
+        Exit Sub
+    End If
+    If NumSegBas(Me.Txtiva_1.Text) <> 0 Or NumSegBas(Me.Txtiva_2.Text) <> 0 Or _
+       NumSegBas(Me.Txtiva_3.Text) <> 0 Or NumSegBas(Me.Txtiva_4.Text) <> 0 Then
+        MsgBox "Para IVA discriminado, seleccione el tipo de comprobante fiscal correspondiente.", vbExclamation
+        Exit Sub
+    End If
+End If
 ' Grabado del comprobante de compra por SP: sp_ingreso_compras
 ' (alta o modificacion en altas_de_datos)
 ' El numero lo trae el comprobante del proveedor; el SP no renumera.
-' Devuelve @IdComprobante para continuar con GastoBancario,
+' Devuelve @IdComprobante para continuar con los detalles de la compra,
 ' stock, ArtXFact, etc.
 ' =====================================================
 Dim cmd As New ADODB.Command
@@ -2848,10 +2823,10 @@ With cmd
     .Parameters.Append .CreateParameter("@RetenIva", adDouble, adParamInput, , Val(Me.txtRetIva.Text))
     .Parameters.Append .CreateParameter("@RetenIbr", adDouble, adParamInput, , Val(Me.txtRetIngBruto.Text))
     .Parameters.Append .CreateParameter("@RetGanan", adDouble, adParamInput, , Val(Me.txtganan.Text))
-    .Parameters.Append .CreateParameter("@Iva21", adDouble, adParamInput, , Val(Me.Txtiva_1.Text))
-    .Parameters.Append .CreateParameter("@Iva105", adDouble, adParamInput, , Val(Me.Txtiva_2.Text))
-    .Parameters.Append .CreateParameter("@Iva27", adDouble, adParamInput, , Val(Me.Txtiva_3.Text))
-    .Parameters.Append .CreateParameter("@Iva25", adDouble, adParamInput, , Val(Me.Txtiva_4.Text))
+    .Parameters.Append .CreateParameter("@Iva21", adDouble, adParamInput, , NumSegBas(Me.Txtiva_1.Text))
+    .Parameters.Append .CreateParameter("@Iva105", adDouble, adParamInput, , NumSegBas(Me.Txtiva_2.Text))
+    .Parameters.Append .CreateParameter("@Iva27", adDouble, adParamInput, , NumSegBas(Me.Txtiva_3.Text))
+    .Parameters.Append .CreateParameter("@Iva25", adDouble, adParamInput, , NumSegBas(Me.Txtiva_4.Text))
     .Parameters.Append .CreateParameter("@Total", adDouble, adParamInput, , CCur(Me.txttotal.Text))
     .Parameters.Append .CreateParameter("@Flato", adInteger, adParamInput, , IIf(Me.lblflato.BorderStyle = 0, 0, 1))
     .Parameters.Append .CreateParameter("@IdPcta", adInteger, adParamInput, , Val(lblidplandecta.Caption))
@@ -2868,7 +2843,6 @@ With cmd
 End With
     
     
-    Call GastoBancario(idAltaDeDatos)
     Call stock(idAltaDeDatos)
     Call ArtXFact(idAltaDeDatos)
     Call EnableEdit(False)
@@ -4222,6 +4196,9 @@ Private Function comptipoX(xtipo As String) As Integer
         
         Case "Lote Ticket"
             comptipoX = 5
+
+        Case "Extracto"
+            comptipoX = 6
     End Select
 
 End Function

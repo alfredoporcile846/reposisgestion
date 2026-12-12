@@ -309,7 +309,7 @@ If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
         rs.MoveFirst
         Do While Not rs.EOF
             Select Case rs!Tipo
-                Case 1, 4:
+                Case 1, 4, 6:
                     saldo = saldo + rs!total
                 Case 2:
                     saldo = saldo + rs!total
@@ -359,12 +359,14 @@ If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
         rs.MoveFirst
         Do While Not rs.EOF
             Select Case rs!Tipo
-                Case 1, 2:
+                Case 1, 2, 6:
                     gridCtaCte.Rows = gridCtaCte.Rows + 1
                     gridCtaCte.TextMatrix(gridCtaCte.Rows - 1, 1) = rs!Fecha
                     gridCtaCte.TextMatrix(gridCtaCte.Rows - 1, 2) = Me.lblnombrecliente.Caption
                     If rs!Tipo = 1 Then
                         comprobante = "Factura"
+                    ElseIf rs!Tipo = 6 Then
+                        comprobante = "Extracto"
                     Else
                         comprobante = "Nota de Débito"
                     End If

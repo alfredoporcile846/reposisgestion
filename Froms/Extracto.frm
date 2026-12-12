@@ -4,10 +4,10 @@ Begin VB.Form frmextracto
    Appearance      =   0  'Flat
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Extracto Bancario"
-   ClientHeight    =   7380
+   ClientHeight    =   8730
    ClientLeft      =   4815
    ClientTop       =   2265
-   ClientWidth     =   10770
+   ClientWidth     =   14970
    BeginProperty Font 
       Name            =   "MS Sans Serif"
       Size            =   8.25
@@ -23,14 +23,22 @@ Begin VB.Form frmextracto
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   ScaleHeight     =   7380
-   ScaleWidth      =   10770
+   ScaleHeight     =   8730
+   ScaleWidth      =   14970
+   Begin VB.ComboBox cboSentido 
+      Height          =   315
+      Left            =   6200
+      Style           =   2  'Dropdown List
+      TabIndex        =   13
+      Top             =   925
+      Width           =   2850
+   End
    Begin VB.CommandButton btnbusqquitarmedico 
       Height          =   285
       Left            =   5640
       Picture         =   "Extracto.frx":0442
       Style           =   1  'Graphical
-      TabIndex        =   9
+      TabIndex        =   8
       Top             =   960
       Width           =   375
    End
@@ -38,33 +46,23 @@ Begin VB.Form frmextracto
       Caption         =   "...."
       Height          =   285
       Left            =   5280
-      TabIndex        =   8
+      TabIndex        =   7
       Top             =   960
       Width           =   375
    End
    Begin VB.TextBox TextFechaDesde 
       Height          =   285
       Left            =   240
-      TabIndex        =   5
+      TabIndex        =   4
       Top             =   360
       Width           =   1155
    End
    Begin VB.TextBox TextFechaHasta 
       Height          =   285
       Left            =   1560
-      TabIndex        =   4
+      TabIndex        =   3
       Top             =   360
       Width           =   1155
-   End
-   Begin MSFlexGridLib.MSFlexGrid grdctacte 
-      Height          =   5775
-      Left            =   240
-      TabIndex        =   3
-      Top             =   1320
-      Width           =   10455
-      _ExtentX        =   18441
-      _ExtentY        =   10186
-      _Version        =   393216
    End
    Begin VB.CommandButton btnCancel 
       Appearance      =   0  'Flat
@@ -72,9 +70,9 @@ Begin VB.Form frmextracto
       Cancel          =   -1  'True
       Caption         =   "Cerrar"
       Height          =   375
-      Left            =   9480
+      Left            =   11880
       TabIndex        =   2
-      Top             =   840
+      Top             =   720
       Width           =   1215
    End
    Begin VB.CommandButton btnGo 
@@ -83,10 +81,31 @@ Begin VB.Form frmextracto
       Caption         =   "Ver extracto"
       Default         =   -1  'True
       Height          =   375
-      Left            =   9480
+      Left            =   11880
       TabIndex        =   1
-      Top             =   360
+      Top             =   240
       Width           =   1215
+   End
+   Begin MSFlexGridLib.MSFlexGrid grdctacte 
+      Height          =   6375
+      Left            =   240
+      TabIndex        =   14
+      Top             =   1320
+      Width           =   14640
+      _ExtentX        =   25823
+      _ExtentY        =   11245
+      _Version        =   393216
+      FixedCols       =   0
+      BackColorBkg    =   16777215
+      AllowBigSelection=   0   'False
+      AllowUserResizing=   1
+   End
+   Begin VB.Label lblResumen 
+      Height          =   465
+      Left            =   240
+      TabIndex        =   12
+      Top             =   8040
+      Width           =   10455
    End
    Begin VB.Label lbldetallebancocuenta 
       BackColor       =   &H00C0FFFF&
@@ -102,7 +121,7 @@ Begin VB.Form frmextracto
       EndProperty
       Height          =   285
       Left            =   240
-      TabIndex        =   12
+      TabIndex        =   11
       Top             =   960
       Width           =   5055
    End
@@ -122,7 +141,7 @@ Begin VB.Form frmextracto
       EndProperty
       Height          =   285
       Left            =   6600
-      TabIndex        =   11
+      TabIndex        =   10
       Top             =   600
       Visible         =   0   'False
       Width           =   855
@@ -143,7 +162,7 @@ Begin VB.Form frmextracto
       EndProperty
       Height          =   285
       Left            =   6600
-      TabIndex        =   10
+      TabIndex        =   9
       Top             =   240
       Visible         =   0   'False
       Width           =   855
@@ -153,7 +172,7 @@ Begin VB.Form frmextracto
       Caption         =   "Desde"
       Height          =   255
       Left            =   240
-      TabIndex        =   7
+      TabIndex        =   6
       Top             =   120
       Width           =   1455
    End
@@ -165,7 +184,7 @@ Begin VB.Form frmextracto
       ForeColor       =   &H80000008&
       Height          =   255
       Left            =   1560
-      TabIndex        =   6
+      TabIndex        =   5
       Top             =   120
       Width           =   1455
    End
@@ -187,6 +206,7 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 Dim conn As New ADODB.Connection
+Private flatoConsulta As Long
 
 Private Sub btnbusqaddmedico_Click()
 frmBUS_BCOCUENTA.lblDestino.Caption = "ExtractoBCO"
@@ -198,120 +218,132 @@ Unload Me
 End Sub
 
 Private Sub btnGo_Click()
-Dim rs As New ADODB.Recordset
-Set rs = New ADODB.Recordset
+    Dim cmd As ADODB.Command
+    Dim rs As ADODB.Recordset
+    Dim Fila As Long
+    Dim desde As Date, hasta As Date
+    Dim Mostrar As Boolean
+    Dim inconsistencias As Long
 
-Dim sql As String
-Dim Saldo As Currency
-Dim Importe As Currency
-
-If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
-    Saldo = 0
+    On Error GoTo ErrorConsulta
     grdctacte.Rows = 1
-    
-    sql = ""
-    
-    sql = " SELECT OperacionesBancarias.FechaOperacion, OperacionesBancarias.NroCheque, OperacionesBancarias.DepExt, OperacionesBancarias.ImpCheque, OperacionesBancarias.ImpEfectivo " & _
-          ", OperacionesBancarias.BancoOperacion, OperacionesBancarias.IDbco, altas_de_datos.NUMERO, OperacionesBancarias.idop,  OperacionesBancarias.NroBoleta ,  Ctacte.NroCompbte " & _
-          " FROM (OperacionesBancarias LEFT JOIN altas_de_datos ON OperacionesBancarias.idop = altas_de_datos.ID) LEFT JOIN Ctacte ON OperacionesBancarias.idop = Ctacte.id " & _
-          " WHERE (((OperacionesBancarias.FechaOperacion) Between  '" & Format(TextFechaDesde.Text, "yyyymmdd") & "' and '" & Format(TextFechaHasta.Text, "yyyymmdd") & "') " & _
-          " AND ((OperacionesBancarias.IDbco)=  " & Me.idbanco.Caption & ")) " & _
-          " ORDER BY OperacionesBancarias.FechaOperacion "
-    
-    rs.Open sql, conn, adLockOptimistic
-    If (rs.BOF And rs.EOF) = False Then
-        rs.MoveFirst
-        Do While Not rs.EOF
-            Importe = 0
-            grdctacte.Rows = grdctacte.Rows + 1
-            grdctacte.Row = grdctacte.Rows - 1
-            grdctacte.TextMatrix(grdctacte.Row, 1) = rs!FechaOperacion
-            
-            If rs!DepExt = "DE" Then
-                grdctacte.TextMatrix(grdctacte.Row, 2) = "Deposito"
-                Importe = NumSegBas(rs!ImpCheque) + NumSegBas(rs!ImpEfectivo)
-                Saldo = Saldo + Importe
-                grdctacte.TextMatrix(grdctacte.Row, 3) = Format(Importe, fmtIMPORTE2)
-                grdctacte.TextMatrix(grdctacte.Row, 4) = Format(0, fmtIMPORTE2)
-            
-            
-            ElseIf rs!DepExt = "RC" Then
-                
-                grdctacte.TextMatrix(grdctacte.Row, 2) = "Acreditado por RC " & rs!nrocompbte
-                Importe = NumSeguro(rs!ImpCheque) + rs!ImpEfectivo
-                Saldo = Saldo + Importe
-                grdctacte.TextMatrix(grdctacte.Row, 3) = Format(Importe, fmtIMPORTE2)
-                grdctacte.TextMatrix(grdctacte.Row, 4) = Format(0, fmtIMPORTE2)
-                
-                
-            
-            Else
-                If rs!DepExt = "Ex" Then
-                    grdctacte.TextMatrix(grdctacte.Row, 2) = "Extracción " & " " & rs!nroboleta
-                ElseIf rs!DepExt = "G" Then
-                    grdctacte.TextMatrix(grdctacte.Row, 2) = "Gto.Bancario"
-                ElseIf rs!DepExt = "OP" Then
-                    
-                    If IsNull(rs!NroCheque) Then
-                        grdctacte.TextMatrix(grdctacte.Row, 2) = "Debitado por OP.  " & rs!Numero
-                    Else
-                        grdctacte.TextMatrix(grdctacte.Row, 2) = "Ch.Propio " & rs!NroCheque & " OP Nro " & rs!Numero
-                    End If
-                    
-                End If
-                
-                Importe = NumSegBas(rs!ImpCheque) + NumSegBas(rs!ImpEfectivo)
-                
-                
-                Saldo = Saldo - Importe
-                grdctacte.TextMatrix(grdctacte.Row, 3) = Format(0, fmtIMPORTE2)
-                grdctacte.TextMatrix(grdctacte.Row, 4) = Format(Importe, fmtIMPORTE2)
-            End If
-            grdctacte.TextMatrix(grdctacte.Row, 5) = Format(Saldo, fmtIMPORTE2)
-            rs.MoveNext
-        Loop
+    lblResumen.Caption = ""
+    desde = DateValue(TextFechaDesde.Text)
+    hasta = DateValue(TextFechaHasta.Text)
+    If desde > hasta Then Err.Raise 5, , "La fecha desde debe ser anterior o igual a la fecha hasta."
+    If CLng(idbanco.Caption) <= 0 Or CLng(idctabanco.Caption) <= 0 Then
+        Err.Raise 5, , "Seleccione una cuenta bancaria."
     End If
-    rs.Close
 
-End If
+    Set cmd = New ADODB.Command
+    Set cmd.ActiveConnection = conn
+    cmd.CommandType = adCmdStoredProc
+    cmd.CommandText = "dbo.sp_Bancos_Extracto"
+    cmd.Parameters.Append cmd.CreateParameter("@Banco", adInteger, adParamInput, , CLng(idbanco.Caption))
+    cmd.Parameters.Append cmd.CreateParameter("@Cuenta", adInteger, adParamInput, , CLng(idctabanco.Caption))
+    cmd.Parameters.Append cmd.CreateParameter("@Flato", adInteger, adParamInput, , flatoConsulta)
+    cmd.Parameters.Append cmd.CreateParameter("@Desde", adDBDate, adParamInput, , desde)
+    cmd.Parameters.Append cmd.CreateParameter("@Hasta", adDBDate, adParamInput, , hasta)
+    Set rs = cmd.Execute
+
+    ' Los totales y saldos corresponden al periodo completo, incluso al filtrar la grilla.
+    lblResumen.Caption = "Anterior: " & Dinero(rs!SaldoAnterior) & " | Ingresos: " & Dinero(rs!Ingresos) & _
+        " | Egresos: " & Dinero(rs!Egresos) & " | Acreditado: " & Dinero(rs!SaldoFinal) & _
+        vbCrLf & "Pendientes al cierre: " & Dinero(rs!Pendientes) & _
+        " | Saldo proyectado (estimado): " & Dinero(rs!Proyectado)
+    inconsistencias = rs!inconsistencias
+    If inconsistencias > 0 Then
+        lblResumen.Caption = lblResumen.Caption & " | Inconsistencias: " & inconsistencias
+    End If
+    grdctacte.Rows = 2
+    grdctacte.TextMatrix(1, 1) = Format$(desde, "dd/mm/yyyy")
+    grdctacte.TextMatrix(1, 2) = "Saldo anterior"
+    grdctacte.TextMatrix(1, 8) = Dinero(rs!SaldoAnterior)
+
+    Set rs = rs.NextRecordset
+    Do Until rs.EOF
+        Mostrar = True
+        If Not IsNull(rs!Debe) Then
+            Select Case cboSentido.ListIndex
+                Case 1: Mostrar = (rs!Debe <> 0)
+                Case 2: Mostrar = (rs!Haber <> 0)
+            End Select
+        End If
+        If Mostrar Then
+            Fila = grdctacte.Rows
+            grdctacte.Rows = Fila + 1
+            grdctacte.TextMatrix(Fila, 1) = Format$(rs!FechaOperacion, "dd/mm/yyyy")
+            grdctacte.TextMatrix(Fila, 2) = TextoExtracto(rs!Concepto)
+            grdctacte.TextMatrix(Fila, 3) = TextoExtracto(rs!comprobante)
+            grdctacte.TextMatrix(Fila, 4) = TextoExtracto(rs!detalle)
+            grdctacte.TextMatrix(Fila, 5) = TextoExtracto(rs!referencia)
+            If Not IsNull(rs!Debe) Then
+                If rs!Debe <> 0 Then grdctacte.TextMatrix(Fila, 6) = Dinero(rs!Debe)
+                If rs!Haber <> 0 Then grdctacte.TextMatrix(Fila, 7) = Dinero(rs!Haber)
+            End If
+            grdctacte.TextMatrix(Fila, 8) = Dinero(rs!saldo)
+            grdctacte.TextMatrix(Fila, 9) = TextoExtracto(rs!tipoComprobante)
+            grdctacte.TextMatrix(Fila, 10) = TextoExtracto(rs!idcomprobante)
+        End If
+        rs.MoveNext
+    Loop
+    rs.Close
+    Exit Sub
+
+ErrorConsulta:
+    grdctacte.Rows = 1
+    lblResumen.Caption = ""
+    MsgBox Err.Description, vbExclamation, "Extracto bancario"
 End Sub
 
+Private Sub grdctacte_DblClick()
+    Dim Fila As Long, idcomprobante As String
+    Fila = grdctacte.Row
+    If Fila <= 1 Then Exit Sub
+    idcomprobante = grdctacte.TextMatrix(Fila, 10)
+    If Len(idcomprobante) = 0 Then
+        MsgBox "El movimiento no tiene un comprobante verificable.", vbInformation
+        Exit Sub
+    End If
+    MostrarComprobanteFinanciero conn, grdctacte.TextMatrix(Fila, 9), CLng(idcomprobante), flatoConsulta
+End Sub
 
+Private Function TextoExtracto(ByVal valor As Variant) As String
+    If Not IsNull(valor) Then TextoExtracto = CStr(valor)
+End Function
+
+Private Function Dinero(ByVal valor As Variant) As String
+    If IsNull(valor) Then
+        Dinero = "Sin determinar"
+    Else
+        Dinero = Format$(valor, fmtIMPORTE2)
+    End If
+End Function
+
+Private Sub btnbusqquitarmedico_Click()
+    idbanco.Caption = "0"
+    idctabanco.Caption = "0"
+    lbldetallebancocuenta.Caption = ""
+    grdctacte.Rows = 1
+    lblResumen.Caption = ""
+End Sub
 
 Private Sub SeteoGrilla()
-With grdctacte
-    .Cols = 6
-    .Rows = 1
-    .ColWidth(0) = 30
-    .ColWidth(1) = 1300
-    .ColWidth(2) = 3300
-    .ColWidth(3) = 1300
-    .ColWidth(4) = 1300
-    .ColWidth(5) = 1300
-    
-
-    .ColAlignment(1) = 0
-    .ColAlignment(2) = 1
-    .ColAlignment(3) = 7
-    .ColAlignment(4) = 7
-    .ColAlignment(5) = 7
-
-    .Row = 0
-    .Col = 1
-    .Text = "Fecha"
-    
-    .Col = 2
-    .Text = "Concepto"
-
-    .Col = 3
-    .Text = "Debe"
-    
-    .Col = 4
-    .Text = "Haber"
-
-    .Col = 5
-    .Text = "Saldo"
-End With
+    Dim titulos As Variant, anchos As Variant
+    Dim i As Long
+    titulos = Array("", "Fecha", "Concepto", "Comprobante", "Detalle", "Referencia", "Debe", "Haber", "Saldo")
+    anchos = Array(40, 1150, 2900, 1850, 2000, 1500, 1400, 1400, 1600)
+    With grdctacte
+        .Cols = 11
+        .ColWidth(9) = 0
+        .ColWidth(10) = 0
+        .Rows = 1
+        For i = 0 To UBound(titulos)
+            .ColWidth(i) = anchos(i)
+            .TextMatrix(0, i) = titulos(i)
+            If i >= 6 Then .ColAlignment(i) = 7
+        Next
+    End With
 End Sub
 
 
@@ -326,6 +358,11 @@ Else
 End If
 conn.Open
 
+flatoConsulta = Principal.lblflato.BorderStyle
+cboSentido.AddItem "Todos los movimientos"
+cboSentido.AddItem "Solo ingresos"
+cboSentido.AddItem "Solo egresos"
+cboSentido.ListIndex = 0
 Call SeteoGrilla
 'Call LlenoBancos
 
@@ -350,11 +387,3 @@ End Sub
 Private Sub TextFechaHasta_KeyPress(KeyAscii As Integer)
 KeyAscii = fmtFecha(TextFechaHasta, KeyAscii)
 End Sub
-
-
-
-Private Function NumSeguro(ByVal v As Variant) As Double
-    NumSeguro = 0
-    If IsNumeric(v) Then NumSeguro = CDbl(v)
-End Function
-

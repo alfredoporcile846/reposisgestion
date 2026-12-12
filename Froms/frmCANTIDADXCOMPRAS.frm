@@ -284,7 +284,7 @@ Unload Me
 
 End Sub
 
-Private Sub BtnSalir_Click()
+Private Sub btnSalir_Click()
 Unload Me
 End Sub
 
@@ -406,7 +406,7 @@ If Aux1 > 0 Then
         If .Grd.TextMatrix(Aux1, 1) = "" Then
             libre = True
             Lblcodigo.Caption = 0
-            lblid.Caption = 0
+            lblId.Caption = 0
             Lblunidad.Caption = "UN"
             txtcantidad.Text = "1"
             txtunitario.Text = "0.00"
@@ -415,7 +415,7 @@ If Aux1 > 0 Then
             
         Else
             libre = False
-            lblid.Caption = .Grd.TextMatrix(Aux1, 0)
+            lblId.Caption = .Grd.TextMatrix(Aux1, 0)
             Lblcodigo.Caption = .Grd.TextMatrix(Aux1, 1)
             
             'If Me.Lblcodigo.Caption = "0" Then
@@ -483,7 +483,7 @@ i = 0
         If Len(Trim$(.Grd.TextMatrix(Aux1, 1))) = 0 Then
             libre = True
         End If
-        .Grd.TextMatrix(Aux1, 0) = Me.lblid.Caption
+        .Grd.TextMatrix(Aux1, 0) = Me.lblId.Caption
         .Grd.TextMatrix(Aux1, 1) = Me.Lblcodigo.Caption
         .Grd.TextMatrix(Aux1, 2) = Me.txtcantidad.Text
         .Grd.TextMatrix(Aux1, 3) = Me.txtDescripcion.Text
@@ -591,17 +591,20 @@ Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
 
 
-sql = " SELECT Productos.ID, Productos.Codigoart, Productos.Descripcion, Tipodeproductos.Descripcion, Productos.UnidadVta, Productos.PrecioVta " & _
+sql = " SELECT Productos.ID, Productos.Codigoart, Productos.Descripcion  as ProdDesc   , Tipodeproductos.Descripcion, Productos.UnidadVta, Productos.PrecioVta " & _
       " FROM Productos INNER JOIN Tipodeproductos ON Productos.tipo = Tipodeproductos.Codigo " & _
       " WHERE  Productos.ID = " & n & "  AND  Productos.Activo = 1 "
+
+
+
 
 rs.Open sql, conn, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     
-    Lblcodigo.Caption = rs.Fields("Codigoart").Value
-    lblid.Caption = rs.Fields("ID").Value
-    Lblunidad.Caption = rs.Fields("UnidadVta").Value
-    txtDescripcion.Text = rs.Fields("Descripcion").Value
+    Lblcodigo.Caption = rs.Fields!Codigoart
+    lblId.Caption = rs.Fields!Id
+    Lblunidad.Caption = rs.Fields!UnidadVta
+    txtDescripcion.Text = rs.Fields!ProdDesc
     txtcantidad.Text = "1"
     txtunitario.Text = "0.00"
     
@@ -637,8 +640,8 @@ sql = " SELECT INSUMOS.ID, INSUMOS.CODIGO, INSUMOS.DESC, INSUMOS.UNIDADES, INSUM
 rs.Open sql, conn, adLockOptimistic
 
 If (rs.BOF And rs.EOF) = False Then
-    Me.Lblcodigo.Caption = rs.Fields!Codigo
-    Me.lblid.Caption = rs.Fields!Id
+    Me.Lblcodigo.Caption = rs.Fields!codigo
+    Me.lblId.Caption = rs.Fields!Id
     Me.Lblunidad.Caption = rs.Fields!unidades
     Me.txtDescripcion.Text = rs.Fields!Desc
     txtcantidad.Text = "1"
@@ -676,8 +679,8 @@ sql = " SELECT MATERIASPRIMAS.ID, MATERIASPRIMAS.CODIGO, MATERIASPRIMAS.DESC, MA
 rs.Open sql, conn, adLockOptimistic
 
 If (rs.BOF And rs.EOF) = False Then
-    Me.Lblcodigo.Caption = rs.Fields!Codigo
-    Me.lblid.Caption = rs.Fields!Id
+    Me.Lblcodigo.Caption = rs.Fields!codigo
+    Me.lblId.Caption = rs.Fields!Id
     Me.Lblunidad.Caption = rs.Fields!unidades
     Me.txtDescripcion.Text = rs.Fields!Desc
     txtcantidad.Text = "1"

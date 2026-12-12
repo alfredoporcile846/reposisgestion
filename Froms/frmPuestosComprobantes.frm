@@ -1,21 +1,20 @@
 VERSION 5.00
 Begin VB.Form frmPuestosComprobantes 
-   Caption         =   "Comprobantes por Puesto"
+   Caption         =   "Puntos de venta por puesto"
    ClientHeight    =   5475
    ClientLeft      =   120
    ClientTop       =   465
-   ClientWidth     =   8235
+   ClientWidth     =   10500
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
    ScaleHeight     =   5475
-   ScaleWidth      =   8235
+   ScaleWidth      =   10500
    StartUpPosition =   3  'Windows Default
    Begin VB.CommandButton btnSalir 
       Caption         =   "Salir"
       Height          =   600
-      Left            =   7200
-      Picture         =   "frmPuestosComprobantes.frx":0000
+      Left            =   9360
       Style           =   1  'Graphical
       TabIndex        =   4
       Top             =   4440
@@ -24,8 +23,7 @@ Begin VB.Form frmPuestosComprobantes
    Begin VB.CommandButton btnGuardar 
       Caption         =   "Guardar"
       Height          =   600
-      Left            =   6240
-      Picture         =   "frmPuestosComprobantes.frx":014A
+      Left            =   8400
       Style           =   1  'Graphical
       TabIndex        =   3
       Top             =   4440
@@ -34,8 +32,8 @@ Begin VB.Form frmPuestosComprobantes
    Begin VB.ComboBox cmbPuesto 
       Height          =   315
       Left            =   240
+      Style           =   2  'Dropdown List
       TabIndex        =   1
-      Text            =   "cmbPuesto"
       Top             =   600
       Width           =   2295
    End
@@ -44,7 +42,30 @@ Begin VB.Form frmPuestosComprobantes
       Left            =   240
       TabIndex        =   0
       Top             =   1320
-      Width           =   7815
+      Width           =   4200
+   End
+   Begin VB.ListBox lstHabilitados 
+      Height          =   2595
+      Left            =   6000
+      TabIndex        =   7
+      Top             =   1320
+      Width           =   4200
+   End
+   Begin VB.CommandButton btnAgregar 
+      Caption         =   "Agregar >"
+      Height          =   420
+      Left            =   4560
+      TabIndex        =   9
+      Top             =   1800
+      Width           =   1320
+   End
+   Begin VB.CommandButton btnQuitar 
+      Caption         =   "< Quitar"
+      Height          =   420
+      Left            =   4560
+      TabIndex        =   10
+      Top             =   2400
+      Width           =   1320
    End
    Begin VB.Label lblPuesto 
       AutoSize        =   -1  'True
@@ -57,7 +78,7 @@ Begin VB.Form frmPuestosComprobantes
    End
    Begin VB.Label lblComprobantes 
       AutoSize        =   -1  'True
-      Caption         =   "Comprobantes habilitados:"
+      Caption         =   "Sucursales disponibles:"
       Height          =   195
       Left            =   240
       TabIndex        =   5
@@ -65,12 +86,20 @@ Begin VB.Form frmPuestosComprobantes
       Width           =   1860
    End
    Begin VB.Label lblAyuda 
-      Caption         =   "Marque los comprobantes que este puesto puede emitir (series de la tabla Nrofact)."
+      Caption         =   "Agregue o quite sucursales y presione Guardar para confirmar."
       Height          =   375
       Left            =   240
       TabIndex        =   2
       Top             =   3960
       Width           =   6135
+   End
+   Begin VB.Label lblHabilitados 
+      Caption         =   "Sucursales habilitadas:"
+      Height          =   255
+      Left            =   6000
+      TabIndex        =   8
+      Top             =   1080
+      Width           =   4200
    End
 End
 Attribute VB_Name = "frmPuestosComprobantes"
@@ -80,150 +109,206 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
-' =============================================================
-' frmPuestosComprobantes (20261110)
-' Vinculacion puesto -> comprobantes que puede emitir
-' (tabla PuestosVentaXComprobantes: IdPuesto + Tipo + Flato,
-' una fila por cada serie de Nrofact que queda habilitada).
-' Flato 0 = comprobante formal, Flato 1 = informal.
-' =============================================================
-
-Private m_Tipos() As Long
 Private m_Flatos() As Long
-Private m_Cant As Long
-Private lCargando As Boolean
+Private m_Sucursales() As Long
+Private m_IdCargado As Long
+Private m_CargaValida As Boolean
+Private m_Cargando As Boolean
+Private m_Modificado As Boolean
 
 Private Sub Form_Load()
-Dim rs As New ADODB.Recordset
-Dim conn As ADODB.Connection
-
+    Dim rs As ADODB.Recordset
+    Dim conn As ADODB.Connection
+    On Error GoTo ControlError
+    m_Cargando = True
+    btnGuardar.Enabled = False
     Set conn = New ADODB.Connection
     conn.ConnectionString = Connect
     conn.Open
-
-    rs.Open " SELECT IdPuesto, Nombre FROM PuestosVenta ORDER BY IdPuesto ", conn, adOpenStatic, adLockReadOnly
+    Set rs = conn.Execute("SELECT IdPuesto, Nombre FROM PuestosVenta ORDER BY Nombre")
     cmbPuesto.Clear
     Do While Not rs.EOF
-        cmbPuesto.AddItem rs!IdPuesto & " - " & rs!Nombre & ""
+        cmbPuesto.AddItem rs!idPuesto & " - " & rs!Nombre
+        cmbPuesto.ItemData(cmbPuesto.NewIndex) = CLng(rs!idPuesto)
         rs.MoveNext
     Loop
     rs.Close
     conn.Close
-
+    m_Cargando = False
     If cmbPuesto.ListCount > 0 Then cmbPuesto.ListIndex = 0
-
     Call PieDeFormulario(Me)
-
+    Exit Sub
+ControlError:
+    m_Cargando = False
+    MsgBox Err.Description, vbExclamation, "Error al cargar puestos"
+    On Error Resume Next
+    If Not rs Is Nothing Then rs.Close
+    If Not conn Is Nothing Then conn.Close
 End Sub
 
 Private Sub cmbPuesto_Click()
+    If m_Cargando Then Exit Sub
     If cmbPuesto.ListIndex < 0 Then Exit Sub
-    Call CargarComprobantes
-End Sub
-
-Private Sub CargarComprobantes()
-Dim rs As New ADODB.Recordset
-Dim conn As ADODB.Connection
-Dim nIdPuesto As Long
-Dim nDesp As Long
-Dim sEtiqueta As String
-
-    nIdPuesto = Val(Left$(cmbPuesto.Text, InStr(cmbPuesto.Text, " - ") - 1))
-
-    lstComprobantes.Clear
-    m_Cant = 0
-    ReDim m_Tipos(1 To 100)
-    ReDim m_Flatos(1 To 100)
-
-    Set conn = New ADODB.Connection
-    conn.ConnectionString = Connect
-    conn.Open
-
-    ' series de Nrofact (Tipo + Flato)
-    rs.Open " SELECT Tipo, Sucursal, Compbte, Flato FROM Nrofact ORDER BY Tipo, Flato ", conn, adOpenStatic, adLockReadOnly
-    Do While Not rs.EOF
-        m_Cant = m_Cant + 1
-        If m_Cant > UBound(m_Tipos) Then
-            ReDim Preserve m_Tipos(1 To UBound(m_Tipos) + 50)
-            ReDim Preserve m_Flatos(1 To UBound(m_Flatos) + 50)
-        End If
-        m_Tipos(m_Cant) = rs!Tipo
-        m_Flatos(m_Cant) = rs!Flato
-
-        sEtiqueta = rs!Compbte & " - Tipo " & rs!Tipo & " - Sucursal " & rs!Sucursal
-        If Val(rs!Flato & "") = 1 Then
-            sEtiqueta = sEtiqueta & " (informal)"
-        Else
-            sEtiqueta = sEtiqueta & " (formal)"
-        End If
-        lstComprobantes.AddItem sEtiqueta
-        lstComprobantes.ItemData(lstComprobantes.NewIndex) = m_Cant
-        rs.MoveNext
-    Loop
-    rs.Close
-
-    ' marcadas para este puesto
-    rs.Open " SELECT Tipo, Flato FROM PuestosVentaXComprobantes WHERE IdPuesto = " & nIdPuesto, conn, adOpenStatic, adLockReadOnly
-    lCargando = True
-    Do While Not rs.EOF
-        For nDesp = 0 To lstComprobantes.ListCount - 1
-            If m_Tipos(lstComprobantes.ItemData(nDesp)) = rs!Tipo And m_Flatos(lstComprobantes.ItemData(nDesp)) = rs!Flato Then
-                lstComprobantes.Selected(nDesp) = True
-                Exit For
-            End If
-        Next
-        rs.MoveNext
-    Loop
-    rs.Close
-    lCargando = False
-
-    conn.Close
-
-End Sub
-
-Private Sub btnGuardar_Click()
-Dim conn As ADODB.Connection
-Dim nIdPuesto As Long
-Dim nDesp As Long
-Dim nMarcadas As Long
-
-    If cmbPuesto.ListIndex < 0 Then
-        MsgBox "Seleccione el puesto.", vbExclamation, "ATENCION"
-        Exit Sub
-    End If
-
-    nIdPuesto = Val(Left$(cmbPuesto.Text, InStr(cmbPuesto.Text, " - ") - 1))
-
-    nMarcadas = 0
-    For nDesp = 0 To lstComprobantes.ListCount - 1
-        If lstComprobantes.Selected(nDesp) Then nMarcadas = nMarcadas + 1
-    Next
-
-    If nMarcadas = 0 Then
-        If MsgBox("No hay comprobantes marcados: el puesto no podra emitir ningun comprobante. Continua?", vbYesNo + vbQuestion, "ATENCION") = vbNo Then
+    If m_Modificado Then
+        If MsgBox("Descartar los cambios sin guardar?", vbYesNo + vbQuestion) <> vbYes Then
+            Dim k As Long
+            m_Cargando = True
+            For k = 0 To cmbPuesto.ListCount - 1
+                If cmbPuesto.ItemData(k) = m_IdCargado Then cmbPuesto.ListIndex = k: Exit For
+            Next k
+            m_Cargando = False
             Exit Sub
         End If
     End If
+    CargarComprobantes
+End Sub
 
+Private Sub CargarComprobantes()
+    Dim conn As ADODB.Connection
+    Dim rs As ADODB.Recordset
+    Dim nIdPuesto As Long
+    Dim i As Long
+    Dim sSQL As String
+    Dim sEtiqueta As String
+    On Error GoTo ControlError
+    m_CargaValida = False
+    btnGuardar.Enabled = False
+    lstComprobantes.Clear
+    lstHabilitados.Clear
+    m_Modificado = False
+    nIdPuesto = cmbPuesto.ItemData(cmbPuesto.ListIndex)
     Set conn = New ADODB.Connection
     conn.ConnectionString = Connect
     conn.Open
 
-    conn.Execute " DELETE FROM PuestosVentaXComprobantes WHERE IdPuesto = " & nIdPuesto
-
-    For nDesp = 0 To lstComprobantes.ListCount - 1
-        If lstComprobantes.Selected(nDesp) Then
-            conn.Execute " INSERT INTO PuestosVentaXComprobantes (IdPuesto, Tipo, Flato) VALUES (" & nIdPuesto & ", " & m_Tipos(lstComprobantes.ItemData(nDesp)) & ", " & m_Flatos(lstComprobantes.ItemData(nDesp)) & ")"
+    ' UNION conserva asignaciones existentes aunque ya no esten en Nrofact.
+    sSQL = "SELECT d.Flato, d.Sucursal, " & _
+           "CASE WHEN p.IdPuesto IS NULL THEN 0 ELSE 1 END AS Habilitado " & _
+           "FROM (SELECT Flato, Sucursal FROM dbo.Nrofact " & _
+           "WHERE Flato IS NOT NULL AND Sucursal IS NOT NULL " & _
+           "UNION SELECT Flato, Sucursal FROM dbo.PuestosVentaXComprobantes " & _
+           "WHERE IdPuesto = " & nIdPuesto & ") d " & _
+           "LEFT JOIN dbo.PuestosVentaXComprobantes p " & _
+           "ON p.Flato = d.Flato AND p.Sucursal = d.Sucursal " & _
+           "AND p.IdPuesto = " & nIdPuesto & _
+           " ORDER BY d.Flato, d.Sucursal"
+    Set rs = conn.Execute(sSQL)
+    i = 0
+    Do While Not rs.EOF
+        ReDim Preserve m_Flatos(0 To i)
+        ReDim Preserve m_Sucursales(0 To i)
+        m_Flatos(i) = CLng(rs!flato)
+        m_Sucursales(i) = CLng(rs!sucursal)
+        sEtiqueta = "Sucursal " & Format$(m_Sucursales(i), "0000")
+        If m_Flatos(i) = 0 Then
+            sEtiqueta = sEtiqueta & " - Formal"
+        ElseIf m_Flatos(i) = 1 Then
+            sEtiqueta = sEtiqueta & " - Informal"
+        Else
+            sEtiqueta = sEtiqueta & " - Flato " & m_Flatos(i)
         End If
-    Next
-
+        If rs!habilitado = 1 Then
+            lstHabilitados.AddItem sEtiqueta
+            lstHabilitados.ItemData(lstHabilitados.NewIndex) = i
+        Else
+            lstComprobantes.AddItem sEtiqueta
+            lstComprobantes.ItemData(lstComprobantes.NewIndex) = i
+        End If
+        i = i + 1
+        rs.MoveNext
+    Loop
+    rs.Close
     conn.Close
+    m_IdCargado = nIdPuesto
+    m_CargaValida = True
+    btnGuardar.Enabled = True
+    Exit Sub
+ControlError:
+    MsgBox Err.Description, vbExclamation, "Error al cargar puntos de venta"
+    On Error Resume Next
+    lstComprobantes.Clear
+    lstHabilitados.Clear
+    If Not rs Is Nothing Then rs.Close
+    If Not conn Is Nothing Then conn.Close
+End Sub
 
-    MsgBox "Vinculacion guardada para el puesto " & cmbPuesto.Text & ".", vbInformation, "ATENCION"
-
+Private Sub btnGuardar_Click()
+    Dim conn As ADODB.Connection
+    Dim nIdPuesto As Long
+    Dim i As Long
+    Dim j As Long
+    Dim nMarcadas As Long
+    Dim bTrans As Boolean
+    Dim sError As String
+    On Error GoTo ControlError
+    If cmbPuesto.ListIndex < 0 Or Not m_CargaValida Then Exit Sub
+    nIdPuesto = cmbPuesto.ItemData(cmbPuesto.ListIndex)
+    If nIdPuesto <> m_IdCargado Then Exit Sub
+    
+    For i = 0 To lstComprobantes.ListCount - 1
+        If lstComprobantes.Selected(i) Then nMarcadas = nMarcadas + 1
+    Next
+    
+    If nMarcadas = 0 Then
+        If MsgBox("El puesto quedara sin puntos de venta habilitados. Continua?", _
+                  vbYesNo + vbQuestion, "ATENCION") <> vbYes Then Exit Sub
+    End If
+    
+    Set conn = New ADODB.Connection
+    conn.ConnectionString = Connect
+    conn.Open
+    conn.BeginTrans
+    bTrans = True
+    conn.Execute "DELETE FROM dbo.PuestosVentaXComprobantes WHERE IdPuesto = " & nIdPuesto, , adExecuteNoRecords
+    
+    For i = 0 To lstHabilitados.ListCount - 1
+            j = lstHabilitados.ItemData(i)
+            conn.Execute "INSERT INTO dbo.PuestosVentaXComprobantes " & _
+                         "(IdPuesto, Flato, Sucursal) VALUES (" & _
+                         nIdPuesto & ", " & m_Flatos(j) & ", " & _
+                         m_Sucursales(j) & ")", , adExecuteNoRecords
+    Next
+    conn.CommitTrans
+    bTrans = False
+    conn.Close
+    m_Modificado = False
+    MsgBox "Puntos de venta guardados para " & cmbPuesto.Text, vbInformation
+    Exit Sub
+ControlError:
+    sError = Err.Description
+    On Error Resume Next
+    If Not conn Is Nothing Then
+        If bTrans Then conn.RollbackTrans
+        conn.Close
+    End If
+    MsgBox sError, vbExclamation, "Error al guardar"
 End Sub
 
 Private Sub btnSalir_Click()
     Unload Me
 End Sub
 
+Private Sub btnAgregar_Click()
+    MoverSucursal lstComprobantes, lstHabilitados
+End Sub
+
+Private Sub btnQuitar_Click()
+    MoverSucursal lstHabilitados, lstComprobantes
+End Sub
+
+Private Sub MoverSucursal(ByVal origen As ListBox, ByVal destino As ListBox)
+    Dim i As Long
+    If Not m_CargaValida Then Exit Sub
+    i = origen.ListIndex
+    If i < 0 Then Exit Sub
+    destino.AddItem origen.List(i)
+    destino.ItemData(destino.NewIndex) = origen.ItemData(i)
+    origen.RemoveItem i
+    m_Modificado = True
+End Sub
+
+Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
+    If m_Modificado Then
+        If MsgBox("Salir sin guardar los cambios?", vbYesNo + vbQuestion) <> vbYes Then Cancel = 1
+    End If
+End Sub

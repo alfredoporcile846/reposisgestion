@@ -49,6 +49,10 @@ Private m_Conexion As String
 Private m_persona_ref As String
 Private m_ImagenTapa As String
 
+Private m_telefono As String
+Private m_tipoFC As Integer
+Private m_web As String
+Private m_mail As String
 
 
 ' ------------------------------------------------------------
@@ -59,19 +63,19 @@ Public Sub Cargar(Optional codigo As Long = 0)
 
 Dim rs As ADODB.Recordset
 Dim conn2 As ADODB.Connection
-Dim ssql As String
+Dim sSQL As String
 
     Set conn2 = New ADODB.Connection
     conn2.ConnectionString = Connect
     conn2.Open
 
-    ssql = "SELECT * FROM empresas"
+    sSQL = "SELECT * FROM empresas"
     If codigo > 0 Then
-        ssql = ssql & " WHERE Codigo = " & codigo
+        sSQL = sSQL & " WHERE Codigo = " & codigo
     End If
 
     Set rs = New ADODB.Recordset
-    rs.Open ssql, conn2, adOpenStatic, adLockReadOnly
+    rs.Open sSQL, conn2, adOpenStatic, adLockReadOnly
 
     If (rs.BOF And rs.EOF) = False Then
         m_Codigo = Val(rs!codigo & "")
@@ -98,10 +102,14 @@ Dim ssql As String
         m_Membrete1 = rs!txt_Membrete1 & ""
         m_Membrete2 = rs!txt_Membrete2 & ""
         m_Membrete3 = rs!txt_Membrete3 & ""
-
+        m_persona_ref = rs!txt_persona_ref & ""
         m_CondCopias = Val(rs!CondCopias & "")
-        If m_CondCopias <= 0 Then m_CondCopias = 2   ' legacy: original + duplicado
+        m_telefono = rs!txt_telefono & ""
+        m_tipoFC = rs!tipo_fc
+        m_web = rs!txt_Web & ""
+        m_mail = rs!txt_mail & ""
         
+        If m_CondCopias <= 0 Then m_CondCopias = 2   ' legacy: original + duplicado
         
         'm_Conexion = rs!txt_Conexion & ""
     Else
@@ -255,11 +263,23 @@ Public Property Get persona_ref() As String
     persona_ref = m_persona_ref
 End Property
 
-
-
 Public Property Get ImagenTapa() As String
     ImagenTapa = m_ImagenTapa
 End Property
 
+Public Property Get telefono() As String
+    telefono = m_telefono
+End Property
 
+Public Property Get tipoFC() As String
+    tipoFC = m_tipoFC
+End Property
+
+Public Property Get web() As String
+    web = m_web
+End Property
+
+Public Property Get mail() As String
+    mail = m_mail
+End Property
 

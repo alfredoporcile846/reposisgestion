@@ -27,20 +27,18 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
       _Version        =   393216
       Style           =   1
       Tabs            =   2
+      Tab             =   1
       TabHeight       =   520
       TabCaption(0)   =   "Datos"
       TabPicture(0)   =   "frmABMFICHADEPRODUCTOS.frx":0442
-      Tab(0).ControlEnabled=   -1  'True
-      Tab(0).Control(0)=   "Frame3"
-      Tab(0).Control(0).Enabled=   0   'False
+      Tab(0).ControlEnabled=   0   'False
+      Tab(0).Control(0)=   "Framecomandos"
       Tab(0).Control(1)=   "Frame1"
-      Tab(0).Control(1).Enabled=   0   'False
-      Tab(0).Control(2)=   "Framecomandos"
-      Tab(0).Control(2).Enabled=   0   'False
+      Tab(0).Control(2)=   "Frame3"
       Tab(0).ControlCount=   3
       TabCaption(1)   =   "Busqueda"
       TabPicture(1)   =   "frmABMFICHADEPRODUCTOS.frx":045E
-      Tab(1).ControlEnabled=   0   'False
+      Tab(1).ControlEnabled=   -1  'True
       Tab(1).Control(0)=   "Lblidbus"
       Tab(1).Control(0).Enabled=   0   'False
       Tab(1).Control(1)=   "Label19"
@@ -56,7 +54,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
       Tab(1).ControlCount=   6
       Begin VB.Frame Framecomandos 
          Height          =   495
-         Left            =   240
+         Left            =   -74760
          TabIndex        =   37
          Top             =   360
          Width           =   1935
@@ -107,7 +105,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
       End
       Begin VB.Frame Frame2 
          Height          =   2295
-         Left            =   -74760
+         Left            =   240
          TabIndex        =   19
          Top             =   360
          Width           =   12855
@@ -319,7 +317,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
       End
       Begin VB.Frame Frame1 
          Height          =   3495
-         Left            =   11280
+         Left            =   -63720
          TabIndex        =   12
          Top             =   1560
          Width           =   1095
@@ -385,7 +383,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
       End
       Begin VB.Frame Frame3 
          Height          =   5655
-         Left            =   240
+         Left            =   -74760
          TabIndex        =   1
          Top             =   840
          Width           =   10935
@@ -948,15 +946,6 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
          End
          Begin VB.Label Label11 
             Caption         =   "Codigo del producto del proveedor:"
-            BeginProperty Font 
-               Name            =   "MS Sans Serif"
-               Size            =   8.25
-               Charset         =   0
-               Weight          =   400
-               Underline       =   0   'False
-               Italic          =   0   'False
-               Strikethrough   =   0   'False
-            EndProperty
             Height          =   480
             Left            =   8880
             TabIndex        =   59
@@ -1229,7 +1218,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
       End
       Begin MSDataGridLib.DataGrid DataGrid1 
          Height          =   4695
-         Left            =   -74760
+         Left            =   240
          TabIndex        =   22
          Top             =   2760
          Width           =   12855
@@ -1295,7 +1284,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
       End
       Begin MSAdodcLib.Adodc AdoControlBus 
          Height          =   330
-         Left            =   -60240
+         Left            =   14760
          Top             =   2280
          Visible         =   0   'False
          Width           =   1200
@@ -1353,7 +1342,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
             Strikethrough   =   0   'False
          EndProperty
          Height          =   255
-         Left            =   -63360
+         Left            =   11640
          TabIndex        =   88
          Top             =   7560
          Width           =   1215
@@ -1370,7 +1359,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
             Strikethrough   =   0   'False
          EndProperty
          Height          =   255
-         Left            =   -65640
+         Left            =   9360
          TabIndex        =   87
          Top             =   7560
          Width           =   2535
@@ -1380,7 +1369,7 @@ Begin VB.Form frmABMFICHADEPRODUCTOS
          DataField       =   "IDp"
          DataSource      =   "AdoControlBus"
          Height          =   255
-         Left            =   -60120
+         Left            =   14880
          TabIndex        =   27
          Top             =   1680
          Width           =   495
@@ -1580,8 +1569,8 @@ If lblcodigoautorizacion.Caption = "4007" Then
             
             sMsg = ""
             sMsg = sMsg & Chr(13) & " - " & rsa.Fields!Codigoart
-            sMsg = sMsg & Chr(13) & " - " & rsa.Fields!Descripcion
-            sMsg = sMsg & Chr(13) & " - " & rsa.Fields!Descripcion
+            sMsg = sMsg & Chr(13) & " - " & rsa.Fields!descripcion
+            sMsg = sMsg & Chr(13) & " - " & rsa.Fields!descripcion
             
             
             
@@ -2254,113 +2243,59 @@ End Sub
 
 Private Function Busquedadatos()
 
-
-
-
     Dim ssql As String
-    
     MousePointer = vbHourglass
-    
     ssql = ""
     
     If Len(Trim$(Me.txtBusCodigo.Text)) > 0 Then
         ssql = " WHERE Codigoart LIKE '%" & Trim$(Me.txtBusCodigo.Text) & "%' "
     End If
     
-    
     If Len(Trim$(Me.txtBusDescripcion.Text)) > 0 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " WHERE ")
-        ssql = ssql & " Descripcion LIKE '%" & Trim$(Me.txtBusDescripcion.Text) & "%' "
+        ssql = ssql & " Productos.Descripcion LIKE '%" & Trim$(txtBusDescripcion.Text) & "%' "
     End If
-    
-    
     
     If Len(Trim$(Me.txtCBarrasBusq.Text)) > 0 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " WHERE ")
         ssql = ssql & " CBarras  = '" & Trim$(txtCBarrasBusq.Text) & "'  "
     End If
     
-    
-    
-    
     If Len(Trim$(Me.CmbBUSTIPOS.Text)) > 0 And CmbBUSTIPOS.Text <> "Todos" Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " where ")
         ssql = ssql & " Tipodeproductos.Descripcion LIKE '%" & Trim$(CmbBUSTIPOS.Text) & "%' "
     End If
-    
-    
-    
     
     If lblIDProveeBUSSQ.Caption > 0 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " where  ")
         ssql = ssql & " Productos.Proveedor = " & lblIDProveeBUSSQ.Caption
     End If
     
-    
-    
     If Len(Trim$(Me.cmbSubTipo.Text)) > 0 And cmbSubTipo.Text <> "Todos" Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " WHERE ")
         ssql = ssql & " subtiposdeproductos.Descripcion  LIKE '%" & Trim$(Me.cmbSubTipo.Text) & "%'"
     End If
-    
-    
-    
-    
     
     If Me.CheckINActivos.Value = 1 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " where  ")
         ssql = ssql & " Productos.Activo = 0 "
     End If
     
-    
-    
     If Me.CheckSINProveedor.Value = 1 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " where  ")
         ssql = ssql & " Productos.Proveedor =  0  "
     End If
-    
-    
-    
     
     If CheckSStock.Value = 1 Then
         ssql = IIf(Len(ssql) > 0, ssql & " AND ", " where  ")
         ssql = ssql & " Productos.SinStock = 1   "
     End If
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    AdoControlBus.ConnectionString = "Provider=Microsoft.Jet.OLEDB.4.0; " & _
-                                     Connect
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    'Me.AdoControlBus.RecordSource = " SELECT Productos.ID as ID , Productos.Codigoart as Codigo  , Productos.Descripcion as Detalle ,  Tipodeproductos.Descripcion as Tipo ,    Productos.ELIMINADO  " & _
-                                    " FROM Productos INNER JOIN Tipodeproductos ON Productos.tipo = Tipodeproductos.Codigo " & _
-                                    " Where   Eliminado = False  " &   IIf(Len(sSql) > 0, " AND " & sSql, "") & "  ORDER BY   Productos.Codigoart   "
-    
-    
-    
-    
-    
-    
+    AdoControlBus.ConnectionString = Connect
+                                     
     
     If CheckInRubro.Value = 0 Then
-        AdoControlBus.RecordSource = " SELECT Productos.ID AS IDp, Productos.Codigoart AS Codigo, Productos.Descripcion AS Des, Tipodeproductos.Descripcion AS Rubro, subtiposdeproductos.Descripcion AS SubRubro, Proveedores.Id AS IDProvee, Proveedores.Codigo AS CodP, Proveedores.RazonSoc AS Provee  , Productos.Activo AS act  ,    Productos.CBarras AS CB    " & _
+        AdoControlBus.RecordSource = " SELECT Productos.ID AS IDp, Productos.Codigoart AS Codigo, Productos.Descripcion AS Descripcion, Tipodeproductos.Descripcion AS Rubro, subtiposdeproductos.Descripcion AS SubRubro, Proveedores.Id AS IDProvee, Proveedores.Codigo AS CodP, Proveedores.RazonSoc AS Provee  , Productos.Activo AS act  ,    Productos.CBarras AS CB    " & _
                                      " FROM ((Productos INNER JOIN Tipodeproductos ON Productos.Tipo = Tipodeproductos.Codigo) INNER JOIN subtiposdeproductos ON Productos.subtipo = subtiposdeproductos.Codigo) LEFT JOIN Proveedores ON Productos.Proveedor = Proveedores.Id  " & _
                                      IIf(Len(ssql) > 0, ssql, "") & "  ORDER BY " & IIf(Len(Trim$(Me.lblOrdenar.Caption)) > 0, Me.lblOrdenar.Caption, " Productos.Codigoart ")
     
@@ -2373,24 +2308,11 @@ Private Function Busquedadatos()
         
         End If
         
-        
-        
-        
         If Len(Trim$(Me.txtCBarrasBusq.Text)) > 0 Then
             ssql = IIf(Len(Trim$(ssql)) > 0, ssql & " AND ", " Where ") & " CBarras   = '" & Trim$(Me.txtCBarrasBusq.Text) & "'"
         
         End If
 
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         
         AdoControlBus.RecordSource = " SELECT Productos.ID AS IDp, Productos.Codigoart AS Codigo, Productos.Descripcion AS Des   ,  Productos.Activo AS act   ,    Productos.CBarras AS CB    " & _
                                      " FROM  Productos  " & _
@@ -2436,12 +2358,8 @@ Private Function Busquedadatos()
     
     
     
-    Me.lblcandadreg.Caption = Me.AdoControlBus.Recordset.RecordCount
-    
-    
+    lblcandadreg.Caption = Me.AdoControlBus.Recordset.RecordCount
     MousePointer = vbNormal
-    
-    
     DataGrid1.Col = 1
     DataGrid1.TabIndex = 0
 
@@ -2712,7 +2630,7 @@ sRsA.Open ssql, sConn, adOpenStatic, adLockOptimistic
 
 If (sRsA.BOF And sRsA.EOF) = False Then
     Me.lblidproveedor.Caption = sRsA.Fields!Id
-    Me.lblcodigoproveedor.Caption = sRsA.Fields!Codigo
+    Me.lblcodigoproveedor.Caption = sRsA.Fields!codigo
     Me.lbldesproveedor.Caption = sRsA.Fields!RazonSoc
 
 
@@ -3010,7 +2928,7 @@ If (rs.BOF And rs.EOF) = False Then
     Me.CmbBUSTIPOS.AddItem "Todos"
     Do While Not rs.EOF
         CmbBUSTIPOS.AddItem rs.Fields("Descripcion").Value
-        CmbBUSTIPOS.ItemData(CmbBUSTIPOS.ListCount - 1) = rs.Fields!Codigo
+        CmbBUSTIPOS.ItemData(CmbBUSTIPOS.ListCount - 1) = rs.Fields!codigo
         rs.MoveNext
     Loop
     
@@ -3071,7 +2989,7 @@ If (rs.BOF And rs.EOF) = False Then
         .AddItem "Todos"
         Do While Not rs.EOF
             .AddItem rs.Fields("Descripcion").Value
-            .ItemData(.ListCount - 1) = rs.Fields!Codigo
+            .ItemData(.ListCount - 1) = rs.Fields!codigo
             rs.MoveNext
         Loop
     
@@ -3107,7 +3025,7 @@ rs.Open ssql, sConn, adOpenStatic, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     
     lblIDProveeBUSSQ.Caption = rs.Fields!Id
-    lblcodproveedbusqq.Caption = rs.Fields!Codigo
+    lblcodproveedbusqq.Caption = rs.Fields!codigo
     lblbusproveedor.Caption = rs.Fields!RazonSoc
 
 End If

@@ -2,7 +2,7 @@ VERSION 5.00
 Begin VB.Form frmPAGOXDEBITOBANCO 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "   "
-   ClientHeight    =   1290
+   ClientHeight    =   3660
    ClientLeft      =   3075
    ClientTop       =   4350
    ClientWidth     =   7170
@@ -11,8 +11,72 @@ Begin VB.Form frmPAGOXDEBITOBANCO
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   1290
+   ScaleHeight     =   3660
    ScaleWidth      =   7170
+   Begin VB.CheckBox chkDebitoGasto
+      Height          =   300
+      Left            =   120
+      TabIndex        =   9
+      Top             =   1200
+      Width           =   4300
+      Caption         =   "Débito por comprobantes de gasto bancario"
+   End
+   Begin VB.Label lblFechaDebito
+      Height          =   255
+      Left            =   120
+      TabIndex        =   10
+      Top             =   1600
+      Width           =   1550
+      Caption         =   "Fecha del débito"
+   End
+   Begin VB.TextBox txtFechaDebito
+      Height          =   285
+      Left            =   120
+      TabIndex        =   11
+      Top             =   1890
+      Width           =   1450
+   End
+   Begin VB.Label lblReferencia
+      Height          =   255
+      Left            =   1700
+      TabIndex        =   12
+      Top             =   1600
+      Width           =   2450
+      Caption         =   "Referencia bancaria"
+   End
+   Begin VB.TextBox txtReferencia
+      Height          =   285
+      Left            =   1700
+      TabIndex        =   13
+      Top             =   1890
+      Width           =   2550
+      MaxLength       =   100
+   End
+   Begin VB.Label lblObservacion
+      Height          =   255
+      Left            =   120
+      TabIndex        =   14
+      Top             =   2300
+      Width           =   2250
+      Caption         =   "Observaciones"
+   End
+   Begin VB.TextBox txtObservacion
+      Height          =   285
+      Left            =   120
+      TabIndex        =   15
+      Top             =   2580
+      Width           =   6840
+      MaxLength       =   250
+   End
+   Begin VB.CommandButton btnAceptar
+      Height          =   375
+      Left            =   5840
+      TabIndex        =   16
+      Top             =   3110
+      Width           =   1120
+      Caption         =   "Aceptar"
+      Default         =   -1
+   End
    Begin VB.CommandButton btnbusqquitarmedico 
       Height          =   285
       Left            =   6600
@@ -32,11 +96,11 @@ Begin VB.Form frmPAGOXDEBITOBANCO
    End
    Begin VB.CommandButton Command1 
       Cancel          =   -1  'True
-      Caption         =   "Command1"
+      Caption         =   "Cancelar"
       Height          =   495
       Left            =   4680
       TabIndex        =   2
-      Top             =   3360
+      Top             =   3060
       Width           =   1215
    End
    Begin VB.TextBox txtvalortasa 
@@ -185,6 +249,8 @@ Unload Me
 End Sub
 
 Private Sub Form_Load()
+    txtFechaDebito.Text = Format$(Date, "dd/mm/yyyy")
+    chkDebitoGasto_Click
 
 
 Call CenterWin(Me)
@@ -203,65 +269,44 @@ txtvalortasa.SelLength = Len(txtvalortasa.Text)
 End Sub
 
 Private Sub txtvalortasa_KeyPress(KeyAscii As Integer)
-
-If KeyAscii >= 44 And KeyAscii <= 57 Or KeyAscii = 8 Then
-
-ElseIf KeyAscii = 13 Then
-    KeyAscii = 0
-    
-    If IsNumeric(Me.txtvalortasa.Text) = False Then
-        MsgBox "Error de dato no valido"
-        Exit Sub
+    If KeyAscii = 13 Then
+        KeyAscii = 0
+        btnAceptar_Click
     End If
+End Sub
 
-    
-    If Len(Trim$(lbldetallebancocuenta.Caption)) = 0 Then
-        MsgBox "Debe seleccionar Banco y nro de cuenta ", vbInformation, "Atencion"
-        Exit Sub
+Private Sub chkDebitoGasto_Click()
+    Dim habilitado As Boolean
+    habilitado = (chkDebitoGasto.Value = vbChecked)
+    txtFechaDebito.Enabled = habilitado
+    txtReferencia.Enabled = habilitado
+    txtObservacion.Enabled = habilitado
+End Sub
+
+Private Sub btnAceptar_Click()
+    Dim importe As Currency, fecha As Date
+    On Error GoTo ErrorDato
+    importe = CCur(txtvalortasa.Text)
+    If importe <= 0 Then Err.Raise 5, , "El importe debe ser positivo."
+    If CLng(idbanco.Caption) <= 0 Or CLng(idctabanco.Caption) <= 0 Then
+        Err.Raise 5, , "Seleccione banco y cuenta."
     End If
-    
-    
-    
-    'Me.btnconfirmar.SetFocus
-    
-    'If OPIMPRIMIR = "TASAFAC" Then
-    '    FormFac.Lblvalortasaiibb.Caption = CDbl(Me.txtvalortasa.Text)
-    'ElseIf OPIMPRIMIR = "TASANC" Then
-    '    FormNOTASDECREDITOS.Lblvalortasaiibb.Caption = CDbl(Me.txtvalortasa.Text)
-    'End If
-    
-    
-    'frmordpago.lblbanco.Caption = Me.txtvalortasa.Text
-    
-    
-    'If CDbl(Me.txtvalortasa.Text) > CDbl(frmordpago.txtimporteapagar.Text) Then
-    '    MsgBox "El valor no puede ser mayor a total de la  OP", vbCritical, "Atencion"
-    '    Exit Sub
-    
-    'Else
-        
-       'Global Const fmtIMPORTE2 = "#######,##0.00"
- 
-        With frmordpago
-            
-            .idbanco.Caption = idbanco.Caption
-            .idctabanco.Caption = idctabanco.Caption
-            .lblnombbanco.Caption = Me.lbldetallebancocuenta.Caption
-            .lblbanco.Caption = Format(Me.txtvalortasa.Text, fmtIMPORTE2)
-    
-        End With
-    
-    'End If
-    
-    
+    If chkDebitoGasto.Value = vbChecked Then
+        fecha = DateValue(txtFechaDebito.Text)
+        If fecha > Date Then Err.Raise 5, , "La fecha del débito no puede ser futura."
+    End If
+    With frmordpago
+        .ConfigurarDebitoGasto (chkDebitoGasto.Value = vbChecked), fecha, _
+            Trim$(txtReferencia.Text), Trim$(txtObservacion.Text)
+        .idbanco.Caption = idbanco.Caption
+        .idctabanco.Caption = idctabanco.Caption
+        .lblnombbanco.Caption = lbldetallebancocuenta.Caption
+        .lblbanco.Caption = Format$(importe, fmtIMPORTE2)
+    End With
     Unload Me
-Else
-    KeyAscii = 0
-End If
-
-
-
-
+    Exit Sub
+ErrorDato:
+    MsgBox Err.Description, vbExclamation, "Pago bancario"
 End Sub
 
 Private Sub txtvalortasa_LostFocus()

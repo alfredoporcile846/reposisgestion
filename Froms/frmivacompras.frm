@@ -609,6 +609,7 @@ Else
     sql = sql & ""
 End If
 
+      sql = sql & " AND NOT (ISNULL(GOC,'')='Gasto bancario' AND ISNULL(COMPBTE,'')='Extracto') "
       sql = sql & " AND   FLATO  =  " & Me.lblflato.BorderStyle
 
 
