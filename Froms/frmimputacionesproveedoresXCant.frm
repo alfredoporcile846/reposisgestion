@@ -425,7 +425,7 @@ If OPSN = False Then
           " From SaldosIni WHERE (((SaldosIni.CP)='P') AND ((SaldosIni.Idcp)= " & idc & " ))   "
     rs.Open sql, conn, adLockOptimistic
     If (rs.EOF And rs.BOF) = False Then
-        If rs.Fields!Tipo = "D" Then
+        If rs.Fields!tipo = "D" Then
             lvfacturas.ListItems.Add , , ""
             lvfacturas.ListItems(indice).SubItems(1) = rs.Fields!Fechamod
             lvfacturas.ListItems(indice).SubItems(2) = "Saldo Inicial"
@@ -455,19 +455,19 @@ rs.Open sql, conn, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     rs.MoveFirst
     Do While Not rs.EOF
-        If rs!Tipo = 1 Then
+        If rs!tipo = 1 Then
             comprobante = "FC"
-        ElseIf rs!Tipo = 2 Then
+        ElseIf rs!tipo = 2 Then
             comprobante = "ND"
-        ElseIf rs!Tipo = 7 Then
+        ElseIf rs!tipo = 7 Then
             comprobante = "RC"
-        ElseIf rs!Tipo = 3 Then
+        ElseIf rs!tipo = 3 Then
             comprobante = "NC"
         
-        ElseIf rs!Tipo = 4 Then
+        ElseIf rs!tipo = 4 Then
             comprobante = "TK"
             
-        ElseIf rs!Tipo = 5 Then
+        ElseIf rs!tipo = 5 Then
             comprobante = "LT"
         
         
@@ -488,8 +488,8 @@ If (rs.BOF And rs.EOF) = False Then
         
         If rs.Fields!total > saldo Then
             lvfacturas.ListItems.Add , , ""
-            lvfacturas.ListItems(indice).SubItems(1) = rs.Fields!Fecha
-            lvfacturas.ListItems(indice).SubItems(2) = comprobante & " " & rs.Fields!NROSUC & " - " & rs.Fields!NUMERO
+            lvfacturas.ListItems(indice).SubItems(1) = rs.Fields!fecha
+            lvfacturas.ListItems(indice).SubItems(2) = comprobante & " " & rs.Fields!NroSuc & " - " & rs.Fields!Numero
             lvfacturas.ListItems(indice).SubItems(3) = Format(rs.Fields!total, fmtIMPORTE2)
             lvfacturas.ListItems(indice).SubItems(4) = Format(saldo, fmtIMPORTE2)
             lvfacturas.ListItems(indice).SubItems(5) = Format(rs.Fields!total - saldo, fmtIMPORTE2)
@@ -545,10 +545,10 @@ If (rs.BOF And rs.EOF) = False Then
             End If
         
             lvrecibos.ListItems.Add , , ""
-            lvrecibos.ListItems(indice).SubItems(1) = rs!Fecha
-            If rs!Tipo = 15 Then
+            lvrecibos.ListItems(indice).SubItems(1) = rs!fecha
+            If rs!tipo = 15 Then
                 comprobante = "OP"
-            ElseIf rs!Tipo = 3 Then
+            ElseIf rs!tipo = 3 Then
                 comprobante = "NC"
             End If
         
@@ -557,7 +557,7 @@ If (rs.BOF And rs.EOF) = False Then
             End If
         
         
-            lvrecibos.ListItems(indice).SubItems(2) = IIf(rs!Tipo = 15, comprobante & " " & rs!NUMERO, comprobante & " " & rs!NROSUC & "-" & rs!NUMERO)
+            lvrecibos.ListItems(indice).SubItems(2) = IIf(rs!tipo = 15, comprobante & " " & rs!Numero, comprobante & " " & rs!NroSuc & "-" & rs!Numero)
             lvrecibos.ListItems(indice).SubItems(3) = Format(rs!total, fmtIMPORTE2)
             lvrecibos.ListItems(indice).SubItems(4) = Format(pagado, fmtIMPORTE2)
             saldo = rs!total - pagado
@@ -565,7 +565,7 @@ If (rs.BOF And rs.EOF) = False Then
             lvrecibos.ListItems(indice).SubItems(6) = rs!Id
             
             
-            lvrecibos.ListItems(indice).SubItems(7) = rs!Tipo
+            lvrecibos.ListItems(indice).SubItems(7) = rs!tipo
             
             
             indice = indice + 1
@@ -583,7 +583,7 @@ rs.Close
 End Sub
 
 Private Sub cmdcalculadora_Click()
-Shell ("c:\windows\system32\calc.exe")
+shell ("c:\windows\system32\calc.exe")
 End Sub
 
 Private Sub cmdimputar_Click()
@@ -643,7 +643,7 @@ If IsNumeric(txtmonto.Text) Then
     For i = 1 To lvfacturas.ListItems.Count
         If lvfacturas.ListItems(i).Checked = True Then
             sql = " INSERT INTO ComprobantesXOP ( Fecha, Idcompbte, Importe, Idproveedor, NroCompbte, TipoComp, Proveedor ) " & _
-                  " SELECT altas_de_datos.FECHA, altas_de_datos.ID, altas_de_datos.TOTAL, altas_de_datos.Idprov, [NROSUC] & ' - ' & [numero] AS Expr2, IIf([tipo]=1,'FC','ND') AS Expr1, '.' AS Expr3 " & _
+                  " SELECT altas_de_datos.FECHA, altas_de_datos.ID, altas_de_datos.TOTAL, altas_de_datos.Idprov, [NROSUC] + ' - ' + [numero] AS Expr2, IIf([tipo]=1,'FC','ND') AS Expr1, '.' AS Expr3 " & _
                   " From altas_de_datos " & _
                   " WHERE (((altas_de_datos.ID)= " & CLng(lvfacturas.ListItems(i).SubItems(6)) & "))"
             conn.Execute (sql)
@@ -665,20 +665,18 @@ If IsNumeric(txtmonto.Text) Then
     
     For i = 1 To lvrecibos.ListItems.Count
         If lvrecibos.ListItems(i).Checked = True Then
-            sql = " UPDATE ComprobantesXOP, altas_de_datos SET ComprobantesXOP.IDOP = altas_de_datos.[ID], ComprobantesXOP.Pagado =  " & CDbl(Me.txtmonto.Text) & "  , ComprobantesXOP.NroOP = altas_de_datos.[numero] " & _
-                  " WHERE (((ComprobantesXOP.ID)=  " & claveid & "  ) AND ((altas_de_datos.ID)= " & lvrecibos.ListItems(i).SubItems(6) & " )) "
+            sql = " Update ComprobantesXOP " & _
+                    " SET IDOP = " & CInt(lvrecibos.ListItems(i).SubItems(6)) & _
+                    " ,Pagado = " & CDbl(Me.txtmonto.Text) & _
+                    " ,NroOP = ( SELECT Numero From Altas_De_Datos Where Id = " & CInt(lvrecibos.ListItems(i).SubItems(6)) & ")" & _
+                    " WHERE ID = " & claveid
             conn.Execute (sql)
         End If
     Next i
 
-    
-
-
-
     MsgBox "Imputación realizada exitosamente", vbInformation, "Aviso"
     
     Call cptesNCImputo
-    
     Call LlenoRecibos
     Call LLenoFacturas
     txtmonto.Text = 0

@@ -741,7 +741,7 @@ frmlistivaventas.Show vbModal
 
 End Sub
 
-Private Sub BtnSalir_Click()
+Private Sub btnSalir_Click()
 
 Unload Me
 
@@ -841,11 +841,24 @@ Dim sql As String
     
     
     
-sql = " SELECT Sum(IIf([letra]='B',IIf([ctacte].[tipo]=3,((([ctacte].[neto])-([ctacte].[neto]/1.21))*-1),([ctacte].[neto])-([ctacte].[neto]/1.21)),IIf([ctacte].[tipo]=3,([ctacte].[IVA21]*-1),[ctacte].[IVA21]))+[ctacte].[IVA10,5]) AS IVAAB " & _
+'sql = " SELECT Sum(IIf([letra]='B',IIf([ctacte].[tipo]=3,((([ctacte].[neto])-([ctacte].[neto]/1.21))*-1),([ctacte].[neto])-([ctacte].[neto]/1.21)),IIf([ctacte].[tipo]=3,([ctacte].[IVA21]*-1),[ctacte].[IVA21]))+[ctacte].[IVA10,5]) AS IVAAB " & _
       " From ctacte " & _
       " WHERE (((Ctacte.Anulado)=False) AND ((Ctacte.flato)=0) AND ((Ctacte.Autorizado)=True) AND ((Ctacte.Fecha) Between #" & Format(TextFechaDesde.Text, "mm/dd/yyyy") & "#" & " and # " & Format(TextFechaHasta.Text, "mm/dd/yyyy") & "#   ) AND ((Ctacte.Tipo)=1 Or (Ctacte.Tipo)=2 Or (Ctacte.Tipo)=3))"
 
-    
+
+
+
+
+sql = "SELECT SUM(CASE WHEN letra='B' THEN " & _
+      "CASE WHEN tipo=3 THEN CASE WHEN IVA105>0 THEN ((neto-(neto/1.105))*-1) ELSE ((neto-(neto/1.21))*-1) END " & _
+      "ELSE CASE WHEN IVA105>0 THEN (neto-(neto/1.105)) ELSE (neto-(neto/1.21)) END END " & _
+      "ELSE CASE WHEN tipo=3 THEN (IVA21*-1) ELSE IVA21 END END) AS IVAAB " & _
+      "FROM Ctacte WHERE Anulado=0 AND flato=0 AND Autorizado=1 " & _
+      "AND Fecha BETWEEN '" & Format(TextFechaDesde.Text, "yyyyMMdd") & "' " & _
+      "AND '" & Format(TextFechaHasta.Text, "yyyyMMdd") & "' " & _
+      "AND tipo IN (1,2,3)"
+
+
     rs.Open sql, conn, adOpenDynamic, adLockOptimistic
     If (rs.BOF And rs.EOF) = False Then
         Me.lbltotalIVAVtas.Caption = Format(rs.Fields!IVAAB, fmtIMPORTE2)
@@ -917,18 +930,20 @@ Private Sub calculoCompras()
 
     
     
-    sql = " SELECT altas_de_datos.Imputacion, altas_de_datos.COMPBTE, altas_de_datos.[IVA 21], altas_de_datos.[IVA 105], altas_de_datos.Iva27, altas_de_datos.RETENIVA, altas_de_datos.TIPO, altas_de_datos.GOC, altas_de_datos.Anulado, altas_de_datos.FLATO, altas_de_datos.Iva25 " & _
+    sql = " SELECT altas_de_datos.Imputacion, altas_de_datos.COMPBTE, altas_de_datos.IVA21, altas_de_datos.IVA105, altas_de_datos.Iva27, altas_de_datos.RETENIVA " & _
+          " ,altas_de_datos.TIPO, altas_de_datos.GOC, altas_de_datos.Anulado, altas_de_datos.FLATO, altas_de_datos.Iva25 " & _
           " From altas_de_datos " & _
-          " WHERE (((altas_de_datos.Imputacion)= '" & Me.txtimputacion.Text & "'  ) AND ((altas_de_datos.COMPBTE)<>'orden de pago') AND ((altas_de_datos.Anulado)=False) AND ((altas_de_datos.FLATO)=0)) " & _
+          " WHERE (((altas_de_datos.Imputacion)= '" & Me.txtimputacion.Text & "'  ) AND ((altas_de_datos.COMPBTE)<>'orden de pago') AND ((altas_de_datos.Anulado)= 0  ) AND ((altas_de_datos.FLATO)=0)) " & _
            IIf(sql <> "", sql, "")
 
+    
     
     
     rs.Open sql, conn, adOpenDynamic, adLockOptimistic
     If (rs.BOF And rs.EOF) = False Then
         rs.MoveFirst
         Do While Not rs.EOF
-            If rs.Fields!Tipo = 3 Then
+            If rs.Fields!tipo = 3 Then
                 
                 iva21v = iva21v + (rs.Fields("IVA 21").Value * -1)
                 iva105v = iva105v + (rs.Fields("IVA 105").Value * -1)

@@ -1,6 +1,6 @@
 VERSION 5.00
+Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
 Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFLXGRD.OCX"
-Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"
 Begin VB.Form frmlistivaventas 
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Listado de I.V.A. Ventas"
@@ -444,7 +444,7 @@ lblnombrecliente.Caption = ""
 End Sub
 
 Private Sub cmbtipo_LostFocus()
-  If CmbTipo.ListIndex = 1 Then
+  If cmbTipo.ListIndex = 1 Then
      cmbPcias.Visible = True
   End If
 End Sub
@@ -454,7 +454,7 @@ Private Sub btnCancel_Click()
 End Sub
 
 Private Sub BtnImprimir_Click()
-If CmbTipo.ListIndex <> 2 Then
+If cmbTipo.ListIndex <> 2 Then
     ImprimirListado
 Else
     ImprimirListadoRetenciones
@@ -470,7 +470,7 @@ Private Sub btnVer_Click()
 End Sub
 
 Private Sub cmbtipo_Click()
-  cmbPcias.Enabled = IIf(CmbTipo.ListIndex = 1 Or CmbTipo.ListIndex = 2, True, False)
+  cmbPcias.Enabled = IIf(cmbTipo.ListIndex = 1 Or cmbTipo.ListIndex = 2, True, False)
 End Sub
 
 
@@ -527,7 +527,7 @@ Private Sub Form_Activate()
         
         cmborder.AddItem "Fecha"
         cmborder.AddItem "Ingreso"
-        txtDesde.SetFocus
+        txtdesde.SetFocus
         cmborder.ListIndex = 0
     End If
 End Sub
@@ -568,7 +568,7 @@ Private Sub Form_Load()
     Call PieDeFormulario(Me)
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, Y As Single)
 lblflato.Caption = ""
 End Sub
 
@@ -643,9 +643,9 @@ Private Sub InitGrid()
 End Sub
 
 Private Sub LoadComboTipo()
-    CmbTipo.Clear
-    CmbTipo.AddItem "General"
-    CmbTipo.AddItem "Provincial"
+    cmbTipo.Clear
+    cmbTipo.AddItem "General"
+    cmbTipo.AddItem "Provincial"
     'cmbTipo.AddItem "Cert. Retención"
     'cmbTipo.ListIndex = 0
 End Sub
@@ -663,7 +663,7 @@ rs.Open sql, conn, adOpenDynamic, adLockOptimistic
 If Not (rs.BOF And rs.EOF) Then
     rs.MoveFirst
     While Not rs.EOF
-        cmbPcias.AddItem rs!Descripcion
+        cmbPcias.AddItem rs!descripcion
         rs.MoveNext
     Wend
 End If
@@ -703,16 +703,16 @@ Private Sub lblflato_Click()
 
 End Sub
 
-Private Sub lblflato_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub lblflato_MouseMove(Button As Integer, Shift As Integer, x As Single, Y As Single)
 lblflato.Caption = "*"
 End Sub
 
 Private Sub txtDesde_KeyPress(KeyAscii As Integer)
-    KeyAscii = fmtFecha(txtDesde, KeyAscii)
+    KeyAscii = fmtFecha(txtdesde, KeyAscii)
 End Sub
 
 Private Sub txtHasta_KeyPress(KeyAscii As Integer)
-    KeyAscii = fmtFecha(txtHasta, KeyAscii)
+    KeyAscii = fmtFecha(txthasta, KeyAscii)
 End Sub
 
 Private Sub PrintHead(Optional lPorProvincia As Boolean = False)
@@ -746,7 +746,7 @@ Dim sTitulo As String
     Printer.Print sTitulo
     
     Printer.CurrentX = 0
-    Printer.Print "Desde: " & txtDesde.Text & " hasta el: " & txtHasta.Text;
+    Printer.Print "Desde: " & txtdesde.Text & " hasta el: " & txthasta.Text;
     
     Printer.CurrentX = 19 - Printer.TextWidth("Pagina Nº: " & Printer.Page)
     
@@ -838,7 +838,7 @@ Dim sTitulo As String
     
     Printer.CurrentX = 5.5 * cm
     Printer.CurrentY = 2 * cm
-    Printer.Print "Desde: " & txtDesde.Text & " hasta el: " & txtHasta.Text
+    Printer.Print "Desde: " & txtdesde.Text & " hasta el: " & txthasta.Text
     
     Printer.CurrentX = cm * 16
     Printer.CurrentY = cm * 1
@@ -942,7 +942,7 @@ While nLinea <= nMax
     
     If Not lHeadPrinted Then
         'Inmicializo el trasnporte
-        PrintHead (CmbTipo.ListIndex = 1)
+        PrintHead (cmbTipo.ListIndex = 1)
         lHeadPrinted = True
         If currTransporte(3) > 0 Then
             lTrasportado = True
@@ -1117,7 +1117,7 @@ Dim currTotal(5) As Double
     
         If Not lHeadPrinted Then
             'Inmicializo el trasnporte
-            PrintHeadReten (CmbTipo.ListIndex = 1)
+            PrintHeadReten (cmbTipo.ListIndex = 1)
             
             lHeadPrinted = True
             
@@ -1239,14 +1239,14 @@ Private Sub calculoVentas()
 
 
 
-Dim sSql As String
+Dim sSQL As String
 
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
 
 
 Dim TipoComp, ri, ci As Integer
-Dim Fecha As String
+Dim fecha As String
 Dim NetGrav As Double
 Dim iva21 As Double
 
@@ -1259,13 +1259,13 @@ Dim Tot As Double
 Dim tneto As Double
 Dim texento As Double
 Dim nLinea As Long
-Static Tipo(1 To 7) As String
+Static tipo(1 To 7) As String
 
-    Tipo(1) = "FC"
-    Tipo(2) = "ND"
-    Tipo(3) = "NC."
-    Tipo(4) = "CR"
-    Tipo(7) = "RC"
+    tipo(1) = "FC"
+    tipo(2) = "ND"
+    tipo(3) = "NC."
+    tipo(4) = "CR"
+    tipo(7) = "RC"
     
     NetGrav = 0
     iva21 = 0
@@ -1279,10 +1279,10 @@ Static Tipo(1 To 7) As String
     tneto = 0
     texento = 0
     nLinea = 1
-    sSql = ""
+    sSQL = ""
     'Verifica si hay fechas limites
     
-    If Len(txtDesde.Text) < 8 And Len(txtHasta.Text) < 8 Then
+    If Len(txtdesde.Text) < 8 And Len(txthasta.Text) < 8 Then
         Exit Sub
     End If
      
@@ -1291,22 +1291,22 @@ Static Tipo(1 To 7) As String
     MousePointer = vbHourglass
     DoEvents
     
-    If CmbTipo.Text = "General" Then
-        sSql = sSql & " and tipo<>4"
-    ElseIf CmbTipo.ListIndex = 1 Then
-        sSql = sSql & " and provincia='" & cmbPcias.Text & "' and tipo<>4"
-    ElseIf CmbTipo.ListIndex = 2 Then
-        sSql = sSql & " and provincia='" & cmbPcias.Text & "' and tipo=4"
+    If cmbTipo.Text = "General" Then
+        sSQL = sSQL & " and tipo<>4"
+    ElseIf cmbTipo.ListIndex = 1 Then
+        sSQL = sSQL & " and provincia='" & cmbPcias.Text & "' and tipo<>4"
+    ElseIf cmbTipo.ListIndex = 2 Then
+        sSQL = sSQL & " and provincia='" & cmbPcias.Text & "' and tipo=4"
     Else
-        sSql = sSql & " and tipo=4"
+        sSQL = sSQL & " and tipo=4"
     End If
     
-    sSql = "select * from ctacte where tipo<>7 and tipo<>5 and tipo<>24 and tipo<>0  and  fecha between #" & Format(txtDesde.Text, "mm/dd/yyyy") & "# and #" & _
-           Format(txtHasta.Text, "mm/dd/yyyy") & "#" & IIf(sSql = "", "", sSql) & "  and flato= " & lblflato.BorderStyle & " " & _
+    sSQL = "select * from ctacte where tipo<>7 and tipo<>5 and tipo<>24 and tipo<>0  and  fecha between #" & Format(txtdesde.Text, "mm/dd/yyyy") & "# and #" & _
+           Format(txthasta.Text, "mm/dd/yyyy") & "#" & IIf(sSQL = "", "", sSQL) & "  and flato= " & lblflato.BorderStyle & " " & _
           IIf(cmborder.Text = "Ingreso", " order by id,fecha,nrocompbte", " order by fecha , nrocompbte , id ")
     
     
-    rs.Open sSql, conn, adLockOptimistic
+    rs.Open sSQL, conn, adLockOptimistic
     
     DoEvents
     
@@ -1322,14 +1322,14 @@ Static Tipo(1 To 7) As String
                 DoEvents
             End If
             
-            GridIva.TextMatrix(nLinea, 1) = Format(!Fecha, "dd/mm/yyyy")
+            GridIva.TextMatrix(nLinea, 1) = Format(!fecha, "dd/mm/yyyy")
             GridIva.TextMatrix(nLinea, 2) = IIf(IsNull(!Nombre), "", !Nombre)
             GridIva.TextMatrix(nLinea, 3) = IIf(IsNull(!NroCuit), "", !NroCuit)
-            GridIva.TextMatrix(nLinea, 4) = Tipo(!Tipo)
-            GridIva.TextMatrix(nLinea, 5) = Format(!Nrosuc, "0000") & "-" & Format(!NroCompbte, "00000000")                   '   !NroSuc & " - " & !nrocompbte
+            GridIva.TextMatrix(nLinea, 4) = tipo(!tipo)
+            GridIva.TextMatrix(nLinea, 5) = Format(!NroSuc, "0000") & "-" & Format(!nrocompbte, "00000000")                   '   !NroSuc & " - " & !nrocompbte
             GridIva.TextMatrix(nLinea, 6) = IIf(IsNull(!letra), "", !letra)
         
-            TipoComp = !Tipo
+            TipoComp = !tipo
         
             If !Anulado = True Then
                 GridIva.TextMatrix(nLinea, 7) = Format(0, fmtNUMERO)
@@ -1685,7 +1685,7 @@ Private Sub calculoVentasnuevo()
 Dim BL As String
 
 
-Dim sSql As String
+Dim sSQL As String
 
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
@@ -1693,7 +1693,7 @@ Set rs = New ADODB.Recordset
 
 Dim TipoComp, ri, ci As Integer
 
-Dim Fecha As String
+Dim fecha As String
 
 Dim cscodigo As String * 5
 
@@ -1718,13 +1718,13 @@ Dim tneto As Double
 Dim texento As Double
 
 Dim nLinea As Long
-Static Tipo(1 To 7) As String
+Static tipo(1 To 7) As String
 
-Tipo(1) = "FC"
-Tipo(2) = "ND"
-Tipo(3) = "NC"
-Tipo(4) = "CR"
-Tipo(7) = "RC"
+tipo(1) = "FC"
+tipo(2) = "ND"
+tipo(3) = "NC"
+tipo(4) = "CR"
+tipo(7) = "RC"
     
 NetGrav = 0
 iva21 = 0
@@ -1742,11 +1742,11 @@ Totiva105 = 0
 
 nLinea = 1
 
-sSql = ""
+sSQL = ""
 
 'Verifica si hay fechas limites
 
-If Len(txtDesde.Text) < 8 And Len(txtHasta.Text) < 8 Then
+If Len(txtdesde.Text) < 8 And Len(txthasta.Text) < 8 Then
     Exit Sub
 End If
 
@@ -1755,26 +1755,26 @@ MousePointer = vbHourglass
 DoEvents
     
 
-If CmbTipo.Text = "General" Then
-    sSql = sSql & " and tipo<>4"
-ElseIf CmbTipo.ListIndex = 1 Then
-    sSql = sSql & " and provincia='" & cmbPcias.Text & "' and tipo<>4"
-ElseIf CmbTipo.ListIndex = 2 Then
-    sSql = sSql & " and provincia='" & cmbPcias.Text & "' and tipo=4"
+If cmbTipo.Text = "General" Then
+    sSQL = sSQL & " and tipo<>4"
+ElseIf cmbTipo.ListIndex = 1 Then
+    sSQL = sSQL & " and provincia='" & cmbPcias.Text & "' and tipo<>4"
+ElseIf cmbTipo.ListIndex = 2 Then
+    sSQL = sSQL & " and provincia='" & cmbPcias.Text & "' and tipo=4"
 Else
-    sSql = sSql & " and tipo=4"
+    sSQL = sSQL & " and tipo=4"
 End If
     
 If Me.lblflato.BorderStyle = 0 Then
-    sSql = sSql & " and  flato = 0    "
+    sSQL = sSQL & " and  flato = 0    "
 End If
 
 If Idclientess <> 0 Then
-    sSql = sSql & " and  IDcliente = " & Idclientess
+    sSQL = sSQL & " and  IDcliente = " & Idclientess
 End If
 
 If Idvendedor <> 0 Then
-    sSql = sSql & " and  VendFact = " & Idvendedor
+    sSQL = sSQL & " and  VendFact = " & Idvendedor
 End If
 
 
@@ -1785,11 +1785,12 @@ End If
 
 
 
-sSql = " select * from ctacte where tipo<>7 and tipo<>5 and tipo<>24 and tipo<>0   AND  (((ctacte.Autorizado)=True ) OR ((ctacte.NroSuc)= '0001' ))   AND  fecha between #" & Format(txtDesde.Text, "mm/dd/yyyy") & "# and #" & Format(txtHasta.Text, "mm/dd/yyyy") & "#" & _
-         IIf(sSql = "", "", sSql) & _
+sSQL = " Select * from ctacte where tipo in ( 1,2,3)  AND  Autorizado = 1  AND  " & _
+        " Fecha between  '" & Format(txtdesde.Text, "yyyymmdd") & "' AND '" & Format(txthasta.Text, "yyyymmdd") & "' " & _
+         IIf(sSQL = "", "", sSQL) & _
          IIf(cmborder.Text = "Ingreso", " order by id,fecha,nrocompbte", " order by fecha , nrocompbte , id ")
     
-rs.Open sSql, conn, adLockOptimistic
+rs.Open sSQL, conn, adLockOptimistic
 DoEvents
 
 If (rs.BOF And rs.BOF) Then
@@ -1819,7 +1820,7 @@ With rs
         'Print #1, Spc(6); "Pcia de " & Left(UCase(TextProvin.Text) & "" + BL$, 20)         '16
         
         
-        GridIva.TextMatrix(nLinea, 1) = Format(!Fecha, "dd/mm/yyyy")
+        GridIva.TextMatrix(nLinea, 1) = Format(!fecha, "dd/mm/yyyy")
         
         
         GridIva.TextMatrix(nLinea, 16) = !Provincia
@@ -1829,16 +1830,16 @@ With rs
         
         iva105 = 0
         
-        iva105 = .Fields("IVA10,5")
+        iva105 = .Fields!iva105
         
         
         
         
         
-        If !Codigo < 100 Then
-            GridIva.TextMatrix(nLinea, 2) = Left$(CStr(!Codigo) & BL$, 7) & " " & IIf(IsNull(!Nombre), "", !Nombre)
+        If !codigo < 100 Then
+            GridIva.TextMatrix(nLinea, 2) = Left$(CStr(!codigo) & BL$, 7) & " " & IIf(IsNull(!Nombre), "", !Nombre)
         Else
-            GridIva.TextMatrix(nLinea, 2) = Left$(CStr(!Codigo) & BL$, 5) & " " & IIf(IsNull(!Nombre), "", !Nombre)
+            GridIva.TextMatrix(nLinea, 2) = Left$(CStr(!codigo) & BL$, 5) & " " & IIf(IsNull(!Nombre), "", !Nombre)
         End If
         
         
@@ -1851,12 +1852,12 @@ With rs
         If !flato = 1 Then
             GridIva.TextMatrix(nLinea, 4) = "PRE"
         Else
-            GridIva.TextMatrix(nLinea, 4) = Tipo(!Tipo) & !letra
+            GridIva.TextMatrix(nLinea, 4) = tipo(!tipo) & !letra
         End If
         
-        GridIva.TextMatrix(nLinea, 5) = Format(!Nrosuc, "0000") & "-" & Format(!NroCompbte, "00000000")                   '   !NroSuc & " - " & !nrocompbte
+        GridIva.TextMatrix(nLinea, 5) = Format(!NroSuc, "0000") & "-" & Format(!nrocompbte, "00000000")                   '   !NroSuc & " - " & !nrocompbte
         GridIva.TextMatrix(nLinea, 6) = IIf(IsNull(!letra), "", !letra)
-        TipoComp = !Tipo
+        TipoComp = !tipo
         
         
         If !Anulado = True Then
