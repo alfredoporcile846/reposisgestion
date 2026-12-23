@@ -1,7 +1,7 @@
 VERSION 5.00
+Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
 Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFLXGRD.OCX"
 Object = "{86CF1D34-0C5F-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCT2.OCX"
-Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
 Begin VB.Form frmVTAXPXVENDEDOR 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Informe de ventas y cobranzas"
@@ -80,7 +80,7 @@ Begin VB.Form frmVTAXPXVENDEDOR
          _ExtentX        =   2566
          _ExtentY        =   529
          _Version        =   393216
-         Format          =   78315521
+         Format          =   51249153
          CurrentDate     =   38836
       End
       Begin MSComCtl2.DTPicker DTPicker1 
@@ -92,7 +92,7 @@ Begin VB.Form frmVTAXPXVENDEDOR
          _ExtentX        =   2566
          _ExtentY        =   529
          _Version        =   393216
-         Format          =   78315521
+         Format          =   51249153
          CurrentDate     =   38836
       End
       Begin VB.Label lblOrdenar 
@@ -503,7 +503,7 @@ Me.lblnombvendedor.Caption = ""
 
 End Sub
 
-Private Sub BtnSalir_Click()
+Private Sub btnSalir_Click()
 
 Unload Me
 
@@ -515,7 +515,9 @@ Private Sub cmdConsultar_Click()
     'Me.Frame3.Enabled = False
     
     Call ConfGrilla
-    Call loadbus
+    Call loadbusVtaXVend
+    
+    'Call loadbus
 
 End Sub
 
@@ -668,16 +670,6 @@ Private Sub loadbus()
     sumsaldoss = 0
 
     
-    
-    
-    
-    'sql = " SELECT Ctacte.Fecha, Ctacte.id, Ctacte.flato, Ctacte.IDcliente, Ctacte.Codigo, Ctacte.Nombre, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Total, Ctacte.Neto, Ctacte.NetoNoGrav, Ctacte.IVA21, Ctacte.[IVA10,5], Ctacte.Tipo, Ctacte.Anulado, Ctacte.VendFact, Ctacte.Retenibr, Ctacte.tasaIB, Ctacte.CondIva, Ctacte.Letra, IIf([ctacte].[letra]='A',[neto],[neto]/1.21) AS Netosiva2 " & _
-          " From Ctacte " & _
-          " WHERE (Ctacte.Fecha Between #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#) AND ((Ctacte.Tipo)=1) AND ((Ctacte.Anulado)=False) AND ((Ctacte.VendFact)= " & CLng(Me.lblcodvendedor.Caption) & ")" & _
-          " ORDER BY Ctacte.Fecha, Ctacte.id, Ctacte.flato, Ctacte.NroCompbte "
-    
-    
-    
  If IsNumeric(lblcodvendedor.Caption) Then
     
     sql1 = sql1 & " AND  Ctacte.VendFact = " & Me.lblcodvendedor.Caption
@@ -718,17 +710,17 @@ End If
             Me.Grd.AddItem ""
             i0 = i0 + 1
             Grd.TextMatrix(Grd.Rows - 1, 1) = "" 'i0
-            Grd.TextMatrix(Grd.Rows - 1, 2) = rs.Fields!Fecha
+            Grd.TextMatrix(Grd.Rows - 1, 2) = rs.Fields!fecha
             
             If rs.Fields!flato = 1 Then
                 Grd.TextMatrix(Grd.Rows - 1, 3) = "PRE"
             Else
-                Grd.TextMatrix(Grd.Rows - 1, 3) = IIf(rs.Fields!Tipo = 3, "NC", IIf(rs.Fields!Tipo = 2, "ND", "FC"))
+                Grd.TextMatrix(Grd.Rows - 1, 3) = IIf(rs.Fields!tipo = 3, "NC", IIf(rs.Fields!tipo = 2, "ND", "FC"))
                 Grd.TextMatrix(Grd.Rows - 1, 3) = Grd.TextMatrix(Grd.Rows - 1, 3) & rs.Fields!letra
             End If
             
             Grd.TextMatrix(Grd.Rows - 1, 4) = rs.Fields!NroCompbte
-            Grd.TextMatrix(Grd.Rows - 1, 5) = rs.Fields!Codigo
+            Grd.TextMatrix(Grd.Rows - 1, 5) = rs.Fields!codigo
             Grd.TextMatrix(Grd.Rows - 1, 6) = rs.Fields("Ctacte.Nombre")
             
             If IsNull(rs.Fields("vendedor.nombre")) = False Then
@@ -738,15 +730,15 @@ End If
             
             End If
             
-            Grd.TextMatrix(Grd.Rows - 1, 8) = Format(IIf(rs.Fields!Tipo = 3, rs.Fields!total * -1, rs.Fields!total), fmtIMPORTE2)
-            sumtotal = sumtotal + IIf(rs.Fields!Tipo = 3, rs.Fields!total * -1, rs.Fields!total)
+            Grd.TextMatrix(Grd.Rows - 1, 8) = Format(IIf(rs.Fields!tipo = 3, rs.Fields!total * -1, rs.Fields!total), fmtIMPORTE2)
+            sumtotal = sumtotal + IIf(rs.Fields!tipo = 3, rs.Fields!total * -1, rs.Fields!total)
             
             
             
             
             If IsNumeric(rs.Fields!SumaDePagado) Then
-                Grd.TextMatrix(Grd.Rows - 1, 9) = Format(IIf(rs.Fields!Tipo = 3, rs.Fields!SumaDePagado * -1, rs.Fields!SumaDePagado), fmtIMPORTE2)
-                sumcancelado = sumcancelado + IIf(rs.Fields!Tipo = 3, rs.Fields!SumaDePagado * -1, rs.Fields!SumaDePagado)
+                Grd.TextMatrix(Grd.Rows - 1, 9) = Format(IIf(rs.Fields!tipo = 3, rs.Fields!SumaDePagado * -1, rs.Fields!SumaDePagado), fmtIMPORTE2)
+                sumcancelado = sumcancelado + IIf(rs.Fields!tipo = 3, rs.Fields!SumaDePagado * -1, rs.Fields!SumaDePagado)
             Else
                 Grd.TextMatrix(Grd.Rows - 1, 9) = Format(0, fmtIMPORTE2)
             End If
@@ -755,8 +747,8 @@ End If
             
             
             
-            Grd.TextMatrix(Grd.Rows - 1, 10) = Format(IIf(rs.Fields!Tipo = 3, rs.Fields!IVAFC * -1, rs.Fields!IVAFC), fmtIMPORTE2)
-            sumiva = sumiva + IIf(rs.Fields!Tipo = 3, rs.Fields!IVAFC * -1, rs.Fields!IVAFC)
+            Grd.TextMatrix(Grd.Rows - 1, 10) = Format(IIf(rs.Fields!tipo = 3, rs.Fields!IVAFC * -1, rs.Fields!IVAFC), fmtIMPORTE2)
+            sumiva = sumiva + IIf(rs.Fields!tipo = 3, rs.Fields!IVAFC * -1, rs.Fields!IVAFC)
             
             
             
@@ -905,7 +897,7 @@ End Function
 
 
 
-Private Sub Imprimir()
+Private Sub IMPRIMIR()
 
 Dim nDesp As Long
 Dim sTemp As String
@@ -1588,6 +1580,303 @@ Error_Handler:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Private Sub loadbusVtaXVend()
+
+    On Error GoTo ErrHandler
+
+    Dim rs As ADODB.Recordset
+    Dim cmd As ADODB.Command
+
+    Dim i0 As Long
+
+    Dim sumtotal As Double
+    Dim sumcancelado As Double
+    Dim sumiva As Double
+    Dim sumsaldoss As Double
+
+    Dim vVendedor As Variant
+    Dim vMostrarND As Integer
+    Dim vOrdenar As String
+
+    '----------------------------------------
+    ' INICIALIZAR
+    '----------------------------------------
+
+    lblcanttotal.Caption = 0
+    lbltotalNETO.Caption = 0
+
+    sumtotal = 0
+    sumcancelado = 0
+    sumiva = 0
+    sumsaldoss = 0
+
+    i0 = 0
+
+    '----------------------------------------
+    ' VENDEDOR
+    '----------------------------------------
+
+    vVendedor = Null
+
+    If IsNumeric(Me.lblcodvendedor.Caption) Then
+
+        vVendedor = CLng(Me.lblcodvendedor.Caption)
+
+    End If
+
+    '----------------------------------------
+    ' MOSTRAR NOTAS DE DEBITO
+    '----------------------------------------
+
+    vMostrarND = 0
+
+    If Me.CheckMostrarND.Value = 1 Then
+
+        vMostrarND = 1
+
+    End If
+
+    '----------------------------------------
+    ' ORDENAMIENTO
+    '----------------------------------------
+
+    vOrdenar = "Fecha"
+
+    Select Case UCase$(Trim$(Me.lblOrdenar.Caption))
+
+        Case "CTACTE.NOMBRE", "NOMBRE"
+            vOrdenar = "Nombre"
+
+        Case "VENDEDOR.NOMBRE", "VENDEDOR"
+            vOrdenar = "Vendedor"
+
+        Case "CTACTE.TOTAL", "TOTAL"
+            vOrdenar = "Total"
+
+        Case Else
+            vOrdenar = "Fecha"
+
+    End Select
+
+    '----------------------------------------
+    ' CONFIGURAR STORED PROCEDURE
+    '----------------------------------------
+
+    Set cmd = New ADODB.Command
+
+    Set cmd.ActiveConnection = conn
+
+    cmd.CommandType = adCmdStoredProc
+
+    cmd.CommandText = "dbo.SP_ConsultaComprobantesVendedor"
+
+    cmd.CommandTimeout = 120
+
+    '----------------------------------------
+    ' PARAMETROS
+    '----------------------------------------
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@FechaDesde", adDBDate, adParamInput, , _
+        DateValue(Me.DTPicker1.Value))
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@FechaHasta", adDBDate, adParamInput, , _
+        DateValue(Me.DTPicker2.Value))
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@IdVendedor", adInteger, adParamInput, , _
+        vVendedor)
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@MostrarND", adBoolean, adParamInput, , _
+        CBool(vMostrarND))
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@Ordenar", adVarChar, adParamInput, 50, _
+        vOrdenar)
+
+    '----------------------------------------
+    ' EJECUTAR SP
+    '----------------------------------------
+
+    Set rs = cmd.Execute
+
+    '----------------------------------------
+    ' CARGAR GRILLA
+    '----------------------------------------
+
+    Do While Not rs.EOF
+
+        Me.Grd.AddItem ""
+
+        i0 = i0 + 1
+
+        With Me.Grd
+
+            .TextMatrix(.Rows - 1, 1) = ""
+
+            ' FECHA
+            .TextMatrix(.Rows - 1, 2) = rs.Fields("Fecha").Value
+
+            ' TIPO DE COMPROBANTE
+            If rs.Fields("flato").Value = 1 Then
+
+                .TextMatrix(.Rows - 1, 3) = "PRE"
+
+            Else
+
+                Select Case rs.Fields("Tipo").Value
+
+                    Case 3
+                        .TextMatrix(.Rows - 1, 3) = "NC"
+
+                    Case 2
+                        .TextMatrix(.Rows - 1, 3) = "ND"
+
+                    Case Else
+                        .TextMatrix(.Rows - 1, 3) = "FC"
+
+                End Select
+
+                .TextMatrix(.Rows - 1, 3) = _
+                    .TextMatrix(.Rows - 1, 3) & _
+                    rs.Fields("Letra").Value
+
+            End If
+
+            ' NUMERO COMPROBANTE
+            .TextMatrix(.Rows - 1, 4) = _
+                rs.Fields("NroCompbte").Value
+
+            ' CODIGO CLIENTE
+            .TextMatrix(.Rows - 1, 5) = _
+                rs.Fields("Codigo").Value
+
+            ' NOMBRE CLIENTE
+            .TextMatrix(.Rows - 1, 6) = ""
+
+            If Not IsNull(rs.Fields("NombreCliente").Value) Then
+
+                .TextMatrix(.Rows - 1, 6) = _
+                    rs.Fields("NombreCliente").Value
+
+            End If
+
+            ' VENDEDOR
+            .TextMatrix(.Rows - 1, 7) = ""
+
+            If Not IsNull(rs.Fields("NombreVendedor").Value) Then
+
+                .TextMatrix(.Rows - 1, 7) = _
+                    rs.Fields("NombreVendedor").Value
+
+            End If
+
+            ' TOTAL
+            .TextMatrix(.Rows - 1, 8) = _
+                Format(rs.Fields("TotalNeto").Value, fmtIMPORTE2)
+
+            sumtotal = sumtotal + _
+                CDbl(rs.Fields("TotalNeto").Value)
+
+            ' PAGADO
+            .TextMatrix(.Rows - 1, 9) = _
+                Format(rs.Fields("PagadoNeto").Value, fmtIMPORTE2)
+
+            sumcancelado = sumcancelado + _
+                CDbl(rs.Fields("PagadoNeto").Value)
+
+            ' IVA
+            .TextMatrix(.Rows - 1, 10) = _
+                Format(rs.Fields("IVANeto").Value, fmtIMPORTE2)
+
+            sumiva = sumiva + _
+                CDbl(rs.Fields("IVANeto").Value)
+
+            ' SALDO
+            .TextMatrix(.Rows - 1, 11) = _
+                Format(rs.Fields("Saldo").Value, fmtIMPORTE2)
+
+            sumsaldoss = sumsaldoss + _
+                CDbl(rs.Fields("Saldo").Value)
+
+        End With
+
+        rs.MoveNext
+
+    Loop
+
+    '----------------------------------------
+    ' TOTALES
+    '----------------------------------------
+
+    Me.Grd.AddItem ""
+
+    With Me.Grd
+
+        .TextMatrix(.Rows - 1, 8) = _
+            Format(sumtotal, fmtIMPORTE2)
+
+        .TextMatrix(.Rows - 1, 9) = _
+            Format(sumcancelado, fmtIMPORTE2)
+
+        .TextMatrix(.Rows - 1, 10) = _
+            Format(sumiva, fmtIMPORTE2)
+
+        .TextMatrix(.Rows - 1, 11) = _
+            Format(sumsaldoss, fmtIMPORTE2)
+
+    End With
+
+    '----------------------------------------
+    ' CERRAR RECORDSET
+    '----------------------------------------
+
+    If rs.State = adStateOpen Then
+        rs.Close
+    End If
+
+    Set rs = Nothing
+    Set cmd = Nothing
+
+    Exit Sub
+
+ErrHandler:
+
+    MsgBox "Error en loadbus: " & Err.Description, _
+           vbCritical, "Consulta de comprobantes"
+
+    On Error Resume Next
+
+    If Not rs Is Nothing Then
+        If rs.State = adStateOpen Then rs.Close
+    End If
+
+    Set rs = Nothing
+    Set cmd = Nothing
+
+End Sub
 
 
 

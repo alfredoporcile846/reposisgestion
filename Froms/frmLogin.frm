@@ -185,6 +185,8 @@ Dim sPuesto As String
     Set oEmp = New CEmpresas
     oEmp.Cargar
     strGLOBAL_Empresa = oEmp.RazonSocial
+    nIdGLOBAL_CODEmpresa = oEmp.codigo
+    
 
     ' Globals de sesion (LoadUser.bas)
     strGLOBAL_ActualUser = sUsuario

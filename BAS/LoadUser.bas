@@ -9,7 +9,7 @@ Public nIdGLOBAL_ActualPuesto As Long
 Public strGLOBAL_ActualPuesto As String
 Public dGLOBAL_Entrada As Date
 Public strGLOBAL_Empresa As String
-
+Public nIdGLOBAL_CODEmpresa As Long
 
 
 

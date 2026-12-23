@@ -953,8 +953,8 @@ Private Sub calculoCompras()
     
             Else
                 
-                iva21v = iva21v + rs.Fields("IVA 21").Value
-                iva105v = iva105v + rs.Fields("IVA 105").Value
+                iva21v = iva21v + rs.Fields("IVA21").Value
+                iva105v = iva105v + rs.Fields("IVA105").Value
                 iva27v = iva27v + rs.Fields("Iva27").Value
                 iva25v = iva25v + rs.Fields("Iva25").Value
                 RetIVA = RetIVA + rs.Fields("RETENIVA").Value

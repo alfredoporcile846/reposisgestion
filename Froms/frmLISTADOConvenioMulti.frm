@@ -1,7 +1,7 @@
 VERSION 5.00
-Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFLXGRD.OCX"
-Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
 Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
+Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFLXGRD.OCX"
 Begin VB.Form frmLISTADOConvenioMulti 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Listado Convenio Multilateral"
@@ -311,49 +311,26 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
-
-
-
 Dim conn As New ADODB.Connection
-
 Dim i As Integer
-
 Dim lFirstActivate As Boolean
-
-
-
 Dim printerpdfsn As Boolean
 Dim printeractual As String
 Dim printerqueuso As String
-
-
-
 Dim aux As String
 Dim BL As String
-
 Dim tngravado As Double
-
-
-
-
-
-
 
 Private Sub BtnexpExcel_Click()
 
-
-    
-    
 On Error GoTo cancelar
 Dim NombreArchivo As String
 
 'Controles.Filter = "Archivos de texto (*.txt)|*.txt|texto enriquecido_(*.rtf)|*.rtf|archivos de cllipper5(*.prg)|*.prg| todos los archivos(*.*)|*.* "
-
 Controles.Filter = "Archivos de Excel (*.xls)|*.xls|*.* "
 Controles.FilterIndex = 1
 Controles.ShowSave
 NombreArchivo = Controles.FileName
-
 'If Controles.FilterIndex <> 2 Then
 '    Texto.SaveFile NombreArchivo, rtfText
 'Else
@@ -363,39 +340,28 @@ NombreArchivo = Controles.FileName
 'Texto.SaveFile NombreArchivo
 
 'If Exportar_Excel(App.Path & "\libro1.xls", Grd) Then
+
 If Exportar_Excel(NombreArchivo, Me.Grd) Then
     MsgBox " Datos exportados en " & NombreArchivo, vbInformation
 End If
 
-
-
 cancelar:
 Exit Sub
 
-    
-
-
 End Sub
 
+
 Private Sub btnPDF_Click()
-
-printerpdfsn = True
-Call ImprimirListado
-
-
+    printerpdfsn = True
+    Call ImprimirListado
 End Sub
 
 Private Sub btnprovincias_Click()
-
-'frmSelectPROVINCIA.Show vbModal
-
+    'frmSelectPROVINCIA.Show vbModal
 End Sub
 
-Private Sub BtnSalir_Click()
-
-Unload Me
-
-
+Private Sub btnSalir_Click()
+    Unload Me
 End Sub
 
 Private Sub Command1_Click()
@@ -403,49 +369,34 @@ Private Sub Command1_Click()
 Call LimpioPantalla
 Call InitGrid
 Call Cargarlist
-    
 For i = 1 To Me.Listcompbte.ListItems.Count
     Me.Listcompbte.ListItems(i).Checked = True
 Next i
-
-
-
 
 End Sub
 
 Private Sub Command2_Click()
 
-
 Call InitGrid
-
 If Me.lbldetallee.Caption = "" Then
     MsgBox " - Marque una Provincia - ", vbInformation, "Atencion"
     Exit Sub
 End If
-
 Call datosbusqueda
 
 End Sub
 
-
 Private Sub Command3_Click()
-
-
 printerpdfsn = False
 Call ImprimirListado
-
-
 End Sub
 
 Private Sub Command5_Click()
 
 For i = 1 To Me.Listcompbte.ListItems.Count
     Me.Listcompbte.ListItems(i).Checked = True
-    
 Next i
-
 Call sumosaldogriil
-
 
 End Sub
 
@@ -453,20 +404,12 @@ Private Sub Command6_Click()
 
 For i = 1 To Me.Listcompbte.ListItems.Count
     Me.Listcompbte.ListItems(i).Checked = False
-    
 Next i
-
 Call sumosaldogriil
-
-
 
 End Sub
 
 Private Sub Form_Activate()
-
-
-
-
 
 If lFirstActivate Then
     
@@ -514,61 +457,25 @@ End Sub
 
 Private Sub Form_Load()
 
-
-
-
-
-
-
-
 Call CenterWin(Me)
 lFirstActivate = True
+Call PieDeFormulario(Me)
 
-
-
-
-
-    Call PieDeFormulario(Me)
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
 
-    On Error Resume Next
-    conn.Close
-    
-
+On Error Resume Next
+conn.Close
 
 End Sub
 
-
-
-
-
-
-
-
-
-
-
 Private Sub LimpioPantalla()
-
-
 Me.txtfechadesde.Text = ""
 Me.txtfechahasta.Text = ""
 Call llenocomb
 
-
 End Sub
-
-
-
-
-
-
-
-
-
-
 
 Private Sub llenocomb()
     
@@ -734,7 +641,7 @@ Private Sub Cargarlist()
         Do While Not rs.EOF
             Listcompbte.ListItems.Add , , ""
             Listcompbte.ListItems(indice).SubItems(1) = rs.Fields!Id
-            Listcompbte.ListItems(indice).SubItems(2) = rs.Fields!Descripcion
+            Listcompbte.ListItems(indice).SubItems(2) = rs.Fields!descripcion
             rs.MoveNext
             indice = indice + 1
         Loop
@@ -815,125 +722,6 @@ Next i
 
 
 End Sub
-
-
-
-
-
-
-
-
-
-Private Sub datosbusquedaoldddddk()
-    Dim indice As Integer
-    
-    Dim rs As New ADODB.Recordset
-    Set rs = New ADODB.Recordset
-    Dim sql As String
-    
-    
-    tngravado = 0
-    
-    
-    
-    If Me.Optanocompleto.Value = True Then
-        
-        sql = " SELECT Ctacte.Provincia, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=1,[ctacte].[neto],[ctacte].[neto]*-1)) AS Tiponeto " & _
-              " From Ctacte " & _
-              " Where (((Ctacte.Tipo) = 1 Or (Ctacte.Tipo) = 3)) " & _
-              " GROUP BY Ctacte.Provincia, Format([ctacte].[fecha],'YYYY'), Ctacte.Autorizado " & _
-              " HAVING (((Ctacte.Provincia) In ( " & Me.lbldetallee.Caption & " )) AND ((Format([ctacte].[fecha],'YYYY'))= '" & Cmbanocompleto.Text & "' ) AND ((Ctacte.Autorizado)=True)) " & _
-              " ORDER BY Ctacte.Provincia "
-
-    
-    
-    
-    ElseIf Me.OptMescompleto.Value = True Then
-        
-        sql = " SELECT Ctacte.Provincia, Format([ctacte].[fecha],'MM') AS fmes, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=1,[ctacte].[neto],[ctacte].[neto]*-1)) AS Tiponeto " & _
-              " From Ctacte " & _
-              " Where (((Ctacte.Tipo) = 1 Or (Ctacte.Tipo) = 3)) " & _
-              " GROUP BY Ctacte.Provincia, Format([ctacte].[fecha],'MM'), Format([ctacte].[fecha],'YYYY'), Ctacte.Autorizado " & _
-              " HAVING (((Ctacte.Provincia) In ( " & Me.lbldetallee.Caption & "  )) AND ((Format([ctacte].[fecha],'MM'))= '" & Me.cmbmes.Text & "' ) AND ((Format([ctacte].[fecha],'YYYY'))= '" & Me.cmbanomes.Text & "') AND ((Ctacte.Autorizado)=True)) " & _
-              " ORDER BY Ctacte.Provincia "
-
-    
-    
-    ElseIf Me.OptDefinirPediodo.Value = True Then
-    
-        
-        sql = " SELECT Ctacte.Provincia, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=1,[ctacte].[neto],[ctacte].[neto]*-1)) AS Tiponeto " & _
-              " From Ctacte " & _
-              " WHERE (((Ctacte.Tipo)=1 Or (Ctacte.Tipo)=3) AND ((Ctacte.Fecha) Between    #" & Format(txtfechadesde.Text, "mm/dd/yyyy") & "#" & " and # " & Format(txtfechahasta.Text, "mm/dd/yyyy") & "#)) " & _
-              " GROUP BY Ctacte.Provincia, Ctacte.Autorizado " & _
-              " HAVING (((Ctacte.Provincia) In (  " & Me.lbldetallee.Caption & "  )) AND ((Ctacte.Autorizado)=True)) " & _
-              " ORDER BY Ctacte.Provincia "
-
-    
-    
-    
-    
-    
-    
-    End If
-    
-    
-    
-    
-    rs.Open sql, conn, adOpenDynamic, adLockOptimistic
-
-    If (rs.BOF And rs.EOF) = False Then
-        rs.MoveFirst
-        
-        
-        Do While Not rs.EOF
-            Me.Grd.AddItem "" & vbTab & ""
-            
-            Me.Grd.TextMatrix(Me.Grd.Rows - 1, 2) = rs.Fields!Provincia
-            Me.Grd.TextMatrix(Me.Grd.Rows - 1, 3) = Format(rs.Fields!Tiponeto, fmtIMPORTE2)
-            
-            
-                    
-            tngravado = tngravado + rs.Fields!Tiponeto
-            
-            
-        
-            rs.MoveNext
-        Loop
-    End If
-    rs.Close
-    
-    lbltotalnG.Caption = Format(tngravado, fmtIMPORTE2)
-    
-    
-End Sub
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 Private Function Exportar_Excel(sOutputPath As String, FlexGrid As Object) As Boolean
@@ -1277,6 +1065,19 @@ Private Sub datosbusqueda()
     tngravado = 0
     
     
+    Dim ListaProvincias As String
+
+ListaProvincias = Trim(Me.lbldetallee.Caption)
+
+' Quitar la última coma si existe
+If Right(ListaProvincias, 1) = "," Then
+    ListaProvincias = Left(ListaProvincias, Len(ListaProvincias) - 1)
+End If
+    
+    
+    
+    
+    
     
     If Me.Optanocompleto.Value = True Then
         
@@ -1302,7 +1103,7 @@ Private Sub datosbusqueda()
         
         
         
-        sql = " SELECT Ctacte.Provincia, Format([ctacte].[fecha],'MM') AS fmes, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[letra]='A',IIf([ctacte].[tipo]=3,[ctacte].[neto]*-1,[ctacte].[neto]),IIf([ctacte].[tipo]=3,([ctacte].[neto]/1.21)*-1,[ctacte].[neto]/1.21))) AS Tiponeto, Sum(IIf([ctacte].[tipo]=3,[ctacte].[total]*-1,[ctacte].[total])) AS Ttotal " & _
+        'sql = " SELECT Ctacte.Provincia, Format([ctacte].[fecha],'MM') AS fmes, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[letra]='A',IIf([ctacte].[tipo]=3,[ctacte].[neto]*-1,[ctacte].[neto]),IIf([ctacte].[tipo]=3,([ctacte].[neto]/1.21)*-1,[ctacte].[neto]/1.21))) AS Tiponeto, Sum(IIf([ctacte].[tipo]=3,[ctacte].[total]*-1,[ctacte].[total])) AS Ttotal " & _
               " From ctacte " & _
               " Where (((ctacte.Tipo) = 1 Or (ctacte.Tipo) = 3 Or (ctacte.Tipo) = 2)) " & _
               " GROUP BY Ctacte.Provincia, Format([ctacte].[fecha],'MM'), Format([ctacte].[fecha],'YYYY'), Ctacte.Autorizado " & _
@@ -1313,7 +1114,7 @@ Private Sub datosbusqueda()
         
         
         
-        
+        Exit Sub
         
         
         
@@ -1322,71 +1123,25 @@ Private Sub datosbusqueda()
         
     
     ElseIf Me.OptMescompleto.Value = True Then
-        
-        
-        
-        'sql = " SELECT Ctacte.Provincia, Format([ctacte].[fecha],'MM') AS fmes, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=1,[ctacte].[neto],[ctacte].[neto]*-1)) AS Tiponeto " & _
-              " From Ctacte " & _
-              " Where (((Ctacte.Tipo) = 1 Or (Ctacte.Tipo) = 3)) " & _
-              " GROUP BY Ctacte.Provincia, Format([ctacte].[fecha],'MM'), Format([ctacte].[fecha],'YYYY'), Ctacte.Autorizado " & _
-              " HAVING (((Ctacte.Provincia) In ( " & Me.lbldetallee.Caption & "  )) AND ((Format([ctacte].[fecha],'MM'))= '" & Me.cmbmes.Text & "' ) AND ((Format([ctacte].[fecha],'YYYY'))= '" & Me.cmbanomes.Text & "') AND ((Ctacte.Autorizado)=True)) " & _
-              " ORDER BY Ctacte.Provincia "
 
-    
-        'sql = "  SELECT  Ctacte.Provincia, Format([ctacte].[fecha],'MM') AS fmes, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=3,[ctacte].[neto]*-1,[ctacte].[neto])) AS Tiponeto, Sum(IIf([ctacte].[tipo]=3,[ctacte].[total]*-1,[ctacte].[total])) AS Ttotal " & _
-              " From Ctacte " & _
-              " Where ( " & IIf(Me.cmbIVA.Text = "21", "((Ctacte.IVA21)>0) AND ", " ((Ctacte.IVA21)=0) AND  ") & " ((Ctacte.Tipo) = 1 Or (Ctacte.Tipo) = 3 Or (Ctacte.Tipo) = 2)) " & _
-              " GROUP BY Ctacte.Provincia, Format([ctacte].[fecha],'MM'), Format([ctacte].[fecha],'YYYY'), Ctacte.Autorizado " & _
-              " HAVING (((Ctacte.Provincia) In ( " & Me.lbldetallee.Caption & "  )) AND ((Format([ctacte].[fecha],'MM'))= '" & Me.cmbmes.Text & "' ) AND ((Format([ctacte].[fecha],'YYYY'))= '" & Me.cmbanomes.Text & "') AND ((Ctacte.Autorizado)=True)) " & _
-              " ORDER BY Ctacte.Provincia "
+sql = " SELECT Ctacte.Provincia, " & _
+      " RIGHT('0' + CAST(MONTH(Ctacte.Fecha) AS VARCHAR(2)), 2) AS fmes, " & _
+      " CAST(YEAR(Ctacte.Fecha) AS VARCHAR(4)) AS fAno, " & _
+      " Ctacte.Autorizado, " & _
+      " SUM(CASE WHEN Ctacte.Tipo = 3 THEN Ctacte.Neto * -1 ELSE Ctacte.Neto END) AS Tiponeto, " & _
+      " SUM(CASE WHEN Ctacte.Tipo = 3 THEN Ctacte.Total * -1 ELSE Ctacte.Total END) AS Ttotal, " & _
+      " SUM(CASE WHEN Ctacte.Tipo = 3 THEN Ctacte.RetenIBR * -1 ELSE Ctacte.RetenIBR END) AS TtotalIIBB, " & _
+      " SUM(CASE WHEN Ctacte.Tipo = 3 THEN Ctacte.NetoNoGrav * -1 ELSE Ctacte.NetoNoGrav END) AS TtotalNOGrav " & _
+      " FROM Ctacte " & _
+      " WHERE Ctacte.Provincia IN ( " & ListaProvincias & " ) " & _
+      " AND MONTH(Ctacte.Fecha) = " & Val(Me.cmbmes.Text) & _
+      " AND YEAR(Ctacte.Fecha) = " & Val(Me.cmbanomes.Text) & _
+      " AND Ctacte.Autorizado = 1 " & _
+      " GROUP BY Ctacte.Provincia, MONTH(Ctacte.Fecha), YEAR(Ctacte.Fecha), Ctacte.Autorizado " & _
+      " ORDER BY Ctacte.Provincia "
 
-    
-    
-    
-    
-    
-            
-            
-         sql = " SELECT Ctacte.Provincia, Format([ctacte].[fecha],'MM') AS fmes, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=3,[ctacte].[neto]*-1,[ctacte].[neto])) AS Tiponeto, Sum(IIf([ctacte].[tipo]=3,[ctacte].[total]*-1,[ctacte].[total])) AS Ttotal, Sum(IIf([ctacte].[tipo]=3,[ctacte].[retenibr]*-1,[ctacte].[retenibr])) AS TtotalIIBB, Sum(IIf([ctacte].[tipo]=3,[ctacte].[NetoNoGrav]*-1,[ctacte].[NetoNoGrav])) AS TtotalNOGrav " & _
-               " From Ctacte " & _
-               " GROUP BY Ctacte.Provincia, Format([ctacte].[fecha],'MM'), Format([ctacte].[fecha],'YYYY'), Ctacte.Autorizado " & _
-               " HAVING (((Ctacte.Provincia) In ( " & Me.lbldetallee.Caption & "  )) AND ((Format([ctacte].[fecha],'MM'))= '" & Me.cmbmes.Text & "' ) AND ((Format([ctacte].[fecha],'YYYY'))= '" & Me.cmbanomes.Text & "') AND ((Ctacte.Autorizado)=True)) " & _
-               " ORDER BY Ctacte.Provincia "
-
-            
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     ElseIf Me.OptDefinirPediodo.Value = True Then
-        
         Exit Sub
-        
-        
-        
-        'sql = " SELECT Ctacte.Provincia, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=1,[ctacte].[neto],[ctacte].[neto]*-1)) AS Tiponeto " & _
-              " From Ctacte " & _
-              " WHERE (((Ctacte.Tipo)=1 Or (Ctacte.Tipo)=3) AND ((Ctacte.Fecha) Between    #" & Format(txtfechadesde.Text, "mm/dd/yyyy") & "#" & " and # " & Format(txtfechahasta.Text, "mm/dd/yyyy") & "#)) " & _
-              " GROUP BY Ctacte.Provincia, Ctacte.Autorizado " & _
-              " HAVING (((Ctacte.Provincia) In (  " & Me.lbldetallee.Caption & "  )) AND ((Ctacte.Autorizado)=True)) " & _
-              " ORDER BY Ctacte.Provincia "
-
-    
-        'sql = "  SELECT  Ctacte.Provincia, Format([ctacte].[fecha],'MM') AS fmes, Format([ctacte].[fecha],'YYYY') AS fAno, Ctacte.Autorizado, Sum(IIf([ctacte].[tipo]=3,[ctacte].[neto]*-1,[ctacte].[neto])) AS Tiponeto, Sum(IIf([ctacte].[tipo]=3,[ctacte].[total]*-1,[ctacte].[total])) AS Ttotal " & _
-              " From Ctacte " & _
-              " Where ( " & IIf(Me.cmbIVA.Text = "21", " ((Ctacte.IVA21)>0) AND ", " ((Ctacte.IVA21)=0) AND ") & " ((Ctacte.Tipo) = 1 Or (Ctacte.Tipo) = 3 Or (Ctacte.Tipo) = 2)) " & _
-              " GROUP BY Ctacte.Provincia, Format([ctacte].[fecha],'MM'), Format([ctacte].[fecha],'YYYY'), Ctacte.Autorizado " & _
-              " HAVING (((Ctacte.Provincia) In (  " & Me.lbldetallee.Caption & "  )) AND ((Ctacte.Autorizado)=True)) " & _
-              " ORDER BY Ctacte.Provincia "
-    
-    
-    
     End If
     
     

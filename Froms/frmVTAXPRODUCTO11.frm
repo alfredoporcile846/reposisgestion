@@ -1,8 +1,8 @@
 VERSION 5.00
-Object = "{BDC217C8-ED16-11CD-956C-0000C04E4C0A}#1.1#0"; "TABCTL32.OCX"
-Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFLXGRD.OCX"
-Object = "{86CF1D34-0C5F-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCT2.OCX"
 Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
+Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFLXGRD.OCX"
+Object = "{BDC217C8-ED16-11CD-956C-0000C04E4C0A}#1.1#0"; "TABCTL32.OCX"
+Object = "{86CF1D34-0C5F-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCT2.OCX"
 Begin VB.Form frmVTAXPRODUCTO11 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Consulta de Productos vendidos"
@@ -25,13 +25,13 @@ Begin VB.Form frmVTAXPRODUCTO11
       Width           =   3495
    End
    Begin TabDlg.SSTab SSTab1 
-      Height          =   5775
+      Height          =   6375
       Left            =   0
       TabIndex        =   25
       Top             =   1200
       Width           =   17295
       _ExtentX        =   30506
-      _ExtentY        =   10186
+      _ExtentY        =   11245
       _Version        =   393216
       Style           =   1
       Tabs            =   2
@@ -72,13 +72,13 @@ Begin VB.Form frmVTAXPRODUCTO11
          Width           =   855
       End
       Begin MSFlexGridLib.MSFlexGrid Grd 
-         Height          =   4935
+         Height          =   5775
          Left            =   120
          TabIndex        =   28
          Top             =   480
          Width           =   17040
          _ExtentX        =   30057
-         _ExtentY        =   8705
+         _ExtentY        =   10186
          _Version        =   393216
          FixedCols       =   0
          BackColorBkg    =   16777215
@@ -105,7 +105,7 @@ Begin VB.Form frmVTAXPRODUCTO11
       Left            =   0
       TabIndex        =   9
       Top             =   7440
-      Width           =   17175
+      Width           =   17295
       Begin VB.CommandButton BtnexpExcel 
          Caption         =   "&Excel"
          Height          =   735
@@ -247,7 +247,7 @@ Begin VB.Form frmVTAXPRODUCTO11
       _ExtentX        =   2566
       _ExtentY        =   529
       _Version        =   393216
-      Format          =   43057153
+      Format          =   51249153
       CurrentDate     =   38836
    End
    Begin MSComCtl2.DTPicker DTPicker1 
@@ -259,7 +259,7 @@ Begin VB.Form frmVTAXPRODUCTO11
       _ExtentX        =   2566
       _ExtentY        =   529
       _Version        =   393216
-      Format          =   43057153
+      Format          =   51249153
       CurrentDate     =   38836
    End
    Begin MSComDlg.CommonDialog Controles 
@@ -496,7 +496,7 @@ End Sub
 Private Sub BtnImprimir_Click()
 
 
-Call Imprimir
+Call IMPRIMIR
 
 End Sub
 
@@ -540,7 +540,7 @@ Me.txtdeschasta.Text = ""
 
 End Sub
 
-Private Sub BtnSalir_Click()
+Private Sub btnSalir_Click()
 Unload Me
 
 
@@ -585,29 +585,20 @@ Private Sub cmdConsultar_Click()
 
 Call ConfGrilla
 Call ConfGrilla22
+'Call loadbus11
 Call loadbus
-Call loadbus22
+Call loadbusGrupo
 
 End Sub
 
 
 
 Private Sub Command1_Click()
-
-
 Call Imprimir22
-
-
-
 End Sub
 
 Private Sub Command2_Click()
-
-
-
-
 On Error GoTo cancelar
-
 
 'Controles.Filter = "Archivos de texto (*.txt)|*.txt|texto enriquecido_(*.rtf)|*.rtf|archivos de cllipper5(*.prg)|*.prg| todos los archivos(*.*)|*.* "
 
@@ -628,9 +619,6 @@ NombreArchivo = Controles.FileName
 If Exportar_Excel(NombreArchivo, Grd2) Then
     MsgBox " Datos exportados en " & NombreArchivo, vbInformation
 End If
-
-
-
 cancelar:
 Exit Sub
 
@@ -641,238 +629,27 @@ End Sub
 
 Private Sub Form_Load()
 
-
-
-
-
-
-If Principal.lblflato.BorderStyle = 0 Then
-    Me.BackColor = &H8000000F
-    conn.ConnectionString = Connect
-Else
-    Me.BackColor = &H80&
-    conn.ConnectionString = ConnectPRUEBA
-End If
+conn.ConnectionString = Connect
 conn.Open
-
-
 Call CenterWin(Me)
-
 Call ConfGrilla
 Call ConfGrilla22
 
 Call combosorden
 Call levantotipos
-
-
 Call Loadvendeor(Me.Cmbvendedor)
-
-
 Me.txtcoddesde.Text = ""
 Me.txtcodhasta.Text = ""
 Me.txtdescdesde.Text = ""
 Me.txtdeschasta.Text = ""
-
 Me.DTPicker1.Value = Date - 40
-
 Me.DTPicker2.Value = Date
-
 Me.SSTab1.Tab = 0
-
-
-
-    Call PieDeFormulario(Me)
-End Sub
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Private Sub loadbus()
-    
-    
-    Dim rs As New ADODB.Recordset
-    Set rs = New ADODB.Recordset
-    
-    Dim sql1 As String
-    Dim sql As String
-    Dim i0 As Integer
-    
-    sql = ""
-    
-    
-    
-    
-    
-    Dim cccantidad As Double
-    Dim ccunit As Double
-    Dim ccimportest As Double
-    
-    
-    cccantidad = 0
-    ccunit = 0
-    ccimportest = 0
-
-    
-    
-    
-    
-    If Len(Trim$(Me.txtcoddesde.Text)) > 0 And Len(Trim$(Me.txtcodhasta.Text)) > 0 Then
-        sql1 = " AND Productos.Codigoart  Between " & "'" & Me.txtcoddesde.Text & "'" & " AND " & "'" & Me.txtcodhasta.Text & "'"
-    End If
-    
-    
-    If Len(Trim$(Me.txtdescdesde.Text)) > 0 And Len(Trim$(Me.txtdeschasta.Text)) > 0 Then
-        sql1 = IIf(Len(sql1) > 0, sql1 & " AND " & "Productos.Descripcion  Between " & "'" & Me.txtdescdesde.Text & "'" & " AND " & "'" & Me.txtdeschasta.Text & "'", " AND   Productos.Descripcion     Between " & "'" & Me.txtdescdesde.Text & "'" & " AND " & "'" & Me.txtdeschasta.Text & "'")
-    End If
-    
-    
-    If Not Me.cmbtipos.Text = "Todos" Then
-        sql1 = IIf(Len(sql1) > 0, sql1 & " AND " & "Tipodeproductos.Descripcion=" & "'" & Me.cmbtipos.Text & "'", " AND Tipodeproductos.Descripcion=" & "'" & Me.cmbtipos.Text & "'")
-    End If
-    
-    
-    
-    If Not Cmbvendedor.Text = "Todos" Then
-        sql1 = IIf(Len(sql1) > 0, sql1 & " AND  Ctacte.VendFact= " & Idvendedor, " AND  Ctacte.VendFact= " & Idvendedor)
-    End If
-    
-    
-    
-    
-    
-    
-    
-    
-   'sql = " SELECT Ctacte.Fecha, Ctacte.NroCompbte, Artxfact.Tipo, Tipodeproductos.Descripcion, Productos.ID, Productos.Codigoart, Productos.Descripcion, Ctacte.IDcliente, Ctacte.Codigo, Ctacte.Nombre, Ctacte.Letra, Ctacte.Anulado, Artxfact.IVA, Artxfact.PU, Artxfact.Cantidad, ([artxfact].[iva]/100)+1 AS IVA2, [artxfact].[pu]/[iva2] AS UnitSIVA, Artxfact.UnidadVta, Artxfact.Importe, [unitSIVA]*[artxfact].[cantidad] AS ttotasival2, Ctacte.id " & _
-         " FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart " & _
-         " Where  (Ctacte.Fecha Between #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#) AND Ctacte.Anulado = False  " & sql1 & " ORDER BY Ctacte.id , Ctacte.Fecha , Ctacte.NroCompbte  "
-
-    
-    
-    
-  'sql = " SELECT Ctacte.Fecha, Ctacte.NroCompbte, Artxfact.Tipo, Tipodeproductos.Descripcion, Productos.ID, Productos.Codigoart, Productos.Descripcion, Ctacte.IDcliente, Ctacte.Codigo, Ctacte.Nombre, Ctacte.Letra, Ctacte.Anulado, Artxfact.IVA, Artxfact.PU, Artxfact.Cantidad, ([artxfact].[iva]/100)+1 AS IVA2, IIf([artxfact].[letra]='B',[artxfact].[pu]/[iva2],[artxfact].[pu]) AS UnitSIVA, Artxfact.UnidadVta, [unitSIVA]*[artxfact].[cantidad] AS ttotasival2, Ctacte.id, Artxfact.Importe " & _
-        " FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart " & _
-        " Where  (Ctacte.Fecha Between #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#) AND Ctacte.Anulado = False  " & sql1 & " ORDER BY Ctacte.id , Ctacte.Fecha , Ctacte.NroCompbte  "
-
-    
-    
-    
-    
-    
-    
-    
-    'SELECT Ctacte.Fecha, Ctacte.Nrosuc, Ctacte.NroCompbte, IIf([ctacte].[flato]=1,'PRE',IIf([ctacte].[tipo]=1,'FC' & [ctacte].[letra],'NC' & [ctacte].[letra])) AS stipo, Ctacte.flato, Productos.Codigoart, Productos.Descripcion, IIf([artxfact].[tipo]=3,IIf([artxfact].[letra]='B',(([artxfact].[pu]/1.21)*-1),([artxfact].[pu]*-1)),IIf(ctacte.flato=0,IIf([artxfact].[letra]='B',([artxfact].[pu]/1.21),[artxfact].[pu]),([artxfact].[pu]-([artxfact].[pu]*([artxfact].[Bonif]/100))))) AS UnitSIVA, IIf([Artxfact].[tipo]=3,[Artxfact].[cantidad]*-1,[Artxfact].[cantidad]) AS cantt, Ctacte.Anulado, Artxfact.Tipo, Ctacte.Autorizado, Tipodeproductos.Descripcion, Ctacte.Codigo, Ctacte.Nombre, Ctacte.id, Ctacte.VendFact
-'FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.Tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart
-'WHERE (((Ctacte.Fecha) Between #5/1/2019# And #5/31/2019#) AND ((Ctacte.flato)=0) AND ((Ctacte.Anulado)=False) AND ((Artxfact.Tipo)=1 Or (Artxfact.Tipo)=3) AND ((Ctacte.Autorizado)=True) AND ((Ctacte.VendFact)=4)) OR (((Ctacte.Fecha) Between #5/1/2019# And #5/31/2019#) AND ((Ctacte.flato)=1) AND ((Ctacte.Anulado)=False) AND ((Artxfact.Tipo)=1 Or (Artxfact.Tipo)=3) AND ((Ctacte.VendFact)=4))
-'ORDER BY Ctacte.Fecha, Ctacte.Nrosuc, Ctacte.NroCompbte;
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    sql = " SELECT Ctacte.Fecha, Ctacte.Nrosuc, Ctacte.NroCompbte, IIf([ctacte].[flato]=1,'PRE',IIf([ctacte].[tipo]=1,'FC' & [ctacte].[letra],'NC' & [ctacte].[letra])) AS stipo, Ctacte.flato, Productos.Codigoart, Productos.Descripcion, IIf([artxfact].[tipo]=3,IIf([artxfact].[letra]='B',((     [artxfact].[pu]/1.21)*-1),([artxfact].[pu]*-1)),   iif( ctacte.flato = 0 ,  IIf([artxfact].[letra]='B', ([artxfact].[pu]/1.21),[artxfact].[pu])   , (  [artxfact].[pu] -    (  [artxfact].[pu]  *  (   [artxfact].[Bonif] / 100 ))))) AS UnitSIVA, IIf([Artxfact].[tipo]=3,[Artxfact].[cantidad]*-1,[Artxfact].[cantidad]) AS cantt, Ctacte.Anulado, Artxfact.Tipo, Ctacte.Autorizado, Tipodeproductos.Descripcion, Ctacte.Codigo, Ctacte.Nombre  , Ctacte.id ,  Ctacte.VendFact    " & _
-          " FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.Tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart " & _
-          " WHERE (((Ctacte.Fecha) Between   #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#   ) AND ((Ctacte.flato)=0) AND ((Ctacte.Anulado)=False) AND ((Artxfact.Tipo)=1 Or (Artxfact.Tipo)=3) AND ((Ctacte.Autorizado)=True))  " & sql1 & " OR (((Ctacte.Fecha) Between     #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#  ) AND ((Ctacte.flato)=1) AND ((Ctacte.Anulado)=False) AND ((Artxfact.Tipo)=1 Or (Artxfact.Tipo)=3)) " & sql1 & _
-          " ORDER BY Ctacte.Fecha, Ctacte.Nrosuc, Ctacte.NroCompbte  "
-
-    
-    
-    
-    
-    rs.Open sql, conn, adLockOptimistic
-    
-    If (rs.BOF And rs.EOF) = False Then
-        rs.MoveFirst
-        Do While Not rs.EOF
-            Me.Grd.AddItem ""
-            i0 = i0 + 1
-            
-            '.TextMatrix(0, 0) = ""
-            '.TextMatrix(0, 1) = "##"
-            '.TextMatrix(0, 2) = "Fecha"
-            '.TextMatrix(0, 3) = "NroCompbte"
-            '.TextMatrix(0, 4) = "Tipo"
-            '.TextMatrix(0, 5) = "Codigo"
-            '.TextMatrix(0, 6) = "Descripción"
-            '.TextMatrix(0, 7) = "Cliente"
-            '.TextMatrix(0, 8) = "Cant."
-            '.TextMatrix(0, 9) = "Unit"
-            '.TextMatrix(0, 10) = "Importe"
-            '.TextMatrix(0, 11) = ""
-
-            Grd.TextMatrix(Grd.Rows - 1, 1) = i0
-            Grd.TextMatrix(Grd.Rows - 1, 2) = rs.Fields("Fecha").Value
-            Grd.TextMatrix(Grd.Rows - 1, 3) = rs.Fields!sTipo & " " & rs.Fields!Nrosuc & "-" & rs.Fields("NroCompbte").Value
-            Grd.TextMatrix(Grd.Rows - 1, 4) = rs.Fields("Descripcion").Value
-            Grd.TextMatrix(Grd.Rows - 1, 5) = rs.Fields("Codigoart").Value
-            Grd.TextMatrix(Grd.Rows - 1, 6) = rs.Fields("Descripcion").Value
-            Grd.TextMatrix(Grd.Rows - 1, 7) = rs.Fields("Codigo").Value & " - " & rs.Fields("Nombre").Value
-            
-            Grd.TextMatrix(Grd.Rows - 1, 8) = rs.Fields!cantt
-            cccantidad = cccantidad + rs.Fields!cantt
-            
-            Grd.TextMatrix(Grd.Rows - 1, 9) = Format(rs.Fields!UnitSIVA, fmtIMPORTE2)
-            ccunit = ccunit + rs.Fields!UnitSIVA
-            
-            Grd.TextMatrix(Grd.Rows - 1, 10) = Format(IIf(rs.Fields!cantt >= 0, rs.Fields!cantt * rs.Fields!UnitSIVA, ((rs.Fields!cantt * rs.Fields!UnitSIVA) * -1)), fmtIMPORTE2)
-            ccimportest = ccimportest + IIf(rs.Fields!cantt >= 0, rs.Fields!cantt * rs.Fields!UnitSIVA, ((rs.Fields!cantt * rs.Fields!UnitSIVA) * -1))
-            
-            Grd.TextMatrix(Grd.Rows - 1, 11) = rs.Fields!Id
-            
-            
-            
-            rs.MoveNext
-        Loop
-    
-        
-        With Me.Grd
-            .AddItem "" & vbTab & ""
-            Grd.TextMatrix(Grd.Rows - 1, 8) = cccantidad
-            Grd.TextMatrix(Grd.Rows - 1, 9) = Format(ccunit, fmtIMPORTE2)
-            Grd.TextMatrix(Grd.Rows - 1, 10) = Format(ccimportest, fmtIMPORTE2)
-        End With
-        
-    
-    End If
-    rs.Close
-    
-   
-            
-    
-    
-                
-                
-                    
+Call PieDeFormulario(Me)
 
 End Sub
+
+
 
 
 
@@ -971,7 +748,7 @@ End Function
 
 
 
-Private Sub Imprimir()
+Private Sub IMPRIMIR()
 
 Dim nDesp As Long
 Dim sTemp As String
@@ -1401,201 +1178,6 @@ Private Function ConfGrilla22()
     
 End Function
 
-
-
-Private Sub loadbus22()
-    
-    
-    Dim rs As New ADODB.Recordset
-    Set rs = New ADODB.Recordset
-    
-    Dim sql1 As String
-    Dim sql As String
-    Dim i0 As Integer
-    
-    
-    
-    Dim cccantidad As Double
-    Dim ccunit As Double
-    Dim ccimportest As Double
-    
-    
-    cccantidad = 0
-    ccunit = 0
-    ccimportest = 0
-
-    
-    
-    
-    
-    
-    i0 = 0
-    
-    sql = ""
-    
-    If Len(Trim$(Me.txtcoddesde.Text)) > 0 And Len(Trim$(Me.txtcodhasta.Text)) > 0 Then
-        sql1 = " AND Productos.Codigoart  Between " & "'" & Me.txtcoddesde.Text & "'" & " AND " & "'" & Me.txtcodhasta.Text & "'"
-    End If
-    
-    
-    If Len(Trim$(Me.txtdescdesde.Text)) > 0 And Len(Trim$(Me.txtdeschasta.Text)) > 0 Then
-        sql1 = IIf(Len(sql1) > 0, sql1 & " AND " & "Productos.Descripcion  Between " & "'" & Me.txtdescdesde.Text & "'" & " AND " & "'" & Me.txtdeschasta.Text & "'", " AND   Productos.Descripcion     Between " & "'" & Me.txtdescdesde.Text & "'" & " AND " & "'" & Me.txtdeschasta.Text & "'")
-    End If
-    
-    
-    If Not Me.cmbtipos.Text = "Todos" Then
-        sql1 = IIf(Len(sql1) > 0, sql1 & " AND " & "Tipodeproductos.Descripcion=" & "'" & Me.cmbtipos.Text & "'", " AND Tipodeproductos.Descripcion=" & "'" & Me.cmbtipos.Text & "'")
-    End If
-    
-    
-    
-    If Not Cmbvendedor.Text = "Todos" Then
-        sql1 = IIf(Len(sql1) > 0, sql1 & " AND  Ctacte.VendFact= " & Idvendedor, " AND  Ctacte.VendFact= " & Idvendedor)
-    End If
-
-    
-    
-    
-    
-   'sql = " SELECT Ctacte.Fecha, Ctacte.NroCompbte, Artxfact.Tipo, Tipodeproductos.Descripcion, Productos.ID, Productos.Codigoart, Productos.Descripcion, Ctacte.IDcliente, Ctacte.Codigo, Ctacte.Nombre, Ctacte.Letra, Ctacte.Anulado, Artxfact.IVA, Artxfact.PU, Artxfact.Cantidad, ([artxfact].[iva]/100)+1 AS IVA2, [artxfact].[pu]/[iva2] AS UnitSIVA, Artxfact.UnidadVta, Artxfact.Importe, [unitSIVA]*[artxfact].[cantidad] AS ttotasival2, Ctacte.id " & _
-         " FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart " & _
-         " Where  (Ctacte.Fecha Between #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#) AND Ctacte.Anulado = False  " & sql1 & " ORDER BY Ctacte.id , Ctacte.Fecha , Ctacte.NroCompbte  "
-
-    
-    
-    
-  'sql = " SELECT Ctacte.Fecha, Ctacte.NroCompbte, Artxfact.Tipo, Tipodeproductos.Descripcion, Productos.ID, Productos.Codigoart, Productos.Descripcion, Ctacte.IDcliente, Ctacte.Codigo, Ctacte.Nombre, Ctacte.Letra, Ctacte.Anulado, Artxfact.IVA, Artxfact.PU, Artxfact.Cantidad, ([artxfact].[iva]/100)+1 AS IVA2, IIf([artxfact].[letra]='B',[artxfact].[pu]/[iva2],[artxfact].[pu]) AS UnitSIVA, Artxfact.UnidadVta, [unitSIVA]*[artxfact].[cantidad] AS ttotasival2, Ctacte.id, Artxfact.Importe " & _
-        " FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart " & _
-        " Where  (Ctacte.Fecha Between #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#) AND Ctacte.Anulado = False  " & sql1 & " ORDER BY Ctacte.id , Ctacte.Fecha , Ctacte.NroCompbte  "
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-   'sql = " SELECT Productos.Codigoart, Productos.Descripcion, Artxfact.IVA, Sum(Artxfact.PU) AS SumaDePU, Sum(Artxfact.Cantidad) AS SumaDeCantidad, Sum(IIf([artxfact].[letra]='B',(([artxfact].[pu]/1.21)*[artxfact].[cantidad]),([artxfact].[pu]*[artxfact].[cantidad]))) AS UnitSIVA " & _
-         " FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart " & _
-         " Where  (Ctacte.Fecha Between #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "#) AND Ctacte.Anulado = False  AND  Artxfact.Tipo = 1  " & sql1 & _
-         " GROUP BY Productos.Codigoart, Productos.Descripcion, Artxfact.IVA " & _
-         " ORDER BY Productos.Codigoart "
-    
-    
-    
-    
-         '" WHERE (((Ctacte.Fecha) Between #1/1/2013# And #1/31/2013#) AND ((Artxfact.Tipo)=1) AND ((Tipodeproductos.Descripcion)="Ceras") AND ((Ctacte.Anulado)=False))
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-  sql = "  SELECT Tipodeproductos.Descripcion, Productos.Codigoart, Productos.Descripcion, Sum(IIf([Artxfact].[tipo]=3,[Artxfact].[cantidad]*-1,[Artxfact].[cantidad])) AS cantt, Sum(IIf([ctacte].[flato]=1,IIf([ctacte].[tipo]=1,(([artxfact].[pu]-([artxfact].[pu]*([artxfact].[bonif]/100)))*[artxfact].[cantidad]),((([artxfact].[pu]-([artxfact].[pu]*([artxfact].[bonif]/100)))*[artxfact].[cantidad])*-1)),IIf([ctacte].[tipo]=1,IIf([ctacte].[letra]='B',((([artxfact].[pu]-([artxfact].[pu]*([artxfact].[bonif]/100)))/1.21)*[artxfact].[cantidad]),[artxfact].[pu]*[artxfact].[cantidad]),IIf([ctacte].[letra]='B',((([artxfact].[pu]-([artxfact].[pu]*([artxfact].[bonif]/100))/1.21)*[artxfact].[cantidad])*-1),(([artxfact].[pu]-([artxfact].[pu]*([artxfact].[bonif]/100)))*[artxfact].[cantidad])*-1)))) AS ImporteTT " & _
-        "  FROM (Tipodeproductos INNER JOIN Productos ON Tipodeproductos.Codigo = Productos.Tipo) INNER JOIN (Ctacte INNER JOIN Artxfact ON Ctacte.id = Artxfact.IDCompbte) ON Productos.ID = Artxfact.Idart " & _
-        "  WHERE (((Ctacte.Anulado)=False) AND ((Artxfact.Tipo)=1 Or (Artxfact.Tipo)=3) AND ((Ctacte.Fecha) Between    #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "# ) AND ((Ctacte.Autorizado)=True) AND ((Ctacte.flato)=0))  " & sql1 & "    OR (((Ctacte.Anulado)=False) AND ((Artxfact.Tipo)=1 Or (Artxfact.Tipo)=3) AND ((Ctacte.Fecha) Between    #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "# ) AND ((Ctacte.flato)=1))   " & sql1 & _
-        "  GROUP BY Tipodeproductos.Descripcion, Productos.Codigoart, Productos.Descripcion " & _
-        "  ORDER BY Tipodeproductos.Descripcion, Productos.Codigoart "
-
-    
-    
-    'MsgBox sql
-    
-    
-    
-    rs.Open sql, conn, adLockOptimistic
-    
-    If (rs.BOF And rs.EOF) = False Then
-        rs.MoveFirst
-        Do While Not rs.EOF
-            Me.Grd2.AddItem ""
-            i0 = i0 + 1
-            
-        '.ColWidth(0) = 0
-        '.ColWidth(1) = 300
-        '.ColWidth(2) = 0
-        '.ColWidth(3) = 0
-        '.ColWidth(4) = 0
-        '.ColWidth(5) = 1300
-        '.ColWidth(6) = 3000
-        '.ColWidth(7) = 0
-        '.ColWidth(8) = 800
-        '.ColWidth(9) = 0
-        '.ColWidth(10) = 1500
-        '.ColWidth(11) = 0
-        
-        '.TextMatrix(0, 0) = ""
-        '.TextMatrix(0, 1) = "##"
-        '.TextMatrix(0, 2) = ""
-        '.TextMatrix(0, 3) = "NroCompbte"
-        '.TextMatrix(0, 4) = "Tipo"
-        '.TextMatrix(0, 5) = "Codigo"
-        '.TextMatrix(0, 6) = "Descripción"
-        '.TextMatrix(0, 7) = "Cliente"
-        '.TextMatrix(0, 8) = "Cant"
-        '.TextMatrix(0, 9) = "Unit"
-        '.TextMatrix(0, 10) = "Importe"
-        '.TextMatrix(0, 11) = ""
-
-            
-            Grd2.TextMatrix(Grd2.Rows - 1, 1) = i0
-            Grd2.TextMatrix(Grd2.Rows - 1, 5) = rs.Fields("Codigoart").Value
-            Grd2.TextMatrix(Grd2.Rows - 1, 6) = rs.Fields("Descripcion").Value
-            Grd2.TextMatrix(Grd2.Rows - 1, 8) = rs.Fields("cantt").Value
-            Grd2.TextMatrix(Grd2.Rows - 1, 10) = Format(rs.Fields("ImporteTT").Value, fmtIMPORTE2)
-            
-            
-            cccantidad = cccantidad + rs.Fields!cantt
-            
-            ccimportest = ccimportest + rs.Fields!ImporteTT
-
-            
-            
-            
-            
-           
-            
-            rs.MoveNext
-        Loop
-    
-        
-        
-        With Me.Grd2
-            .AddItem "" & vbTab & ""
-            .TextMatrix(.Rows - 1, 8) = cccantidad
-            .TextMatrix(.Rows - 1, 10) = Format(ccimportest, fmtIMPORTE2)
-        End With
-
-        
-        
-        
-    
-    End If
-    rs.Close
-    
-    
-    
-                
-                
-                    
-
-End Sub
-
-
-
-
-
-
 Private Sub Imprimir22()
 
 Dim nDesp As Long
@@ -1605,14 +1187,9 @@ Dim lPrintHeader As Boolean
 Printer.PaperSize = vbPRPSA4
 Printer.ScaleMode = vbCentimeters
 
-
 BL$ = "                                                                                            "
-
-
-
 lPrintHeader = True
-    
-    
+
 For nDesp = 1 To Grd2.Rows - 1
     
     If lPrintHeader Then
@@ -1914,5 +1491,492 @@ End Sub
 
 
 
+
+
+
+
+
+Private Sub loadbus11()
+
+    Dim rs As New ADODB.Recordset
+    Dim cmd As New ADODB.Command
+
+    Dim i0 As Integer
+
+    Dim cccantidad As Double
+    Dim ccunit As Double
+    Dim ccimportest As Double
+
+    cccantidad = 0
+    ccunit = 0
+    ccimportest = 0
+
+    Set cmd.ActiveConnection = conn
+
+    cmd.CommandType = adCmdStoredProc
+    cmd.CommandText = "SP_ConsultaVentasArticulos"
+
+    ' Fechas
+    cmd.Parameters.Append cmd.CreateParameter("@FechaDesde", adDate, adParamInput, , DTPicker1.Value)
+    cmd.Parameters.Append cmd.CreateParameter("@FechaHasta", adDate, adParamInput, , DTPicker2.Value)
+
+    ' Código Desde
+    If Trim$(txtcoddesde.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@CodDesde", adVarChar, adParamInput, 50, txtcoddesde.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@CodDesde", adVarChar, adParamInput, 50, Null)
+    End If
+
+    ' Código Hasta
+    If Trim$(txtcodhasta.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@CodHasta", adVarChar, adParamInput, 50, txtcodhasta.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@CodHasta", adVarChar, adParamInput, 50, Null)
+    End If
+
+    ' Descripción Desde
+    If Trim$(txtdescdesde.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@DescDesde", adVarChar, adParamInput, 200, txtdescdesde.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@DescDesde", adVarChar, adParamInput, 200, Null)
+    End If
+
+    ' Descripción Hasta
+    If Trim$(txtdeschasta.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@DescHasta", adVarChar, adParamInput, 200, txtdeschasta.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@DescHasta", adVarChar, adParamInput, 200, Null)
+    End If
+
+    ' Rubro
+    If cmbtipos.Text <> "Todos" Then
+        cmd.Parameters.Append cmd.CreateParameter("@Rubro", adVarChar, adParamInput, 100, cmbtipos.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@Rubro", adVarChar, adParamInput, 100, Null)
+    End If
+
+    ' Vendedor
+    If Cmbvendedor.Text <> "Todos" Then
+        cmd.Parameters.Append cmd.CreateParameter("@IdVendedor", adInteger, adParamInput, , Idvendedor)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@IdVendedor", adInteger, adParamInput, , Null)
+    End If
+
+    rs.Open cmd, , adOpenForwardOnly, adLockReadOnly
+
+    If Not (rs.BOF And rs.EOF) Then
+
+        'rs.MoveFirst
+
+        Do While Not rs.EOF
+
+            Grd.AddItem ""
+
+            i0 = i0 + 1
+
+            Grd.TextMatrix(Grd.Rows - 1, 1) = i0
+            Grd.TextMatrix(Grd.Rows - 1, 2) = rs!fecha
+            Grd.TextMatrix(Grd.Rows - 1, 3) = rs!sTipo & " " & rs!NroSuc & "-" & rs!NroCompbte
+
+            Grd.TextMatrix(Grd.Rows - 1, 4) = rs!Rubro
+            Grd.TextMatrix(Grd.Rows - 1, 5) = rs!CodigoArt
+            Grd.TextMatrix(Grd.Rows - 1, 6) = rs!descripcion
+            Grd.TextMatrix(Grd.Rows - 1, 7) = rs!codigo & " - " & rs!Nombre
+
+            Grd.TextMatrix(Grd.Rows - 1, 8) = rs!cantt
+            cccantidad = cccantidad + rs!cantt
+
+            Grd.TextMatrix(Grd.Rows - 1, 9) = Format(rs!UnitSIVA, fmtIMPORTE2)
+            ccunit = ccunit + rs!UnitSIVA
+
+            Grd.TextMatrix(Grd.Rows - 1, 10) = Format(rs!importe, fmtIMPORTE2)
+            ccimportest = ccimportest + rs!importe
+
+            Grd.TextMatrix(Grd.Rows - 1, 11) = rs!Id
+
+            rs.MoveNext
+
+        Loop
+
+        Grd.AddItem ""
+
+        Grd.TextMatrix(Grd.Rows - 1, 8) = cccantidad
+        Grd.TextMatrix(Grd.Rows - 1, 9) = Format(ccunit, fmtIMPORTE2)
+        Grd.TextMatrix(Grd.Rows - 1, 10) = Format(ccimportest, fmtIMPORTE2)
+
+    End If
+
+    rs.Close
+
+    Set rs = Nothing
+    Set cmd = Nothing
+
+End Sub
+
+
+
+
+
+
+
+
+
+Private Sub loadbusGrupo()
+
+    On Error GoTo ErrHandler
+
+    Dim rs As ADODB.Recordset
+    Dim cmd As ADODB.Command
+
+    Dim i0 As Long
+
+    Dim cccantidad As Double
+    Dim ccimportest As Double
+
+    Dim vCodDesde As Variant
+    Dim vCodHasta As Variant
+    Dim vDescDesde As Variant
+    Dim vDescHasta As Variant
+    Dim vRubro As Variant
+    Dim vVendedor As Variant
+
+    ' Inicializar acumuladores
+    cccantidad = 0
+    ccimportest = 0
+    i0 = 0
+
+    ' Inicializar filtros
+    vCodDesde = Null
+    vCodHasta = Null
+    vDescDesde = Null
+    vDescHasta = Null
+    vRubro = Null
+    vVendedor = Null
+
+    '---------------------------------------
+    ' FILTRO CODIGO DE PRODUCTO
+    '---------------------------------------
+
+    If Len(Trim$(Me.txtcoddesde.Text)) > 0 And _
+       Len(Trim$(Me.txtcodhasta.Text)) > 0 Then
+
+        vCodDesde = Trim$(Me.txtcoddesde.Text)
+        vCodHasta = Trim$(Me.txtcodhasta.Text)
+
+    End If
+
+    '---------------------------------------
+    ' FILTRO DESCRIPCION
+    '---------------------------------------
+
+    If Len(Trim$(Me.txtdescdesde.Text)) > 0 And _
+       Len(Trim$(Me.txtdeschasta.Text)) > 0 Then
+
+        vDescDesde = Trim$(Me.txtdescdesde.Text)
+        vDescHasta = Trim$(Me.txtdeschasta.Text)
+
+    End If
+
+    '---------------------------------------
+    ' FILTRO RUBRO
+    '---------------------------------------
+
+    If Me.cmbtipos.Text <> "Todos" Then
+
+        vRubro = Me.cmbtipos.Text
+
+    End If
+
+    '---------------------------------------
+    ' FILTRO VENDEDOR
+    '---------------------------------------
+
+    If Me.Cmbvendedor.Text <> "Todos" Then
+
+        vVendedor = CLng(Idvendedor)
+
+    End If
+
+    '---------------------------------------
+    ' CONFIGURAR STORED PROCEDURE
+    '---------------------------------------
+
+    Set cmd = New ADODB.Command
+
+    Set cmd.ActiveConnection = conn
+
+    cmd.CommandType = adCmdStoredProc
+
+    cmd.CommandText = "dbo.SP_ConsultaVentasArticulosResumen"
+
+    cmd.CommandTimeout = 120
+
+    '---------------------------------------
+    ' PARAMETROS DE FECHA
+    '---------------------------------------
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@FechaDesde", adDBDate, adParamInput, , _
+        DateValue(Me.DTPicker1.Value))
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@FechaHasta", adDBDate, adParamInput, , _
+        DateValue(Me.DTPicker2.Value))
+
+    '---------------------------------------
+    ' PARAMETROS CODIGO
+    '---------------------------------------
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@CodDesde", adVarChar, adParamInput, 50, _
+        vCodDesde)
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@CodHasta", adVarChar, adParamInput, 50, _
+        vCodHasta)
+
+    '---------------------------------------
+    ' PARAMETROS DESCRIPCION
+    '---------------------------------------
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@DescDesde", adVarChar, adParamInput, 200, _
+        vDescDesde)
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@DescHasta", adVarChar, adParamInput, 200, _
+        vDescHasta)
+
+    '---------------------------------------
+    ' PARAMETRO RUBRO
+    '---------------------------------------
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@Rubro", adVarChar, adParamInput, 100, _
+        vRubro)
+
+    '---------------------------------------
+    ' PARAMETRO VENDEDOR
+    '---------------------------------------
+
+    cmd.Parameters.Append cmd.CreateParameter( _
+        "@IdVendedor", adInteger, adParamInput, , _
+        vVendedor)
+
+    '---------------------------------------
+    ' EJECUTAR STORED PROCEDURE
+    '---------------------------------------
+
+    Set rs = cmd.Execute
+
+    '---------------------------------------
+    ' CARGAR GRILLA
+    '---------------------------------------
+
+    Do While Not rs.EOF
+
+        Me.Grd2.AddItem ""
+
+        i0 = i0 + 1
+
+        With Me.Grd2
+
+            .TextMatrix(.Rows - 1, 1) = i0
+
+            .TextMatrix(.Rows - 1, 5) = _
+                rs.Fields("Codigoart").Value
+
+            .TextMatrix(.Rows - 1, 6) = _
+                rs.Fields("Descripcion").Value
+
+            .TextMatrix(.Rows - 1, 8) = _
+                rs.Fields("cantt").Value
+
+            .TextMatrix(.Rows - 1, 10) = _
+                Format(rs.Fields("ImporteTT").Value, fmtIMPORTE2)
+
+        End With
+
+        '---------------------------------------
+        ' ACUMULAR TOTALES
+        '---------------------------------------
+
+        cccantidad = cccantidad + _
+                     CDbl(rs.Fields("cantt").Value)
+
+        ccimportest = ccimportest + _
+                      CDbl(rs.Fields("ImporteTT").Value)
+
+        rs.MoveNext
+
+    Loop
+
+    '---------------------------------------
+    ' MOSTRAR TOTALES
+    '---------------------------------------
+
+    If i0 > 0 Then
+
+        With Me.Grd2
+
+            .AddItem ""
+
+            .TextMatrix(.Rows - 1, 8) = cccantidad
+
+            .TextMatrix(.Rows - 1, 10) = _
+                Format(ccimportest, fmtIMPORTE2)
+
+        End With
+
+    End If
+
+    '---------------------------------------
+    ' CERRAR RECORDSET
+    '---------------------------------------
+
+    If rs.State = adStateOpen Then
+        rs.Close
+    End If
+
+    Set rs = Nothing
+    Set cmd = Nothing
+
+    Exit Sub
+
+ErrHandler:
+
+    MsgBox "Error en loadbus22: " & Err.Description, _
+           vbCritical, "Consulta de ventas"
+
+    On Error Resume Next
+
+    If Not rs Is Nothing Then
+        If rs.State = adStateOpen Then rs.Close
+    End If
+
+    Set rs = Nothing
+    Set cmd = Nothing
+
+End Sub
+
+
+
+
+
+Private Sub loadbus()
+
+    Dim rs As New ADODB.Recordset
+    Dim cmd As New ADODB.Command
+
+    Dim i0 As Integer
+
+    Dim cccantidad As Double
+    Dim ccunit As Double
+    Dim ccimportest As Double
+
+    cccantidad = 0
+    ccunit = 0
+    ccimportest = 0
+
+    Set cmd.ActiveConnection = conn
+
+    cmd.CommandType = adCmdStoredProc
+    cmd.CommandText = "SP_ConsultaVentasArticulos"
+
+    ' Fechas
+    cmd.Parameters.Append cmd.CreateParameter("@FechaDesde", adDate, adParamInput, , DTPicker1.Value)
+    cmd.Parameters.Append cmd.CreateParameter("@FechaHasta", adDate, adParamInput, , DTPicker2.Value)
+
+    ' Código Desde
+    If Trim$(txtcoddesde.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@CodDesde", adVarChar, adParamInput, 50, txtcoddesde.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@CodDesde", adVarChar, adParamInput, 50, Null)
+    End If
+
+    ' Código Hasta
+    If Trim$(txtcodhasta.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@CodHasta", adVarChar, adParamInput, 50, txtcodhasta.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@CodHasta", adVarChar, adParamInput, 50, Null)
+    End If
+
+    ' Descripción Desde
+    If Trim$(txtdescdesde.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@DescDesde", adVarChar, adParamInput, 200, txtdescdesde.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@DescDesde", adVarChar, adParamInput, 200, Null)
+    End If
+
+    ' Descripción Hasta
+    If Trim$(txtdeschasta.Text) <> "" Then
+        cmd.Parameters.Append cmd.CreateParameter("@DescHasta", adVarChar, adParamInput, 200, txtdeschasta.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@DescHasta", adVarChar, adParamInput, 200, Null)
+    End If
+
+    ' Rubro
+    If cmbtipos.Text <> "Todos" Then
+        cmd.Parameters.Append cmd.CreateParameter("@Rubro", adVarChar, adParamInput, 100, cmbtipos.Text)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@Rubro", adVarChar, adParamInput, 100, Null)
+    End If
+
+    ' Vendedor
+    If Cmbvendedor.Text <> "Todos" Then
+        cmd.Parameters.Append cmd.CreateParameter("@IdVendedor", adInteger, adParamInput, , Idvendedor)
+    Else
+        cmd.Parameters.Append cmd.CreateParameter("@IdVendedor", adInteger, adParamInput, , Null)
+    End If
+
+    rs.Open cmd, , adOpenForwardOnly, adLockReadOnly
+
+    If Not (rs.BOF And rs.EOF) Then
+
+        'rs.MoveFirst  no es necesario
+        Do While Not rs.EOF
+
+            Grd.AddItem ""
+
+            i0 = i0 + 1
+
+            Grd.TextMatrix(Grd.Rows - 1, 1) = i0
+            Grd.TextMatrix(Grd.Rows - 1, 2) = rs!fecha
+            Grd.TextMatrix(Grd.Rows - 1, 3) = rs!sTipo & " " & rs!NroSuc & "-" & rs!NroCompbte
+
+            Grd.TextMatrix(Grd.Rows - 1, 4) = rs!Rubro
+            Grd.TextMatrix(Grd.Rows - 1, 5) = rs!CodigoArt
+            Grd.TextMatrix(Grd.Rows - 1, 6) = rs!descripcion
+            Grd.TextMatrix(Grd.Rows - 1, 7) = rs!codigo & " - " & rs!Nombre
+
+            Grd.TextMatrix(Grd.Rows - 1, 8) = rs!cantt
+            cccantidad = cccantidad + rs!cantt
+
+            Grd.TextMatrix(Grd.Rows - 1, 9) = Format(rs!UnitSIVA, fmtIMPORTE2)
+            ccunit = ccunit + rs!UnitSIVA
+
+            Grd.TextMatrix(Grd.Rows - 1, 10) = Format(rs!importe, fmtIMPORTE2)
+            ccimportest = ccimportest + rs!importe
+
+            Grd.TextMatrix(Grd.Rows - 1, 11) = rs!Id
+
+            rs.MoveNext
+
+        Loop
+
+        Grd.AddItem ""
+
+        Grd.TextMatrix(Grd.Rows - 1, 8) = cccantidad
+        Grd.TextMatrix(Grd.Rows - 1, 9) = Format(ccunit, fmtIMPORTE2)
+        Grd.TextMatrix(Grd.Rows - 1, 10) = Format(ccimportest, fmtIMPORTE2)
+
+    End If
+
+    rs.Close
+
+    Set rs = Nothing
+    Set cmd = Nothing
+
+End Sub
 
 

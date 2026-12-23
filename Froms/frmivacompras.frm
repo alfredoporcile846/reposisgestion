@@ -567,7 +567,7 @@ Private Sub CentrodeCostos()
 
 End Sub
 
-Private Sub cmdaceptar_Click()
+Private Sub cmdAceptar_Click()
 
 grdcompras.Rows = 1
 
@@ -649,7 +649,7 @@ If (rs.BOF And rs.EOF) = False Then
     Do While Not rs.EOF
         With grdcompras
             .Rows = .Rows + 1
-            .TextMatrix(Fila, 1) = rs!Fecha
+            .TextMatrix(Fila, 1) = rs!fecha
             .TextMatrix(Fila, 2) = rs!RazonSocial
             .TextMatrix(Fila, 3) = IIf(IsNull(rs!CUIT), "", rs!CUIT)
             .TextMatrix(Fila, 4) = rs!Compbte
@@ -675,7 +675,7 @@ If (rs.BOF And rs.EOF) = False Then
                 .TextMatrix(Fila, 17) = 0
                 .TextMatrix(Fila, 18) = 0
             Else
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     '.TextMatrix(Fila, 7) = Rs!neto
                     .TextMatrix(Fila, 7) = (rs!neto + rs!NETO4)
                     tneto21 = tneto21 + (rs!neto + rs!NETO4)
@@ -686,7 +686,7 @@ If (rs.BOF And rs.EOF) = False Then
                 
                 .TextMatrix(Fila, 7) = Format(.TextMatrix(Fila, 7), fmtNUMERO)
                 
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 8) = rs!neto2
                     tneto105 = tneto105 + rs!neto2
                 Else
@@ -695,7 +695,7 @@ If (rs.BOF And rs.EOF) = False Then
                 End If
                 .TextMatrix(Fila, 8) = Format(.TextMatrix(Fila, 8), fmtNUMERO)
             
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 9) = rs!neto3
                     tneto27 = tneto27 + rs!neto3
                 Else
@@ -706,9 +706,9 @@ If (rs.BOF And rs.EOF) = False Then
                 
                 
                 
-                If rs!Tipo <> 3 Then
-                    .TextMatrix(Fila, 10) = (rs![IVA 21] + rs!iva25)
-                    tiva21 = tiva21 + rs![IVA 21] + rs!iva25
+                If rs!tipo <> 3 Then
+                    .TextMatrix(Fila, 10) = (rs!iva21 + rs!iva25)
+                    tiva21 = tiva21 + rs!iva21 + rs!iva25
                 Else
                     .TextMatrix(Fila, 10) = (rs![IVA 21] + rs!iva25) * -1
                     tiva21 = tiva21 - (rs![IVA 21] + rs!iva25)
@@ -716,16 +716,16 @@ If (rs.BOF And rs.EOF) = False Then
                 
                 .TextMatrix(Fila, 10) = Format(.TextMatrix(Fila, 10), fmtNUMERO)
              
-                If rs!Tipo <> 3 Then
-                    .TextMatrix(Fila, 11) = rs![iva 105]
-                    tiva105 = tiva105 + rs![iva 105]
+                If rs!tipo <> 3 Then
+                    .TextMatrix(Fila, 11) = rs!iva105
+                    tiva105 = tiva105 + rs!iva105
                 Else
-                    .TextMatrix(Fila, 11) = rs![iva 105] * -1
-                    tiva105 = tiva105 - rs![iva 105]
+                    .TextMatrix(Fila, 11) = rs!iva105 * -1
+                    tiva105 = tiva105 - rs!iva105
                 End If
                 .TextMatrix(Fila, 11) = Format(.TextMatrix(Fila, 11), fmtNUMERO)
                 
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 12) = rs!iva27
                     tiva27 = tiva27 + rs!iva27
                 Else
@@ -734,7 +734,7 @@ If (rs.BOF And rs.EOF) = False Then
                 End If
                 .TextMatrix(Fila, 12) = Format(.TextMatrix(Fila, 12), fmtNUMERO)
                 
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 13) = rs!NOGRAVADO
                     tnograv = tnograv + rs!NOGRAVADO
                 Else
@@ -743,7 +743,7 @@ If (rs.BOF And rs.EOF) = False Then
                 End If
                 .TextMatrix(Fila, 13) = Format(.TextMatrix(Fila, 13), fmtNUMERO)
                 
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 14) = rs!EXENTO
                     texento = texento + rs!EXENTO
                 Else
@@ -752,7 +752,7 @@ If (rs.BOF And rs.EOF) = False Then
                 End If
                 .TextMatrix(Fila, 14) = Format(.TextMatrix(Fila, 14), fmtNUMERO)
              
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 15) = rs!reteniva
                     treteniva = treteniva + rs!reteniva
                 Else
@@ -761,7 +761,7 @@ If (rs.BOF And rs.EOF) = False Then
                 End If
                 .TextMatrix(Fila, 15) = Format(.TextMatrix(Fila, 15), fmtNUMERO)
                 
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 16) = rs!retenibr
                     treteniibb = treteniibb + rs!retenibr
                 Else
@@ -771,7 +771,7 @@ If (rs.BOF And rs.EOF) = False Then
                 .TextMatrix(Fila, 16) = Format(.TextMatrix(Fila, 16), fmtNUMERO)
                 
                 
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 17) = rs!RETGANAN
                     tretengan = tretengan + rs!RETGANAN
                 Else
@@ -782,7 +782,7 @@ If (rs.BOF And rs.EOF) = False Then
                 
                 
                 
-                If rs!Tipo <> 3 Then
+                If rs!tipo <> 3 Then
                     .TextMatrix(Fila, 18) = rs!total
                     ttotal = ttotal + rs!total
                 Else
@@ -983,7 +983,7 @@ Dim currTransporte(6) As Double
 Dim currTotal(6) As Double
 
 Dim ngravado As Double
-Dim Iva As Double
+Dim IVA As Double
 Dim nngravado As Double
 Dim riva As Double
 Dim riibb As Double
@@ -1016,7 +1016,7 @@ Printer.Orientation = 2
     nLinea = 1
     While nLinea <= nMax
     ngravado = 0
-    Iva = 0
+    IVA = 0
     nngravado = 0
     riva = 0
     riibb = 0
@@ -1086,10 +1086,10 @@ Printer.Orientation = 2
             Printer.Print Format(nngravado, "#,##0.00");
             
             
-            Iva = (CDbl(grdcompras.TextMatrix(nLinea, 10)) + CDbl(grdcompras.TextMatrix(nLinea, 11)) + CDbl(grdcompras.TextMatrix(nLinea, 12)))
-            aux = Right("00,000.00", Len(Format(Iva, "#,##0.00")))
+            IVA = (CDbl(grdcompras.TextMatrix(nLinea, 10)) + CDbl(grdcompras.TextMatrix(nLinea, 11)) + CDbl(grdcompras.TextMatrix(nLinea, 12)))
+            aux = Right("00,000.00", Len(Format(IVA, "#,##0.00")))
             Printer.CurrentX = 17 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
-            Printer.Print Format(Iva, "#,##0.00");
+            Printer.Print Format(IVA, "#,##0.00");
 
             
             
@@ -1319,7 +1319,7 @@ cmbPcias.Clear
 If (rs.BOF And rs.EOF) = False Then
     rs.MoveFirst
     Do While Not rs.EOF
-        cmbPcias.AddItem rs!Descripcion
+        cmbPcias.AddItem rs!descripcion
         rs.MoveNext
     Loop
 End If

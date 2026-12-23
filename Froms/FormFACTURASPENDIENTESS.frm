@@ -223,117 +223,52 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-
 Option Explicit
-
 Dim dia1 As String
 Dim mes1 As String
 Dim ano1 As String
-
-
 Dim dia2 As String
 Dim mes2 As String
 Dim ano2 As String
-
 
 Dim crApp As New CRAXDRT.Application
 Dim crReport As New CRAXDRT.Report
 Dim sql As String
 
-
 Dim Idvendedor As Long
-
-
 Dim conn As New ADODB.Connection
-
-
 Dim a As Integer
 
-
-
-
-
-
-
-
-
-
-
-
 Private Sub btnCancelar_Click()
-
-Call Unload(Me)
-
+    Call Unload(Me)
 End Sub
 
 Private Sub btnOk_Click()
-
-
-'do evente
-
-
-'lblEstado.Caption = "Calculando Saldos iniciales..."
 DoEvents
-
-
 Call consultarpt
-
 DoEvents
-
-
 a = 1
-
-
-
 End Sub
 
 Private Sub Cmbvendedor_Click()
-
-
-If Cmbvendedor.Text <> "Todos" Then
-    Idvendedor = Cmbvendedor.ItemData(Cmbvendedor.ListIndex)
-Else
-    Idvendedor = 0
-End If
-
-
-
-
-
+    If Cmbvendedor.Text <> "Todos" Then
+        Idvendedor = Cmbvendedor.ItemData(Cmbvendedor.ListIndex)
+    Else
+        Idvendedor = 0
+    End If
 End Sub
 
 Private Sub Form_Load()
-
-    If Principal.lblflato.BorderStyle = 0 Then
-        
-        
-        Me.BackColor = &H8000000F
-        conn.ConnectionString = Connect
-    Else
-        Me.BackColor = &H80&
-        conn.ConnectionString = ConnectPRUEBA
-    End If
-    conn.Open
-
-
-
+conn.ConnectionString = Connect
+conn.Open
 Call Loadvendeor(Cmbvendedor)
 Call consultarpt
-
-
-    Call PieDeFormulario(Me)
+Call PieDeFormulario(Me)
 End Sub
-
 
 Private Sub Form_Resize()
 Call RPTsize(CRViewer1, Me)
 End Sub
-
-
-
-
-
-
 Private Sub RPTsize(reporte As Object, formulario As Form)
 reporte.Top = 1200
 reporte.Left = 0
@@ -341,24 +276,8 @@ reporte.Height = formulario.ScaleHeight - 2500
 reporte.Width = formulario.ScaleWidth
 End Sub
 
-
-
-
-
-
-
-
-
-
-
 Private Sub consultarpt()
-
-
-
 Dim sql As String
-
-
-
 
 If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
 
@@ -369,140 +288,52 @@ If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
     dia2 = Day(Me.TextFechaHasta.Text)
     mes2 = Format(Month(Me.TextFechaHasta.Text), "00")
     ano2 = Year(Me.TextFechaHasta.Text)
-
-
+    
     sql = " UPDATE Vendedor SET Vendedor.Consperiodo =  '" & Me.TextFechaDesde.Text & " - " & Me.TextFechaHasta.Text & "'"
     conn.Execute sql
-
-
-
 Else
-
-
     sql = " UPDATE Vendedor SET Vendedor.Consperiodo =  ' ' "
     conn.Execute sql
-
-
-
-
-
 End If
 
-
-'CR1.SelectionFormula = "{Ofertas.OferFechaPropuesta} in Date(" & Agno1 & "," & mes1 & "," _
-'& Dia1 & ") to Date(" & Agno2 & "," & Mes2 & "," & Dia2 & ")"
-
-
-
-'If Len(Trim$(Me.txtcodprov.Text)) > 0 Then
-'    'Set crReport = crApp.OpenReport(App.Path & "\rptrecibosHistorial.rpt")
-'    Set crReport = crApp.OpenReport(IIf(Principal.lblflato.BorderStyle = 0, Connectrpt, ConnectPRUEBArpt) & "rptrecibosHistorial.rpt")
-'    sql = " {Ctacte.Tipo}=7 AND {Ctacte.Codigo} = " & CLng(Me.txtcodprov.Text)
-'    crReport.RecordSelectionFormula = sql
-'Else
-    'Set crReport = crApp.OpenReport(App.Path & "\rptrecibosHistorial.rpt")
-    
-    
-    
-    
-    
-    
-    
-    'sql = " {Chequexreci.Utilizado}= 'S' and {Chequexreci.Fecha} in date (" & ano1 & "," & mes1 & "," & dia1 & ") to date (" & ano2 & "," & mes2 & "," & dia2 & ")         "
-    'crReport.RecordSelectionFormula = sql
-'End If
-
-
-    
-Set crReport = crApp.OpenReport(Connectrpt & "Facturaspendientesss.rpt")
-
-
+Set crReport = crApp.OpenReport(Connectrpt & "Reportes\Facturaspendientesss.rpt")
+Call ConfigurarConexionCrystal(crReport)
 sql = " {@SALTOTAL}>0 "
-
 
 If Idvendedor > 0 Then
     sql = sql & " AND {Informavtascobranzas.VendFact}= " & Idvendedor
 End If
 
-
-
 If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
     sql = sql & " AND {Informavtascobranzas.Fecha} in date (" & ano1 & "," & mes1 & "," & dia1 & ") to date (" & ano2 & "," & mes2 & "," & dia2 & ")  "
 End If
 
-
-
-
-
 crReport.RecordSelectionFormula = sql
-
-
 CRViewer1.ReportSource = crReport
-
 CRViewer1.ViewReport
-
-
-
-
 End Sub
-
-
-
-
-
-
-
-
 
 Private Sub Form_Unload(Cancel As Integer)
-
     On Error Resume Next
     conn.Close
-
-
 End Sub
 
-
 Private Sub TextFechaDesde_KeyPress(KeyAscii As Integer)
-
     KeyAscii = fmtFecha(TextFechaDesde, KeyAscii)
-
-
 End Sub
 
 Private Sub TextFechaHasta_KeyPress(KeyAscii As Integer)
-
     KeyAscii = fmtFecha(TextFechaHasta, KeyAscii)
-
-
 End Sub
 
-
-
-
-
-
-
-
-
-
-
 Private Sub Loadvendeor(Cmb As ComboBox)
-
 Dim sql As String
-
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
     
-
-
-
-sql = " SELECT Vendedor.Id, Vendedor.Nombre " & _
+    sql = " SELECT Vendedor.Id, Vendedor.Nombre " & _
       " From Vendedor " & _
       " ORDER BY Vendedor.Nombre "
-
-
-
 
 rs.Open sql, conn, adLockOptimistic
 
@@ -521,55 +352,12 @@ End With
 rs.Close
 
 Cmb.ListIndex = 0
-
-
-
-
 End Sub
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Private Sub Timer1_Timer()
-
 If a < 2 Then
     a = a + 1
     CRViewer1.Refresh
 End If
 
-
 End Sub
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

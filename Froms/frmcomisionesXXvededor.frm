@@ -180,7 +180,7 @@ Begin VB.Form frmcomisionesXXvededor
          _ExtentX        =   2566
          _ExtentY        =   529
          _Version        =   393216
-         Format          =   120324097
+         Format          =   199819265
          CurrentDate     =   38836
       End
       Begin MSComCtl2.DTPicker DTPicker1 
@@ -192,7 +192,7 @@ Begin VB.Form frmcomisionesXXvededor
          _ExtentX        =   2566
          _ExtentY        =   529
          _Version        =   393216
-         Format          =   120324097
+         Format          =   199819265
          CurrentDate     =   38836
       End
       Begin VB.Label Label3 
@@ -296,33 +296,22 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
-
 Dim aux As String
 Dim sqlord As String
 Dim BL As String
 Dim xordensql As String
 Dim conn As New ADODB.Connection
-
 Dim NombreArchivo As String
-
 Dim BLSTR As String
-
-
 Dim Idvendedor As Long
 
-
-
 Private Sub BtnexpExcel_Click()
-
 On Error GoTo cancelar
-
 'Controles.Filter = "Archivos de texto (*.txt)|*.txt|texto enriquecido_(*.rtf)|*.rtf|archivos de cllipper5(*.prg)|*.prg| todos los archivos(*.*)|*.* "
-
 Controles.Filter = "Archivos de Excel (*.xls)|*.xls|*.* "
 Controles.FilterIndex = 1
 Controles.ShowSave
 NombreArchivo = Controles.FileName
-
 'If Controles.FilterIndex <> 2 Then
 '    Texto.SaveFile NombreArchivo, rtfText
 'Else
@@ -330,127 +319,62 @@ NombreArchivo = Controles.FileName
 '    NombreArchivo = Left(NombreArchivo, Len(NombreArchivo) - 3) & "rtf"
 'End If
 'Texto.SaveFile NombreArchivo
-
 'If Exportar_Excel(App.Path & "\libro1.xls", Grd) Then
 If Exportar_Excel(NombreArchivo, Grd) Then
     MsgBox " Datos exportados en " & NombreArchivo, vbInformation
 End If
-
-
 cancelar:
 Exit Sub
-
-
-
-
-
 End Sub
 
 Private Sub BtnImprimir_Click()
-
-
-Call ImprimirListado
-
-
-
-
+    Call ImprimirListado
 End Sub
 
 Private Sub btnLimpiar_Click()
-
-Call Loadvendeor(Cmbvendedor)
-Call ConfGrilla
-
-
-
+    Call Loadvendeor(Cmbvendedor)
+    Call ConfGrilla
 End Sub
 
 Private Sub btnSalir_Click()
-
-Call Unload(Me)
-
-
-
+    Call Unload(Me)
 End Sub
 
 Private Sub Cmbvendedor_Click()
-
 If Cmbvendedor.Text <> "Todos" Then
     Idvendedor = Cmbvendedor.ItemData(Cmbvendedor.ListIndex)
 Else
     Idvendedor = 0
 End If
-
-
-
-
 End Sub
 
 Private Sub cmdConsultar_Click()
-
 Call ConfGrilla
 Call loadbus
-
 End Sub
 
 Private Sub Form_Load()
 
-
-
-
-If Principal.lblflato.BorderStyle = 0 Then
-    
-    
-    Me.BackColor = &H8000000F
-    conn.ConnectionString = Connect
-Else
-    Me.BackColor = &H80&
-    conn.ConnectionString = ConnectPRUEBA
-End If
-
+conn.ConnectionString = Connect
 conn.Open
-
-
-
 Call CenterWin(Me)
 Call ConfGrilla
-
 Call Loadvendeor(Me.Cmbvendedor)
-
-
-
-
 Me.DTPicker1.Value = Date - 40
-
 Me.DTPicker2.Value = Date
+Call PieDeFormulario(Me)
 
-
-
-    Call PieDeFormulario(Me)
 End Sub
 
-
-
-
 Private Sub Loadvendeor(Cmb As ComboBox)
-
 Dim sql As String
-
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
-    
-
-
 
 sql = " SELECT Vendedor.Id, Vendedor.Nombre " & _
       " From Vendedor " & _
       " ORDER BY Vendedor.Nombre "
-
-
-
-
 rs.Open sql, conn, adLockOptimistic
-
 With rs
     Cmb.Clear
     Cmb.AddItem "Todos"
@@ -464,57 +388,21 @@ With rs
     End If
 End With
 rs.Close
-
 Cmb.ListIndex = 0
-
-
-
-
 End Sub
-
-
-
-
-
-
-
-
-
 
 Private Sub Form_Unload(Cancel As Integer)
-
     On Error Resume Next
     conn.Close
-
-
 End Sub
-
-
-
-
-
-
-
-
-
-
-
 
 Private Function ConfGrilla()
     Dim s As Integer
     With Me.Grd
-        
-        '.FixedCols = 0
-        '.FixedCols = 1
-        
         .CellFontSize = 8
         .Clear
         .Cols = 12
-        
-        '.FixedCols = 2
-
         .Rows = 1
-        
         .ColWidth(0) = 0
         .ColWidth(1) = 0
         .ColWidth(2) = 1050
@@ -552,46 +440,21 @@ Private Function ConfGrilla()
             .CellBackColor = vbCyan
         
         Next s
-        
-        
         .ColAlignment(7) = 7
         .ColAlignment(8) = 7
-        
         .ColAlignment(9) = 7
         .ColAlignment(10) = 7
         .ColAlignment(11) = 7
-        
-        
-        
-        
         '.MergeCol(2) = True
         '.MergeCol(3) = True
         '.MergeCol(4) = True
         '.MergeCol(5) = True
-        
         '.MergeRow(0) = True
-
-        
-        
     End With
     
 End Function
 
-
-
-
-
-
-
-
-
-
-
-
-
 Private Sub loadbus()
-        
-    
     Dim rs As New ADODB.Recordset
     Set rs = New ADODB.Recordset
     
@@ -604,14 +467,10 @@ Private Sub loadbus()
     'lblcanttotal.Caption = 0
     'lbltotalNETO.Caption = 0
     
-    
     Dim sumtotal As Double
     Dim sumcancelado As Double
     Dim sumiva As Double
     Dim sumsaldoss As Double
-    
-    
-    
     
     sumtotal = 0
     sumcancelado = 0
@@ -625,36 +484,19 @@ Private Sub loadbus()
     
   If Me.lblflato.BorderStyle = 1 Then
     
-    
-    
-    
-  sql = " SELECT Ctacte.id, Ctacte.Fecha, Ctacte.Tipo, Ctacte.flato, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Codigo, Ctacte.Nombre, Ctacte.VendFact, Ctacte.Total, Vendedor.comisionvta, [ctacte].[total]*([vendedor].[comisionvta]/100) AS Arancel " & _
+    sql = " SELECT Ctacte.id, Ctacte.Fecha, Ctacte.Tipo, Ctacte.flato, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Codigo, Ctacte.Nombre, Ctacte.VendFact, Ctacte.Total, Vendedor.comisionvta, [ctacte].[total]*([vendedor].[comisionvta]/100) AS Arancel " & _
         " FROM Ctacte INNER JOIN Vendedor ON Ctacte.VendFact = Vendedor.Id " & _
-        " WHERE (((Ctacte.Fecha) Between     #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "# ) AND ((Ctacte.Tipo)=7)  AND ((Ctacte.Nrosuc)<>'0002')    AND ((Ctacte.VendFact)= " & Idvendedor & " )) " & _
+        " WHERE (((Ctacte.Fecha) Between  '" & Format(Me.DTPicker1.Value, "yyyymmdd") & "'" & " and  '" & Format(Me.DTPicker2.Value, "yyyymmdd") & "' ) AND   Ctacte.Tipo = 7  AND  Ctacte.Nrosuc <>'9999'   AND ((Ctacte.VendFact)= " & Idvendedor & " )) " & _
         " ORDER BY Ctacte.Fecha, Ctacte.NroCompbte "
 
-    
-    
-    
   Else
     
-    
-    
-    
-    
   sql = " SELECT Ctacte.id, Ctacte.Fecha, Ctacte.Tipo, Ctacte.flato, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Codigo, Ctacte.Nombre, Ctacte.VendFact, Ctacte.Total, Vendedor.comisionvta, [ctacte].[total]*([vendedor].[comisionvta]/100) AS Arancel " & _
         " FROM Ctacte INNER JOIN Vendedor ON Ctacte.VendFact = Vendedor.Id " & _
-        " WHERE (((Ctacte.Fecha) Between     #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "# )  AND ((Ctacte.flato) = 0) AND ((Ctacte.Tipo)=7)  AND ((Ctacte.Nrosuc)<>'0002')  AND ((Ctacte.VendFact)= " & Idvendedor & " )) " & _
+        " WHERE (((Ctacte.Fecha) Between     #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "# )  AND ((Ctacte.flato) = 0) AND ((Ctacte.Tipo)=7)  AND ((Ctacte.Nrosuc)<>'9999')  AND ((Ctacte.VendFact)= " & Idvendedor & " )) " & _
         " ORDER BY Ctacte.Fecha, Ctacte.NroCompbte "
 
-    
-    
-    
-    
   End If
-    
-    
-    
     
     
     rs.Open sql, conn, adLockOptimistic
@@ -669,7 +511,7 @@ Private Sub loadbus()
             Grd.TextMatrix(Grd.Rows - 1, 2) = rs.Fields!fecha
             Grd.TextMatrix(Grd.Rows - 1, 3) = "Recibo"
             Grd.TextMatrix(Grd.Rows - 1, 4) = rs.Fields!NroSuc & "-" & rs.Fields!nrocompbte
-            Grd.TextMatrix(Grd.Rows - 1, 5) = rs.Fields!Codigo
+            Grd.TextMatrix(Grd.Rows - 1, 5) = rs.Fields!codigo
             Grd.TextMatrix(Grd.Rows - 1, 6) = rs.Fields("Nombre")
             Grd.TextMatrix(Grd.Rows - 1, 7) = Format(rs.Fields!total, fmtIMPORTE2)
             Grd.TextMatrix(Grd.Rows - 1, 8) = Format(rs.Fields!Arancel, fmtIMPORTE2)
@@ -698,36 +540,13 @@ Private Sub loadbus()
 
 End Sub
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Private Sub ImprimirListado()
-
 Dim nDesp As Long
 Dim gcol As Long
 Dim Printcol As Double
-
 Dim sTemp As String
 Dim lPrintHeader As Boolean
-
-
 Dim aux As String
-
-
 
 'If printerpdfsn = False Then
 '    printerqueuso = printeractual
@@ -743,12 +562,9 @@ Dim aux As String
 '    End If
 'Next
 
-
 Printer.Orientation = 1
 Printer.PaperSize = vbPRPSA4
 Printer.ScaleMode = vbCentimeters
-
-
 BLSTR = "                                                                                            "
 
 lPrintHeader = True
@@ -776,13 +592,10 @@ With Me.Grd
         
         
         
-                'aux = Right("00,000.00", Len(Format(gridDetalle.TextMatrix(nDesp, 10), "#,##0.00")))
-                'Printer.CurrentX = 17.5 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
-                'Printer.Print Format(gridDetalle.TextMatrix(nDesp, 10), "#,##0.00")
-
-        
+       'aux = Right("00,000.00", Len(Format(gridDetalle.TextMatrix(nDesp, 10), "#,##0.00")))
+       'Printer.CurrentX = 17.5 + Printer.TextWidth("00,000.00") - Printer.TextWidth(aux)
+       'Printer.Print Format(gridDetalle.TextMatrix(nDesp, 10), "#,##0.00")
        ' If nDesp = .Rows - 1 Then
-        
        '     Printer.Line (0, Printer.CurrentY + 0.2)-(Printer.ScaleWidth, Printer.CurrentY + 0.2)
        '     Printer.CurrentY = Printer.CurrentY + 0.2
        '     Printer.Font.Bold = True

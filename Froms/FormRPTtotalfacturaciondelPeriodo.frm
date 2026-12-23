@@ -1,6 +1,6 @@
 VERSION 5.00
 Object = "{C4847593-972C-11D0-9567-00A0C9273C2A}#8.0#0"; "crviewer.dll"
-Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"
+Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
 Begin VB.Form FormRPTtotalfacturaciondelPeriodo 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Totales de facturacion por periodo"
@@ -12,8 +12,8 @@ Begin VB.Form FormRPTtotalfacturaciondelPeriodo
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   0
-   ScaleWidth      =   0
+   ScaleHeight     =   8340
+   ScaleWidth      =   11910
    WindowState     =   2  'Maximized
    Begin VB.TextBox TextFechaHasta 
       Height          =   285
@@ -132,159 +132,57 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
-
-
-
-
-
-
-
 Dim dia1 As String
 Dim mes1 As String
 Dim ano1 As String
-
-
 Dim dia2 As String
 Dim mes2 As String
 Dim ano2 As String
-
-
 Dim crApp As New CRAXDRT.Application
 Dim crReport As New CRAXDRT.Report
 Dim sql As String
-
-
-
-
-
-
-
-
-
-
 Dim conn As New ADODB.Connection
-
-
-
 Private Sub btnCancelar_Click()
-
-Call Unload(Me)
-
-
+    Call Unload(Me)
 End Sub
-
 Private Sub btnOk_Click()
-
-Call consultarpt
-
-
+    Call consultarpt
 End Sub
 
 Private Sub Form_Load()
-
-
 Me.BackColor = &H8000000F
 conn.ConnectionString = Connect
-
-
 conn.Open
-
-
-
 Call CenterWin(Me)
-
 Call consultarpt
-
-
-
-
-
-
-
-    Call PieDeFormulario(Me)
+Call PieDeFormulario(Me)
 End Sub
-
-
-
-
-
-
-
-
-
-
-
-
-
 Private Sub Form_Resize()
 Call RPTsize(CRViewer1, Me)
 End Sub
-
-
-
-
-
-
 Private Sub RPTsize(reporte As Object, formulario As Form)
 reporte.Top = 1200
 reporte.Left = 0
 reporte.Height = formulario.ScaleHeight - 2500
 reporte.Width = formulario.ScaleWidth
 End Sub
-
-
-
-
-
-
-
-
-
-
-
 Private Sub consultarpt()
-
-
-
 Dim sql As String
-
-
-
-
 If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
-
     dia1 = Day(Me.TextFechaDesde.Text)
     mes1 = Format(Month(Me.TextFechaDesde.Text), "00")
     ano1 = Year(Me.TextFechaDesde.Text)
-
     dia2 = Day(Me.TextFechaHasta.Text)
     mes2 = Format(Month(Me.TextFechaHasta.Text), "00")
     ano2 = Year(Me.TextFechaHasta.Text)
-
-
     sql = " UPDATE Vendedor SET Vendedor.Consperiodo =  '" & Me.TextFechaDesde.Text & " Y " & Me.TextFechaHasta.Text & "'"
     conn.Execute sql
-
-
-
 Else
-
-
     sql = " UPDATE Vendedor SET Vendedor.Consperiodo =  ' ' "
     conn.Execute sql
-
-
-
-
-
 End If
-
-
 'CR1.SelectionFormula = "{Ofertas.OferFechaPropuesta} in Date(" & Agno1 & "," & mes1 & "," _
 '& Dia1 & ") to Date(" & Agno2 & "," & Mes2 & "," & Dia2 & ")"
-
-
-
 'If Len(Trim$(Me.txtcodprov.Text)) > 0 Then
 '    'Set crReport = crApp.OpenReport(App.Path & "\rptrecibosHistorial.rpt")
 '    Set crReport = crApp.OpenReport(IIf(Principal.lblflato.BorderStyle = 0, Connectrpt, ConnectPRUEBArpt) & "rptrecibosHistorial.rpt")
@@ -292,93 +190,31 @@ End If
 '    crReport.RecordSelectionFormula = sql
 'Else
     'Set crReport = crApp.OpenReport(App.Path & "\rptrecibosHistorial.rpt")
-    
-    
-    
-    
-    
-    
-    
     'sql = " {Chequexreci.Utilizado}= 'S' and {Chequexreci.Fecha} in date (" & ano1 & "," & mes1 & "," & dia1 & ") to date (" & ano2 & "," & mes2 & "," & dia2 & ")         "
     'crReport.RecordSelectionFormula = sql
 'End If
-
-
-    
-Set crReport = crApp.OpenReport(Connectrpt & "TotalesporPeriodo.rpt")
-
-
+Set crReport = crApp.OpenReport(Connectrpt & "Reportes\TotalesporPeriodo.rpt")
+Call ConfigurarConexionCrystal(crReport)
 sql = ""
-
-
 'If Idvendedor > 0 Then
 '    sql = " {Informavtascobranzas.VendFact}= " & Idvendedor
 'End If
-
-
-
 If IsDate(TextFechaDesde.Text) And IsDate(TextFechaHasta.Text) Then
-
-sql = IIf(sql <> "", sql & " AND ", "") & " {TotalesporPeriodo.Fecha} in date (" & ano1 & "," & mes1 & "," & dia1 & ") to date (" & ano2 & "," & mes2 & "," & dia2 & ")  "
-
+    sql = IIf(sql <> "", sql & " AND ", "") & " {TotalesporPeriodo.Fecha} in date (" & ano1 & "," & mes1 & "," & dia1 & ") to date (" & ano2 & "," & mes2 & "," & dia2 & ")  "
 End If
-
-
 crReport.RecordSelectionFormula = sql
-
-
 CRViewer1.ReportSource = crReport
-
 CRViewer1.ViewReport
-
-
-
-
 End Sub
-
-
-
-
-
-
-
-
 
 Private Sub Form_Unload(Cancel As Integer)
-
     On Error Resume Next
     conn.Close
-
-
 End Sub
-
 
 Private Sub TextFechaDesde_KeyPress(KeyAscii As Integer)
-
     KeyAscii = fmtFecha(TextFechaDesde, KeyAscii)
-
-
 End Sub
-
 Private Sub TextFechaHasta_KeyPress(KeyAscii As Integer)
-
     KeyAscii = fmtFecha(TextFechaHasta, KeyAscii)
-
-
 End Sub
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

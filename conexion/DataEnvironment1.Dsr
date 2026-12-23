@@ -3,8 +3,8 @@ Begin {C0E45035-5775-11D0-B388-00A0C9055D8E} DataEnvironment1
    ClientHeight    =   13530
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   15600
-   _ExtentX        =   27517
+   ClientWidth     =   25425
+   _ExtentX        =   44847
    _ExtentY        =   23865
    FolderFlags     =   1
    TypeLibGuid     =   "{1CF726CE-5EA6-4508-8D41-CDC1AF857942}"

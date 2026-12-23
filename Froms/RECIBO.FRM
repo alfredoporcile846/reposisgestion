@@ -449,12 +449,20 @@ Begin VB.Form FormRECIBOS
          TabIndex        =   25
          Top             =   360
          Width           =   12375
+         Begin VB.ComboBox CmbNroSuc 
+            Height          =   315
+            Left            =   1560
+            Style           =   2  'Dropdown List
+            TabIndex        =   99
+            Top             =   480
+            Width           =   1215
+         End
          Begin VB.OptionButton optAdelanto 
             Caption         =   "Adelanto"
             Height          =   375
-            Left            =   4560
+            Left            =   8760
             TabIndex        =   80
-            Top             =   360
+            Top             =   600
             Width           =   1215
          End
          Begin VB.OptionButton optprorateado 
@@ -556,9 +564,10 @@ Begin VB.Form FormRECIBOS
          End
          Begin VB.TextBox TextNroSuc 
             Height          =   315
-            Left            =   1560
+            Left            =   6840
             TabIndex        =   28
-            Top             =   480
+            Top             =   960
+            Visible         =   0   'False
             Width           =   855
          End
          Begin VB.TextBox TextFecha 
@@ -588,13 +597,13 @@ Begin VB.Form FormRECIBOS
                Strikethrough   =   0   'False
             EndProperty
             Height          =   315
-            Left            =   2520
+            Left            =   2760
             TabIndex        =   26
             Top             =   480
-            Width           =   1575
+            Width           =   1695
          End
          Begin VB.Label Label3 
-            Caption         =   "Punto 0002, recibos a Notas de Debito"
+            Caption         =   "Punto  9999, recibos a Notas de Debito"
             BeginProperty Font 
                Name            =   "Times New Roman"
                Size            =   12
@@ -1177,6 +1186,7 @@ Dim saldo As Double
 Dim SCheqT As Double
 Dim SCheqE As Double
 
+Dim idNrorc As Integer
 
 
 Private Sub btnaddcliente_Click()
@@ -1238,54 +1248,54 @@ Private Sub btnBuscar_Click()
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
 
-Dim ssql As String
+Dim sSQL As String
 
 
 MousePointer = vbHourglass
-ssql = ""
+sSQL = ""
 grdbusqueda.Rows = 1
 
 
 
 If txtbuscofecha <> "" Then
     'ssql = ssql & IIf(Len(ssql) > 0, " AND ", "")
-    ssql = ssql & " AND Fecha = #" & Format(txtbuscofecha.Text, "mm/dd/yyyy") & "#"
+    sSQL = sSQL & " AND Fecha = #" & Format(txtbuscofecha.Text, "mm/dd/yyyy") & "#"
 End If
     
 If Me.LBLnombclientebusq.Caption <> "" Then
     'ssql = ssql & IIf(Len(ssql) > 0, " AND ", "")
-    ssql = ssql & " AND  nombre ='" & GetLeftCode(Me.LBLnombclientebusq.Caption) & "'"
+    sSQL = sSQL & " AND  nombre ='" & GetLeftCode(Me.LBLnombclientebusq.Caption) & "'"
 End If
     
 If txtbuscoop <> "" Then
     'ssql = ssql & IIf(Len(ssql) > 0, " AND ", "")
-    ssql = ssql & " AND nrocompbte ='" & Trim(txtbuscoop.Text) & "'"
+    sSQL = sSQL & " AND nrocompbte ='" & Trim(txtbuscoop.Text) & "'"
 End If
 
 
 
 If txtBusNroSUCRC <> "" Then
     'ssql = ssql & IIf(Len(ssql) > 0, " AND ", "")
-    ssql = ssql & " AND Nrosuc ='" & txtBusNroSUCRC.Text & "'"
+    sSQL = sSQL & " AND Nrosuc ='" & txtBusNroSUCRC.Text & "'"
 End If
 
 
 
 
 
-ssql = ssql & " AND flato = " & Me.lblflato.BorderStyle
+sSQL = sSQL & " AND flato = " & Me.lblflato.BorderStyle
 
 
 
     
     
-ssql = " select  * From Ctacte " & _
-       " Where  Ctacte.Tipo = 7   " & IIf(ssql <> "", ssql, "") & _
+sSQL = " select  * From Ctacte " & _
+       " Where  Ctacte.Tipo = 7   " & IIf(sSQL <> "", sSQL, "") & _
        " ORDER BY  Ctacte.NroCompbte , Ctacte.Fecha "
         
     
     
-rs.Open ssql, conn, adOpenDynamic, adLockOptimistic
+rs.Open sSQL, conn, adOpenDynamic, adLockOptimistic
 
 With rs
     If (.BOF And .EOF) = False Then
@@ -1402,15 +1412,15 @@ Frameterceros.Enabled = lEdit
 SSTab1.TabEnabled(2) = Not lEdit
 SSTab1.TabEnabled(1) = lEdit
 
-txtfecha.Enabled = lEdit
-TextFecha.Enabled = lEdit
+txtFecha.Enabled = lEdit
+textfecha.Enabled = lEdit
 TextNroSuc.Enabled = lEdit
 TextNroRecibo.Enabled = lEdit
 
 txtdiferido.Enabled = lEdit
 txtnrocheque.Enabled = lEdit
 txtbanco.Enabled = lEdit
-txtimporte.Enabled = lEdit
+txtImporte.Enabled = lEdit
 
 txtcuitcheq.Enabled = lEdit
 
@@ -1426,7 +1436,7 @@ Me.BtnSiguiente.Enabled = lEdit
 cmdeliminar.Enabled = lEdit
 
 
-btnReimprimir.Enabled = False ' Not lEdit
+btnreimprimir.Enabled = False ' Not lEdit
 Me.btnModificacion.Enabled = False
 cmdborrareci.Enabled = False  'Not lEdit
 
@@ -1441,14 +1451,14 @@ BtnBcoDEP.Enabled = lEdit
 BtnSoloCheques.Enabled = lEdit
 
 
-cmdguardar.Enabled = lEdit
+cmdGuardar.Enabled = lEdit
 cmdnuevo.Enabled = Not lEdit
 
-txtfecha.Visible = lEdit
+txtFecha.Visible = lEdit
 txtdiferido.Visible = lEdit
 txtnrocheque.Visible = lEdit
 txtbanco.Visible = lEdit
-txtimporte.Visible = lEdit
+txtImporte.Visible = lEdit
 txtcuitcheq.Visible = lEdit
 CmbTipoCheq.Visible = lEdit
 
@@ -1499,27 +1509,11 @@ End Sub
 
 Private Sub BtnPrintrpt_Click()
 
-
-
-
-
 With FormRPTPRINTRECIBOS
     .lblIDRC.Caption = idcomprobante
     .lblIDCpte.Caption = idcomprobante
-    
     .Show vbModal
 End With
-
-
-
-    'With frmRptPrintRecibosss
-    '    .lblIDCpte.Caption = idcomprobante
-    '    .Show vbModal
-    'End With
-
-
-
-
 
 End Sub
 
@@ -1583,7 +1577,7 @@ Else
 
 
 reimpr = False
-btnReimprimir.Enabled = False
+btnreimprimir.Enabled = False
 
 
 End If
@@ -1605,55 +1599,28 @@ End Sub
 
 Private Sub BtnSoloCheques_Click()
 
-
-
 If Me.lblcodigocliente.Caption = "" Then
     MsgBox "Ingrese el cliente", vbInformation, "Atencion"
     Exit Sub
 End If
 
-
-
-
-
-
 SoloIngcheque = True
-
-
 Call GuardoCheques(idcomprobante, True)
-
-
-
-
 
 Call Limpio
 Call InitGrid
 Call EnableEdit(False)
 SSTab1.Tab = 0
 cmdnuevo.SetFocus
-
-
-
-
 End Sub
 
-Private Sub chtiporecibo_Click()
-
-
-'With chtiporecibo
-    'If .Value = 1 Then
-'        Call nrorecibo
-    'Else
-    
-    'End If
-'End With
-
+Private Sub CmbNroSuc_Click()
+    idNrorc = CmbNroSuc.ItemData(Me.CmbNroSuc.ListIndex)
+    Call nrorecibo(CmbNroSuc.ItemData(Me.CmbNroSuc.ListIndex))
 End Sub
-
-
 
 Private Sub CmbTipoCheq_Click()
-    txtfecha.SetFocus
+    txtFecha.SetFocus
 End Sub
 
 Private Sub cmdborrareci_Click()
@@ -1729,14 +1696,14 @@ Dim nDesp As Long
             GridCheques.TextMatrix(nlineagrid, nDesp) = ""
         Next
         
-        txtfecha.Text = ""
+        txtFecha.Text = ""
         txtdiferido.Text = ""
         txtnrocheque.Text = ""
         txtbanco.Text = ""
-        txtimporte.Text = ""
+        txtImporte.Text = ""
         txtcuitcheq.Text = ""
         
-        txtfecha.SetFocus
+        txtFecha.SetFocus
         
         
         Call SumarTotales
@@ -1768,8 +1735,8 @@ End If
 
 
 
-If Len(Trim$(Me.TextFecha.Text)) > 0 Then
-    If CDate(Me.TextFecha.Text) = False Then
+If Len(Trim$(Me.textfecha.Text)) > 0 Then
+    If CDate(Me.textfecha.Text) = False Then
         MsgBox "Ingrese Fecha de Recibo", vbInformation, "Atencion"
         Exit Sub
     End If
@@ -1839,7 +1806,7 @@ With cmd
     .CommandText = "sp_ingreso_recibos"
 
     ' ===== El orden de los parametros DEBE ser el mismo que el del SP =====
-    .Parameters.Append .CreateParameter("@Fecha", adDate, adParamInput, , CDate(Me.TextFecha.Text))
+    .Parameters.Append .CreateParameter("@Fecha", adDate, adParamInput, , CDate(Me.textfecha.Text))
     .Parameters.Append .CreateParameter("@NroSuc", adVarChar, adParamInput, 50, Format(Me.TextNroSuc.Text, "0000"))
     .Parameters.Append .CreateParameter("@NroCompbte", adVarChar, adParamInput, 20, Format(Me.TextNroRecibo.Text, "00000000"))
     .Parameters.Append .CreateParameter("@Codigo", adInteger, adParamInput, , Val(Me.lblcodigocliente.Caption))
@@ -1848,7 +1815,7 @@ With cmd
     .Parameters.Append .CreateParameter("@IDCliente", adInteger, adParamInput, , IdClientex)
     .Parameters.Append .CreateParameter("@Total", adDouble, adParamInput, , CDbl(Me.lbltotal.Caption))
     .Parameters.Append .CreateParameter("@RetenSuss", adDouble, adParamInput, , CDbl(Me.lblsuss.Caption))
-    .Parameters.Append .CreateParameter("@RetenIva", adDouble, adParamInput, , CDbl(Me.lbliva.Caption))
+    .Parameters.Append .CreateParameter("@RetenIva", adDouble, adParamInput, , CDbl(Me.lblIVA.Caption))
     .Parameters.Append .CreateParameter("@RetenIBR", adDouble, adParamInput, , CDbl(Me.lbliibb.Caption))
     .Parameters.Append .CreateParameter("@Retengan", adDouble, adParamInput, , CDbl(Me.lblgan.Caption))
     .Parameters.Append .CreateParameter("@CondVta", adVarChar, adParamInput, 50, "Cta.Cte.")
@@ -1956,16 +1923,16 @@ Dim strMsg As String
     strMsg = "¿Está seguro que desea anular los cheques ingresados?"
     If MsgBox(strMsg, vbYesNo + vbQuestion, "Atención") = vbYes Then
         Call ClearGrid(GridCheques)
-        txtfecha.Text = ""
+        txtFecha.Text = ""
         txtdiferido.Text = ""
         txtnrocheque.Text = ""
         txtbanco.Text = ""
-        txtimporte.Text = ""
+        txtImporte.Text = ""
         txtcuitcheq.Text = ""
         
         
         Call SumarTotales
-        txtfecha.SetFocus
+        txtFecha.SetFocus
     End If
 End Sub
 
@@ -1979,11 +1946,15 @@ Call EditarLinea(True)
 lModificacion = False
 Call InitGrid
 
-TextFecha.Text = Date
-TextNroSuc.SetFocus
+textfecha.Text = Date
+'TextNroSuc.SetFocus
 SSTab1.TabEnabled(1) = False
 Command2.Enabled = True
-Call nrorecibo
+
+Call CargarNroSUCXUsuarioPuesto
+
+
+
 
 TextACobrar.Enabled = False
 SSTab1.Tab = 0
@@ -2089,7 +2060,7 @@ If Len(Trim$(lblcodigocliente.Caption)) > 0 Then
     Command2.Enabled = False
     
     
-    TextFecha.Enabled = True
+    textfecha.Enabled = True
     TextNroSuc.Enabled = True
     TextNroRecibo.Enabled = True
     
@@ -2146,7 +2117,7 @@ If lFirstActivate = True Then
         Call Cargardatos(lblidbusctacte.Caption)
         SSTab1.TabEnabled(1) = True
         SSTab1.Tab = 1
-        btnReimprimir.Enabled = True
+        btnreimprimir.Enabled = True
         Me.btnModificacion.Enabled = True
         cmdborrareci.Enabled = True
 
@@ -2185,7 +2156,7 @@ If (rs.BOF And rs.EOF) = False Then
     idcomprobante = rs!Id
     TextNroSuc.Text = rs!NroSuc
     TextNroRecibo.Text = rs!nrocompbte
-    TextFecha.Text = rs!fecha
+    textfecha.Text = rs!fecha
     Me.lblcodigocliente.Caption = rs!codigo
     Me.lblnombrecliente.Caption = rs!Nombre
     Me.lblcuitprov.Caption = IIf(rs!NroCuit <> "", rs!NroCuit, ".")
@@ -2195,7 +2166,7 @@ If (rs.BOF And rs.EOF) = False Then
     lblgan.Caption = Format(rs!Retengan, fmtIMPORTE2)
     lbliibb.Caption = Format(rs!retenibr, fmtIMPORTE2)
     lblsuss.Caption = Format(rs!retensuss, fmtIMPORTE2)
-    lbliva.Caption = Format(rs!reteniva, fmtIMPORTE2)
+    lblIVA.Caption = Format(rs!reteniva, fmtIMPORTE2)
     'Me.lblnombprovincia.Caption = IIf(IsNull(rs!ProvinciaIIBB), "", rs!ProvinciaIIBB)
     Me.TextACobrar.Text = Format(rs!total, fmtIMPORTE2)
     FormOTROSDATOSRECIBOS.txtobrecibos.Text = IIf(IsNull(rs!Observ), "", rs!Observ)
@@ -2217,7 +2188,7 @@ If (rs.BOF And rs.EOF) = False Then
         ListView1.ListItems(indice).SubItems(2) = rs!fecha
         ListView1.ListItems(indice).SubItems(3) = IIf(IsNull(rs!TipoComp), "", rs!TipoComp)
         ListView1.ListItems(indice).SubItems(4) = IIf(rs!NroFactura <> "", rs!NroFactura, "00000000")
-        ListView1.ListItems(indice).SubItems(5) = Format(rs!Importe, fmtIMPORTE2)
+        ListView1.ListItems(indice).SubItems(5) = Format(rs!importe, fmtIMPORTE2)
         ListView1.ListItems(indice).SubItems(6) = Format(rs.Fields!pagado, fmtIMPORTE2)
         
         'ListView1.ListItems(Indice).SubItems(7) = Format(rs.Fields!saldo - rs.Fields!SumaDePagado, fmtIMPORTE2)
@@ -2243,19 +2214,19 @@ If (rs.BOF And rs.EOF) = False Then
     rs.MoveFirst
     Do While Not rs.EOF
         i = i + 1
-        GridCheques.TextMatrix(i, 1) = rs!Tipo
+        GridCheques.TextMatrix(i, 1) = rs!tipo
         GridCheques.TextMatrix(i, 2) = rs!fecha
         GridCheques.TextMatrix(i, 3) = rs!FechaPagDif
         GridCheques.TextMatrix(i, 4) = rs!NroCheque
         GridCheques.TextMatrix(i, 5) = rs!CUIT
         GridCheques.TextMatrix(i, 6) = rs!Banco
-        GridCheques.TextMatrix(i, 7) = Format(rs!Importe, fmtIMPORTE2)
+        GridCheques.TextMatrix(i, 7) = Format(rs!importe, fmtIMPORTE2)
         GridCheques.TextMatrix(i, 8) = rs!Utilizado
         
-        If rs!Tipo = "Tercero" Then
-            SCheqT = SCheqT + rs!Importe
+        If rs!tipo = "Tercero" Then
+            SCheqT = SCheqT + rs!importe
         Else
-            SCheqE = SCheqE + rs!Importe
+            SCheqE = SCheqE + rs!importe
         End If
         
         
@@ -2333,7 +2304,7 @@ lblsaldo.Caption = Format(0, fmtIMPORTE2)
 
 lblCheqTerceros.Caption = Format(0, fmtIMPORTE2)
 lblECheq.Caption = Format(0, fmtIMPORTE2)
-lbliva.Caption = Format(0, fmtIMPORTE2)
+lblIVA.Caption = Format(0, fmtIMPORTE2)
 lbliibb.Caption = Format(0, fmtIMPORTE2)
 lblgan.Caption = Format(0, fmtIMPORTE2)
 lblsuss.Caption = Format(0, fmtIMPORTE2)
@@ -2350,12 +2321,12 @@ Me.lblcuitprov.Caption = ""
 Me.lblnombprovincia.Caption = ""
 Me.ListView1.ListItems.Clear
 FormOTROSDATOSRECIBOS.txtobrecibos.Text = ""
-TextFecha.Text = ""
-txtfecha.Text = ""
+textfecha.Text = ""
+txtFecha.Text = ""
 txtdiferido.Text = ""
 txtbanco.Text = ""
 txtcuitcheq.Text = ""
-txtimporte.Text = ""
+txtImporte.Text = ""
 txtnrocheque.Text = ""
 lbladelanto.Caption = ""
 
@@ -2464,17 +2435,19 @@ End Sub
 
 
 
-Private Sub nrorecibo()
+Private Sub nrorecibo(i As Integer)
 
 Dim sql As String
 Dim rs As New ADODB.Recordset
 Set rs = New ADODB.Recordset
 
-sql = " SELECT Nrofact.Tipo, Nrofact.Sucursal, Nrofact.Compbte, Nrofact.NroFact, Nrofact.Flato " & _
+'sql = " SELECT Nrofact.Tipo, Nrofact.Sucursal, Nrofact.Compbte, Nrofact.NroFact, Nrofact.Flato " & _
       " From Nrofact WHERE   Nrofact.Tipo = 15  AND  Nrofact.Flato =  " & CInt(Me.lblflato.BorderStyle)
     
 
-    
+sql = " SELECT Nrofact.Tipo, Nrofact.Sucursal, Nrofact.Compbte, Nrofact.NroFact, Nrofact.Flato " & _
+      " From Nrofact WHERE  id = " & i
+
 rs.Open sql, conn, adLockOptimistic
     If (rs.EOF And rs.BOF) = False Then
         TextNroSuc.Text = Format(rs.Fields!sucursal, "0000")
@@ -2519,7 +2492,7 @@ If grdbusqueda.Rows > 1 Then
     SSTab1.TabEnabled(1) = True
     SSTab1.Tab = 0
     
-    btnReimprimir.Enabled = True
+    btnreimprimir.Enabled = True
     Me.btnModificacion.Enabled = True
     cmdborrareci.Enabled = True
     
@@ -2647,7 +2620,7 @@ End Sub
 Private Sub SSTab1_Click(PreviousTab As Integer)
 If SSTab1.Tab = 1 And lInEdit = True Then
     Call SumarTotales
-    txtfecha.SetFocus
+    txtFecha.SetFocus
 End If
 End Sub
 
@@ -2770,79 +2743,79 @@ Private Sub textFecha_KeyPress(KeyAscii As Integer)
  If KeyAscii = 13 Then
   'textfecha = Format(Now, "dd/mm/yyyy")
  Else
-    KeyAscii = fmtFecha(TextFecha, KeyAscii)
+    KeyAscii = fmtFecha(textfecha, KeyAscii)
  End If
 End Sub
 
 Private Sub textFecha_LostFocus()
 Dim a, B, c, d, e, f, Aux1, Aux2 As String
 Dim fecha As String
-    If TextFecha.Text <> "" Then
-        fecha = TextFecha.Text
-        TextFecha.Text = valFecha(fecha)
+    If textfecha.Text <> "" Then
+        fecha = textfecha.Text
+        textfecha.Text = valFecha(fecha)
     End If
-    If Len(TextFecha.Text) = 4 Or Len(TextFecha.Text) = 5 Then
+    If Len(textfecha.Text) = 4 Or Len(textfecha.Text) = 5 Then
         Beep
         MsgBox "Debe ingresar la fecha con el formato ddmmaa", 4144, "Error"
-        TextFecha.SetFocus
+        textfecha.SetFocus
         SendKeys "{HOME}" & "+" & "{END}"
-    ElseIf Len(TextFecha.Text) = 6 Then
-        a = Left(TextFecha.Text, 2)
-        B = Right(Left(TextFecha.Text, 4), 2)
-        c = Right(TextFecha.Text, 2)
+    ElseIf Len(textfecha.Text) = 6 Then
+        a = Left(textfecha.Text, 2)
+        B = Right(Left(textfecha.Text, 4), 2)
+        c = Right(textfecha.Text, 2)
         d = Right(a, 1)
         e = Right(B, 1)
         If d = "/" And e = "/" Or d = "-" And e = "-" Then
-            TextFecha.Text = Format(TextFecha.Text, "dd/mm/yy")
+            textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
         ElseIf d = "/" And e <> "/" Then
-            Aux1 = Left(TextFecha.Text, 4)
-            Aux2 = Right(TextFecha.Text, 2)
-            TextFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 4)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf d = "-" And e <> "-" Then
-            Aux1 = Left(TextFecha.Text, 4)
-            Aux2 = Right(TextFecha.Text, 2)
-            TextFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 4)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         ElseIf d <> "/" And e = "/" Or d <> "-" And e = "-" Then
             Beep
             MsgBox "Debe ingresar la fecha correctamente", 4144, "Error"
-            TextFecha.SetFocus
+            textfecha.SetFocus
             SendKeys "{HOME}" & "+" & "{END}"
         Else
-            TextFecha.Text = a & "/" & B & "/" & c
+            textfecha.Text = a & "/" & B & "/" & c
         End If
-    ElseIf Len(TextFecha.Text) = 7 Then
-        a = Left(TextFecha.Text, 2)
-        B = Left(TextFecha.Text, 3)
-        c = Right(TextFecha.Text, 3)
+    ElseIf Len(textfecha.Text) = 7 Then
+        a = Left(textfecha.Text, 2)
+        B = Left(textfecha.Text, 3)
+        c = Right(textfecha.Text, 3)
         d = Right(a, 1)
         e = Right(B, 1)
         f = Left(c, 1)
         If (d = "/" And f = "/") Or (e = "/" And f = "/") Or (d = "-" And f = "-") Or (e = "-" And f = "-") Then
-            TextFecha.Text = Format(TextFecha.Text, "dd/mm/yy")
+            textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
         ElseIf (e = "/" And f <> "/") Then
-            Aux1 = Left(TextFecha.Text, 5)
-            Aux2 = Right(TextFecha.Text, 2)
-            TextFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 5)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf (e <> "/" And f = "/") Then
-            Aux1 = Left(TextFecha.Text, 2)
-            Aux2 = Right(TextFecha.Text, 5)
-            TextFecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 2)
+            Aux2 = Right(textfecha.Text, 5)
+            textfecha.Text = Format(Aux1 & "/" & Aux2, "dd/mm/yy")
         ElseIf (e = "-" And f <> "-") Then
-            Aux1 = Left(TextFecha.Text, 5)
-            Aux2 = Right(TextFecha.Text, 2)
-            TextFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 5)
+            Aux2 = Right(textfecha.Text, 2)
+            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         ElseIf (e <> "-" And f = "-") Then
-            Aux1 = Left(TextFecha.Text, 2)
-            Aux2 = Right(TextFecha.Text, 5)
-            TextFecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
+            Aux1 = Left(textfecha.Text, 2)
+            Aux2 = Right(textfecha.Text, 5)
+            textfecha.Text = Format(Aux1 & "-" & Aux2, "dd/mm/yy")
         End If
-    ElseIf Len(TextFecha.Text) = 8 Then
-        TextFecha.Text = Format(TextFecha.Text, "dd/mm/yy")
+    ElseIf Len(textfecha.Text) = 8 Then
+        textfecha.Text = Format(textfecha.Text, "dd/mm/yy")
     End If
-    If TextFecha.Text <> "" And Not IsDate(TextFecha.Text) Then
+    If textfecha.Text <> "" And Not IsDate(textfecha.Text) Then
         Beep
         MsgBox "La fecha ingresada es incorrecta", 4144, "Error"
-        TextFecha.SetFocus
+        textfecha.SetFocus
         SendKeys "{HOME}" & "+" & "{END}"
     End If
 End Sub
@@ -2914,31 +2887,31 @@ Dim toplinea As Integer
     With GridCheques
         If lEdit Then
             SetPositionAndValue_cmb CmbTipoCheq, nlineagrid, 1
-            SetPositionAndValue txtfecha, nlineagrid, 2
+            SetPositionAndValue txtFecha, nlineagrid, 2
             SetPositionAndValue txtdiferido, nlineagrid, 3
             SetPositionAndValue txtnrocheque, nlineagrid, 4
             SetPositionAndValue txtcuitcheq, nlineagrid, 5
             SetPositionAndValue txtbanco, nlineagrid, 6
-            SetPositionAndValue txtimporte, nlineagrid, 7
+            SetPositionAndValue txtImporte, nlineagrid, 7
         Else
             .TextMatrix(nlineagrid, 1) = CmbTipoCheq.Text
-            .TextMatrix(nlineagrid, 2) = txtfecha.Text
+            .TextMatrix(nlineagrid, 2) = txtFecha.Text
             .TextMatrix(nlineagrid, 3) = txtdiferido.Text
             .TextMatrix(nlineagrid, 4) = txtnrocheque.Text
             .TextMatrix(nlineagrid, 5) = txtcuitcheq.Text
             .TextMatrix(nlineagrid, 6) = txtbanco.Text
-            .TextMatrix(nlineagrid, 7) = txtimporte.Text
+            .TextMatrix(nlineagrid, 7) = txtImporte.Text
        
        End If
     End With
     
     
     CmbTipoCheq.Visible = lEdit
-    txtfecha.Visible = lEdit
+    txtFecha.Visible = lEdit
     txtdiferido.Visible = lEdit
     txtnrocheque.Visible = lEdit
     txtbanco.Visible = lEdit
-    txtimporte.Visible = lEdit
+    txtImporte.Visible = lEdit
     txtcuitcheq.Visible = lEdit
     
     
@@ -2979,7 +2952,7 @@ frmAMBBancos.Show vbModal
 OPIMPRIMIR = ""
 
 If Len(Trim$(Me.txtbanco.Text)) > 0 Then
-    txtimporte.SetFocus
+    txtImporte.SetFocus
 End If
 
 
@@ -2991,7 +2964,7 @@ End Sub
 
 Private Sub txtbanco_KeyPress(KeyAscii As Integer)
 If KeyAscii = 13 Then
-    txtimporte.SetFocus
+    txtImporte.SetFocus
 ElseIf KeyAscii = 27 Then
     txtnrocheque.SetFocus
 End If
@@ -3071,7 +3044,7 @@ Private Sub txtdiferido_KeyPress(KeyAscii As Integer)
 If KeyAscii = 13 Then
   txtnrocheque.SetFocus
 ElseIf KeyAscii = 27 Then
-    txtfecha.SetFocus
+    txtFecha.SetFocus
 Else
     KeyAscii = fmtFecha(txtdiferido, KeyAscii)
 End If
@@ -3085,10 +3058,10 @@ Private Sub txtFecha_KeyPress(KeyAscii As Integer)
 
 
 If KeyAscii = 13 Then
-    txtfecha.Text = TextFecha.Text
+    txtFecha.Text = textfecha.Text
     txtdiferido.SetFocus
 Else
-    KeyAscii = fmtFecha(txtfecha, KeyAscii)
+    KeyAscii = fmtFecha(txtFecha, KeyAscii)
 End If
 
 
@@ -3096,21 +3069,21 @@ End Sub
 
 Private Sub txtImporte_GotFocus()
 
-        txtimporte.SelStart = 0
-        txtimporte.SelLength = Len(txtimporte.Text)
+        txtImporte.SelStart = 0
+        txtImporte.SelLength = Len(txtImporte.Text)
 
 
 End Sub
 
 Private Sub txtimporte_KeyDown(KeyCode As Integer, Shift As Integer)
 
-If Len(Trim$(txtimporte.Text)) > 0 Then
-    If IsNumeric(Me.txtimporte.Text) = False Then
+If Len(Trim$(txtImporte.Text)) > 0 Then
+    If IsNumeric(Me.txtImporte.Text) = False Then
         MsgBox "No es un dato valido"
-        txtimporte.SelStart = 0
-        txtimporte.SelLength = Len(txtimporte.Text)
+        txtImporte.SelStart = 0
+        txtImporte.SelLength = Len(txtImporte.Text)
         
-        txtimporte.SetFocus
+        txtImporte.SetFocus
         
         Exit Sub
     End If
@@ -3125,7 +3098,7 @@ Private Sub txtimporte_KeyPress(KeyAscii As Integer)
 If KeyAscii = 13 Then
     KeyAscii = 0
     
-    If IsNumeric(Me.txtimporte.Text) = False Then
+    If IsNumeric(Me.txtImporte.Text) = False Then
         MsgBox "No es un dato valido"
         Exit Sub
     End If
@@ -3257,7 +3230,7 @@ If lModificacion = False Then
             rs.Open sql, conn, adOpenDynamic, adLockOptimistic
             With Me.ListView1
                 rs.AddNew
-                    rs!IDrecibo = idrec
+                    rs!idRecibo = idrec
                     rs!NroSuc = Format(TextNroSuc.Text, "0000")
                     rs!nrocompbte = Format(TextNroRecibo.Text, "00000000")
                     rs!Idcompbte = .ListItems(i).SubItems(1)        '.TextMatrix(i, 0)
@@ -3265,7 +3238,7 @@ If lModificacion = False Then
                     rs!TipoComp = .ListItems(i).SubItems(3)    ' .TextMatrix(i, 2)
                     rs!NroFactura = .ListItems(i).SubItems(4)       '      IIf(.TextMatrix(i, 3) = "", 0, .TextMatrix(i, 3))
                     'rs!FechaVtoFactura = .TextMatrix(i, 4)
-                    rs!Importe = .ListItems(i).SubItems(5)     ' .TextMatrix(i, 5)
+                    rs!importe = .ListItems(i).SubItems(5)     ' .TextMatrix(i, 5)
                     rs!Acobrar = .ListItems(i).SubItems(7)    ' .TextMatrix(i, 9)
                     rs!DesPPago = 0 'CDbl(Mid(Me.Grd.TextMatrix(1, 11), 1, 2))
                     rs!CCDescuento = 0 '.TextMatrix(i, 7)
@@ -3278,8 +3251,8 @@ If lModificacion = False Then
                     rs!RetIBr = 0
                     rs!retsuss = 0
                     rs!codcte = Me.lblcodigocliente.Caption
-                    rs!FechaRecibo = TextFecha.Text
-                    rs!Idcli = IdClientex
+                    rs!FechaRecibo = textfecha.Text
+                    rs!IdCli = IdClientex
                 rs.Update
             End With
             rs.Close
@@ -3296,7 +3269,7 @@ Else
             
             With Me.ListView1
                 rs.AddNew
-                    rs!IDrecibo = idrec
+                    rs!idRecibo = idrec
                     rs!NroSuc = Format(TextNroSuc.Text, "0000")
                     rs!nrocompbte = Format(TextNroRecibo.Text, "00000000")
                     rs!Idcompbte = .ListItems(i).SubItems(1)        '.TextMatrix(i, 0)
@@ -3304,7 +3277,7 @@ Else
                     rs!TipoComp = .ListItems(i).SubItems(3)    ' .TextMatrix(i, 2)
                     rs!NroFactura = .ListItems(i).SubItems(4)       '      IIf(.TextMatrix(i, 3) = "", 0, .TextMatrix(i, 3))
                     'rs!FechaVtoFactura = .TextMatrix(i, 4)
-                    rs!Importe = .ListItems(i).SubItems(5)     ' .TextMatrix(i, 5)
+                    rs!importe = .ListItems(i).SubItems(5)     ' .TextMatrix(i, 5)
                     rs!Acobrar = CDbl(.ListItems(i).SubItems(6))                      ' .ListItems(i).SubItems(7)
                     rs!DesPPago = 0
                     rs!CCDescuento = 0
@@ -3317,8 +3290,8 @@ Else
                     rs!RetIBr = 0
                     rs!retsuss = 0
                     rs!codcte = Me.lblcodigocliente.Caption
-                    rs!FechaRecibo = TextFecha.Text
-                    rs!Idcli = IdClientex
+                    rs!FechaRecibo = textfecha.Text
+                    rs!IdCli = IdClientex
                 rs.Update
             End With
             rs.Close
@@ -3363,7 +3336,7 @@ For i = 1 To Me.ListView1.ListItems.Count
         rs.Open sql, conn, adOpenDynamic, adLockOptimistic
         With Me.ListView1
             rs.AddNew
-                rs!IDrecibo = idrec
+                rs!idRecibo = idrec
                 rs!NroSuc = Format(TextNroSuc.Text, "0000")
                 rs!nrocompbte = Format(TextNroRecibo.Text, "00000000")
                 rs!Idcompbte = .ListItems(i).SubItems(1)        '.TextMatrix(i, 0)
@@ -3371,7 +3344,7 @@ For i = 1 To Me.ListView1.ListItems.Count
                 rs!TipoComp = .ListItems(i).SubItems(3)    ' .TextMatrix(i, 2)
                 rs!NroFactura = .ListItems(i).SubItems(4)       '      IIf(.TextMatrix(i, 3) = "", 0, .TextMatrix(i, 3))
                 'rs!FechaVtoFactura = .TextMatrix(i, 4)
-                rs!Importe = .ListItems(i).SubItems(5)     ' .TextMatrix(i, 5)
+                rs!importe = .ListItems(i).SubItems(5)     ' .TextMatrix(i, 5)
                 rs!Acobrar = .ListItems(i).SubItems(7)    ' .TextMatrix(i, 9)
                 rs!DesPPago = 0 'CDbl(Mid(Me.Grd.TextMatrix(1, 11), 1, 2))
                 rs!CCDescuento = 0 '.TextMatrix(i, 7)
@@ -3386,8 +3359,8 @@ For i = 1 To Me.ListView1.ListItems.Count
                 rs!RetIBr = 0
                 rs!retsuss = 0
                 rs!codcte = Me.lblcodigocliente.Caption
-                rs!FechaRecibo = TextFecha.Text
-                rs!Idcli = IdClientex
+                rs!FechaRecibo = textfecha.Text
+                rs!IdCli = IdClientex
                 
             rs.Update
         End With
@@ -3402,8 +3375,12 @@ End Sub
 Private Sub IncrementoComprobante()
 
 Dim sql As String
-sql = "update Nrofact set  Nrofact.NroFact =  Nrofact.NroFact + 1 where Nrofact.Tipo = 15 AND  Nrofact.flato = " & CInt(Me.lblflato.BorderStyle)
+
+sql = " UPDATE Nrofact set  Nrofact.NroFact =  Nrofact.NroFact + 1 where Nrofact.Tipo = 15 AND Nrofact.Sucursal =  " & CInt(Me.TextNroSuc.Text) & _
+      " AND  Nrofact.flato = " & CInt(Me.lblflato.BorderStyle)
+
 conn.Execute sql
+
 
 End Sub
 
@@ -3428,9 +3405,9 @@ For i = 1 To GridCheques.Rows - 1
             rs.AddNew
                 
                 rs!fecha = .TextMatrix(i, 2)
-                rs!IDrecibo = Id
+                rs!idRecibo = Id
                 rs!FechaPagDif = .TextMatrix(i, 3)
-                rs!FechaRecibo = Me.TextFecha.Text
+                rs!FechaRecibo = Me.textfecha.Text
                 rs!codigo = Me.lblcodigocliente.Caption
                 rs!Cliente = Me.lblnombrecliente.Caption
                 
@@ -3445,7 +3422,7 @@ For i = 1 To GridCheques.Rows - 1
                 rs!NroCheque = .TextMatrix(i, 4)
                 rs!CUIT = .TextMatrix(i, 5)
                 rs!Banco = .TextMatrix(i, 6)
-                rs!Importe = CDbl(.TextMatrix(i, 7))
+                rs!importe = CDbl(.TextMatrix(i, 7))
                 
                 If lModificacion = True Then
                     rs!Utilizado = IIf(.TextMatrix(i, 8) = "", "N", .TextMatrix(i, 8))
@@ -3455,7 +3432,7 @@ For i = 1 To GridCheques.Rows - 1
                 
                 rs.Fields!idcliente = IdClientex
                 If SoloCH = True Then rs.Fields!IngSoloCheque = 1
-                rs!Tipo = .TextMatrix(i, 1)   ' "Terceros"
+                rs!tipo = .TextMatrix(i, 1)   ' "Terceros"
                 rs!flato = lblflato.BorderStyle
                 rs!NroInterno = 0
             rs.Update
@@ -3469,7 +3446,7 @@ rs.Open sql, conn, adOpenDynamic, adLockOptimistic
 If (rs.BOF And rs.EOF) = False Then
     rs.MoveFirst
     Do While Not rs.EOF
-        Call RegistrarMovimientoCheque(rs!Id, IIf(rs!Tipo = "Tercero", 1, 2), CDate(rs!FechaRecibo), Id, 1)
+        Call RegistrarMovimientoCheque(rs!Id, IIf(rs!tipo = "Tercero", 1, 2), CDate(rs!FechaRecibo), Id, 1)
         rs.MoveNext
     Loop
 End If
@@ -3563,7 +3540,7 @@ If Len(Trim$(Me.TextACobrar.Text)) = 0 Then
 End If
 
 total = CDbl(Me.TextACobrar.Text)
-totalretenciones = CDbl(Me.lbliva.Caption) + CDbl(lblgan.Caption) + CDbl(lbliibb.Caption) + CDbl(lblsuss.Caption)
+totalretenciones = CDbl(Me.lblIVA.Caption) + CDbl(lblgan.Caption) + CDbl(lbliibb.Caption) + CDbl(lblsuss.Caption)
 
 If totalretenciones > total Then
     MsgBox "Las retenciones ingresadas superan el valor del comprobante", vbInformation, "Aviso"
@@ -3648,7 +3625,7 @@ With Printer
     Printer.CurrentY = 2
     Printer.CurrentX = 15.2
     
-    Printer.Print Me.txtfecha.Text
+    Printer.Print Me.txtFecha.Text
     
     Printer.CurrentX = 15.2
     Printer.Print TextNroSuc.Text & "-" & TextNroRecibo.Text
@@ -3790,7 +3767,7 @@ With Printer
     
     Printer.Print
     Printer.CurrentX = 2
-    Printer.Print "Ret.Iva: "; IIf(CDbl(lbliva.Caption) > 0, Format(lbliva.Caption, fmtIMPORTE2), Format(0, fmtIMPORTE2))
+    Printer.Print "Ret.Iva: "; IIf(CDbl(lblIVA.Caption) > 0, Format(lblIVA.Caption, fmtIMPORTE2), Format(0, fmtIMPORTE2))
     
     
     
@@ -3884,7 +3861,7 @@ totalsaldo = 0
 
     rs.Open sql, conn, adLockOptimistic
     If (rs.EOF And rs.BOF) = False Then
-        If rs.Fields!Tipo = "D" Then
+        If rs.Fields!tipo = "D" Then
             saldo1 = saldo1 - rs.Fields!saldo
         Else
             saldo1 = saldo1 + rs.Fields!saldo
@@ -3916,7 +3893,7 @@ totalsaldo = saldo1 + tpagado
 If totalsaldo < 0 Then
     Me.Grd.AddItem ""
     Grd.TextMatrix(Grd.Rows - 1, 0) = 0
-    Grd.TextMatrix(Grd.Rows - 1, 1) = Me.TextFecha.Text
+    Grd.TextMatrix(Grd.Rows - 1, 1) = Me.textfecha.Text
     Grd.TextMatrix(Grd.Rows - 1, 2) = "S. Ant."
     Grd.TextMatrix(Grd.Rows - 1, 3) = ""
     
@@ -4231,7 +4208,7 @@ With Printer
         'Printer.CurrentX = 16.5
         'Printer.Print Year(Me.textfecha.Text)
     
-        Printer.Print TextFecha.Text
+        Printer.Print textfecha.Text
         
         Printer.CurrentY = 5.5 + Y
         
@@ -4329,8 +4306,8 @@ With Printer
             ttreten = ttreten + Me.lbliibb.Caption
         End If
     
-        If IsNumeric(Me.lbliva.Caption) Then
-            ttreten = ttreten + Me.lbliva.Caption
+        If IsNumeric(Me.lblIVA.Caption) Then
+            ttreten = ttreten + Me.lblIVA.Caption
         End If
     
         If IsNumeric(Me.lblsuss.Caption) Then
@@ -4461,7 +4438,7 @@ ListView1.ListItems.Clear
         rs.Open sql, conn, adLockOptimistic
         
         If (rs.EOF And rs.BOF) = False Then
-            If rs.Fields!Tipo = "D" Then
+            If rs.Fields!tipo = "D" Then
                 ListView1.ListItems.Add , , ""
                 ListView1.ListItems(indice).SubItems(1) = rs.Fields!Id
                 ListView1.ListItems(indice).SubItems(2) = rs.Fields!Fechamod
@@ -4536,13 +4513,13 @@ sql = sql & " ORDER BY Ctacte.Fecha, Ctacte.Tipo, Ctacte.NroCompbte"
         rs.MoveFirst
             Do While Not rs.EOF
                 
-                If rs!Tipo = 1 Then
+                If rs!tipo = 1 Then
                     comprobante = "FC"
-                ElseIf rs!Tipo = 2 Then
+                ElseIf rs!tipo = 2 Then
                     comprobante = "ND"
-                ElseIf rs!Tipo = 7 Then
+                ElseIf rs!tipo = 7 Then
                     comprobante = "RC"
-                ElseIf rs!Tipo = 3 Then
+                ElseIf rs!tipo = 3 Then
                     comprobante = "NC"
                 End If
                 
@@ -4567,7 +4544,7 @@ sql = sql & " ORDER BY Ctacte.Fecha, Ctacte.Tipo, Ctacte.NroCompbte"
                     ListView1.ListItems(indice).SubItems(2) = rs.Fields!fecha
                     ListView1.ListItems(indice).SubItems(3) = comprobante
                     ListView1.ListItems(indice).SubItems(4) = rs.Fields!NroSuc & " - " & rs.Fields!nrocompbte
-                    If rs!Tipo = 3 Then
+                    If rs!tipo = 3 Then
                         ListView1.ListItems(indice).SubItems(5) = Format(rs.Fields!total * -1, fmtIMPORTE2)
                         ListView1.ListItems(indice).SubItems(6) = ((rs.Fields!pagado) * -1)
                     Else
@@ -4805,7 +4782,7 @@ With rs
     .AddNew
         .Fields!idop = idrc
         .Fields!DepExt = "RC"
-        .Fields!FechaOperacion = TextFecha.Text
+        .Fields!FechaOperacion = textfecha.Text
         .Fields!ImpEfectivo = CDbl(Etibanco.Caption)
         .Fields!IDbco = Me.idbanco.Caption
         .Fields!IDcta = Me.idctabanco.Caption
@@ -5007,7 +4984,7 @@ If (rs.BOF And rs.EOF) = False Then
         GridCheques.TextMatrix(i, 3) = rs!NroCheque
         GridCheques.TextMatrix(i, 4) = rs!CUIT
         GridCheques.TextMatrix(i, 5) = rs!Banco
-        GridCheques.TextMatrix(i, 6) = Format(rs!Importe, fmtIMPORTE2)
+        GridCheques.TextMatrix(i, 6) = Format(rs!importe, fmtIMPORTE2)
         GridCheques.TextMatrix(i, 7) = rs!Utilizado
         
         If IsNull(rs!NroInterno) = False Then
@@ -5186,5 +5163,64 @@ Dim OldCol As Long
         .Col = OldCol
     End With
 End Sub
+
+
+
+
+
+
+
+
+Private Sub CargarNroSUCXUsuarioPuesto()
+
+Dim rs As New ADODB.Recordset
+Dim conn As ADODB.Connection
+Dim sql As String
+Dim i As Integer
+
+   Set conn = New ADODB.Connection
+   conn.ConnectionString = Connect
+   conn.Open
+   
+   CmbNroSuc.Clear
+   
+   sql = " Select  n.sucursal , n.Id  " & _
+         " From pass as u " & _
+         " Inner join PuestosVentaXComprobantes as  p  ON p.IdPuesto = u.IdPuesto " & _
+         " Inner Join Nrofact as n ON n.Sucursal = p.sucursal " & _
+         " Where u.IdUser  = " & nIdGLOBAL_ActualUser & _
+         " AND n.Tipo = 15 " & _
+         " AND n.Flato = " & Me.lblflato.BorderStyle & _
+         " AND u.IdPuesto = " & nIdGLOBAL_ActualPuesto
+    
+    
+    rs.Open sql, conn, adOpenStatic, adLockOptimistic
+    Do While Not rs.EOF
+        CmbNroSuc.AddItem IIf(IsNull(rs!sucursal), "", Format(rs!sucursal, "0000"))
+        CmbNroSuc.ItemData(CmbNroSuc.NewIndex) = rs!Id
+        i = i + 1
+        rs.MoveNext
+    Loop
+    rs.Close
+    conn.Close
+
+If i >= 0 Then
+    CmbNroSuc.ListIndex = 0
+    'txtsucufact.Text = CmbNroSuc.Text
+End If
+
+
+
+End Sub
+
+
+
+
+
+
+
+
+
+
 
 

@@ -200,8 +200,6 @@ If (rs.BOF And rs.EOF) = False Then
         'ok = PyFEPDF.EstablecerParametro("motivos_ds2", "(" & fechaaltacliente(rs.Fields!idcliente) & ")")
         ok = PyFEPDF.EstablecerParametro("motivos_ds3", Format(CStr(rs.Fields!Neto2desc), fmtIMPORTE2))
         
-        'CodigoPos
-        'VendFact
         ok = PyFEPDF.EstablecerParametro("custom-transporte", CStr(rs.Fields!VendFact))
         
         If Left$(rs.Fields!CondIVA, 1) = "4" Then
@@ -219,7 +217,12 @@ If (rs.BOF And rs.EOF) = False Then
              End Select
         End If
         
-        
+        If Left(compbteFE, 2) = "FC" Then
+               ok = PyFEPDF.EstablecerParametro("custom-nota40", "NO SE ACEPTAN RECLAMOS NI DEVOLUCIONES PASADAS LAS 72HS DE RECIBIDA LA MERCADERIA")
+               ok = PyFEPDF.EstablecerParametro("custom-nota41", "Las notas de credito que se realicen por devolucion de mercaderia que no estén en garantia seran del 90% del valor")
+               ok = PyFEPDF.EstablecerParametro("custom-nota42", "debido a gastos administrativos y de embalaje")
+               ok = PyFEPDF.EstablecerParametro("custom-nota1", "Los precios pedidos no incluyen IVA")
+        End If
         
         If rs.Fields!letra <> "B" Then
             netob = CStr(rs.Fields!neto)
@@ -277,10 +280,9 @@ If (rs.BOF And rs.EOF) = False Then
                 codigo = CStr(rsaxf.Fields!Codigoart)                  ' codigo interno a imprimir (ej. "articulo")
                 Ds = Left$(CStr(rsaxf.Fields!descripcion) & "" & BL$, 38)    '& Left$(CStr(rsaxf.Fields!Color) & "" & BL$, 20) & Left$(CStr(rsaxf.Fields!EnvaseLargo) & "" & BL$, 20)
                 qty = CStr(Format(CInt(rsaxf.Fields!cantidad), "###"))                                                       ' cantidad
-                'Item.Cant01 = CStr(Format(CInt(rsaxf.Fields!Cantidad), "###"))                                                      ' cantidad
+                'Item.Cant01 = CStr(Format(CInt(rsaxf.Fields!cantidad), "###"))                                                      ' cantidad
+                Dato_A01 = CStr(Format(CInt(rsaxf.Fields!cantidad), "###"))
                 umed = ""  '7                                         ' Codigo de unidad de medida (ej. 7 para "unidades")
-                'PRECIO = CStr(Format(rsaxf.Fields!PU, "###0"))                                               ' precio neto (A) o iva incluido (B)
-                'PRECIO = CStr(Format(IIf(rs.Fields!letra = "B", rsaxf.Fields!PU / 1.21, rsaxf.Fields!PU), "###0.00"))                                                         ' precio neto (A) o iva incluido (B)
                 PRECIO = CStr(Format(rsaxf.Fields!PU, "###0.00"))                                                               ' precio neto (A) o iva incluido (B)
                 bonif = CStr(Format(rsaxf.Fields!bonif, "###0.00"))                                                       ' importe de descuentos
                 If rsaxf.Fields!Ngrav = 0 Then

@@ -1,19 +1,19 @@
 VERSION 5.00
+Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "COMDLG32.OCX"
 Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFLXGRD.OCX"
-Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"
 Begin VB.Form frmListadoRankingRubrosss 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "   Listado de Ranking por Rubros"
-   ClientHeight    =   7335
+   ClientHeight    =   7530
    ClientLeft      =   5370
    ClientTop       =   4230
-   ClientWidth     =   12450
+   ClientWidth     =   13095
    Icon            =   "frmListadoRankingRubrosss.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   7335
-   ScaleWidth      =   12450
+   ScaleHeight     =   7530
+   ScaleWidth      =   13095
    Begin VB.CommandButton Command2 
       Caption         =   "Odenar por...."
       Height          =   315
@@ -269,7 +269,6 @@ Begin VB.Form frmListadoRankingRubrosss
       GridLines       =   0
       GridLinesFixed  =   1
       AllowUserResizing=   1
-      FormatString    =   ""
    End
    Begin VB.Label lblflato 
       BorderStyle     =   1  'Fixed Single
@@ -402,7 +401,7 @@ Call ConfGrilla
 
 End Sub
 
-Private Sub BtnSalir_Click()
+Private Sub btnSalir_Click()
 
 Call Unload(Me)
 
@@ -720,28 +719,18 @@ End Function
 
 
 Private Sub loadbus()
-        
-    
     Dim rs As New ADODB.Recordset
     Set rs = New ADODB.Recordset
-    
     Dim sql1 As String
     Dim sql As String
     Dim i0 As Integer
     
     sql = ""
     
-    'lblcanttotal.Caption = 0
-    'lbltotalNETO.Caption = 0
-    
-    
     Dim sumtotal As Double
     Dim sumcancelado As Double
     Dim sumiva As Double
     Dim sumsaldoss As Double
-    
-    
-    
     
     sumtotal = 0
     sumcancelado = 0
@@ -749,82 +738,25 @@ Private Sub loadbus()
     sumsaldoss = 0
 
     
+If Idvendedor <> 0 Then
+    sql = " AND C.VendFact = " & Idvendedor
+End If
     
-    
-    
-    
-  If Me.lblflato.BorderStyle = 1 Then
-    
-    
-    
-    
-  'sql = " SELECT Ctacte.id, Ctacte.Fecha, Ctacte.Tipo, Ctacte.flato, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Codigo, Ctacte.Nombre, Ctacte.VendFact, Ctacte.Total, Vendedor.comisionvta, [ctacte].[total]*([vendedor].[comisionvta]/100) AS Arancel " & _
-        " FROM Ctacte INNER JOIN Vendedor ON Ctacte.VendFact = Vendedor.Id " & _
-        " WHERE (((Ctacte.Fecha) Between     #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "# ) AND ((Ctacte.Tipo)=7) AND ((Ctacte.VendFact)= " & Idvendedor & " )) " & _
-        " ORDER BY Ctacte.Fecha, Ctacte.NroCompbte "
-
-    
-    
-    
-  Else
-    
-    
-    
-    
-    
-  'sql = " SELECT Ctacte.id, Ctacte.Fecha, Ctacte.Tipo, Ctacte.flato, Ctacte.Nrosuc, Ctacte.NroCompbte, Ctacte.Codigo, Ctacte.Nombre, Ctacte.VendFact, Ctacte.Total, Vendedor.comisionvta, [ctacte].[total]*([vendedor].[comisionvta]/100) AS Arancel " & _
-        " FROM Ctacte INNER JOIN Vendedor ON Ctacte.VendFact = Vendedor.Id " & _
-        " WHERE (((Ctacte.Fecha) Between     #" & Format(Me.DTPicker1.Value, "mm/dd/yyyy") & "#" & " and # " & Format(Me.DTPicker2.Value, "mm/dd/yyyy") & "# )  AND ((Ctacte.flato) = 0) AND ((Ctacte.Tipo)=7) AND ((Ctacte.VendFact)= " & Idvendedor & " )) " & _
-        " ORDER BY Ctacte.Fecha, Ctacte.NroCompbte "
-
-    
-    
-    
-    
-  End If
-    
-    
-    
-    
-    If Idvendedor = 0 Then
-    
-        sql = " SELECT Tipodeproductos.Descripcion, Sum(IIf([artxfact].[tipo]=3,[artxfact].[cantidad]*-1,[artxfact].[cantidad])) AS CT, Sum(IIf([Artxfact].[tipo]=3,IIf([artxfact].[flato]='0',IIf([artxfact].[letra]='A',[Artxfact].[Importe]*-1,([Artxfact].[importe]/(1+([Artxfact].[IVA]/100)))*-1),IIf([Artxfact].[IVA]>0,([Artxfact].[importe]/(1+([Artxfact].[IVA]/100)))*-1,[Artxfact].[importe]*-1)),IIf([artxfact].[flato]='0',IIf([artxfact].[letra]='A',[Artxfact].[importe],[Artxfact].[importe]/(1+([Artxfact].[IVA]/100))),IIf([Artxfact].[IVA]>0,[Artxfact].[importe]/(1+([Artxfact].[IVA]/100)),[Artxfact].[importe])))) AS GGGG " & _
-              " FROM Ctacte INNER JOIN ((Artxfact INNER JOIN Productos ON Artxfact.Idart = Productos.ID) INNER JOIN Tipodeproductos ON Productos.Tipo = Tipodeproductos.Codigo) ON Ctacte.id = Artxfact.IDCompbte " & _
-              " WHERE (((Artxfact.Fecha) Between  #" & Format(txtfechadesde.Text, "mm/dd/yyyy") & "#" & " and # " & Format(Me.txtfechahasta.Text, "mm/dd/yyyy") & "# )) " & _
-              " GROUP BY Tipodeproductos.Descripcion " & _
-              " ORDER BY Tipodeproductos.Descripcion"
-
-    
-    Else
-    
-    
-    
-        
-      sql = " SELECT Tipodeproductos.Descripcion, Sum(IIf([artxfact].[tipo]=3,[artxfact].[cantidad]*-1,[artxfact].[cantidad])) AS CT, Sum(IIf([Artxfact].[tipo]=3,IIf([artxfact].[flato]='0',IIf([artxfact].[letra]='A',[Artxfact].[Importe]*-1,([Artxfact].[importe]/(1+([Artxfact].[IVA]/100)))*-1),IIf([Artxfact].[IVA]>0,([Artxfact].[importe]/(1+([Artxfact].[IVA]/100)))*-1,[Artxfact].[importe]*-1)),IIf([artxfact].[flato]='0',IIf([artxfact].[letra]='A',[Artxfact].[importe],[Artxfact].[importe]/(1+([Artxfact].[IVA]/100))),IIf([Artxfact].[IVA]>0,[Artxfact].[importe]/(1+([Artxfact].[IVA]/100)),[Artxfact].[importe])))) AS GGGG, Ctacte.VendFact " & _
-             " FROM Ctacte INNER JOIN ((Artxfact INNER JOIN Productos ON Artxfact.Idart = Productos.ID) INNER JOIN Tipodeproductos ON Productos.Tipo = Tipodeproductos.Codigo) ON Ctacte.id = Artxfact.IDCompbte " & _
-             " WHERE (((Artxfact.Fecha) Between     #" & Format(txtfechadesde.Text, "mm/dd/yyyy") & "#" & " and # " & Format(Me.txtfechahasta.Text, "mm/dd/yyyy") & "# )) " & _
-             " GROUP BY Tipodeproductos.Descripcion, Ctacte.VendFact " & _
-             " Having (((Ctacte.VendFact) =   " & Idvendedor & ")) " & _
-             " ORDER BY Tipodeproductos.Descripcion"
-
-        
-    
-    
-    End If
-    
-    
-    
-    
-        '.TextMatrix(0, 0) = ""
-        '.TextMatrix(0, 1) = ""
-        '.TextMatrix(0, 2) = "Rubro"
-        '.TextMatrix(0, 3) = "Cantidad"
-        '.TextMatrix(0, 4) = "Importe"
+sql = " SELECT TP.Descripcion " & _
+     " ,SUM( CASE WHEN AF.Tipo = 3 THEN AF.Cantidad * -1 ELSE AF.Cantidad END ) AS CT " & _
+     " ,SUM( CASE WHEN AF.Tipo = 3 THEN CASE WHEN AF.Flato = '0' THEN CASE WHEN AF.Letra = 'A' THEN AF.Importe * -1 " & _
+     " ELSE (AF.Importe / (1 + (AF.IVA / 100.0))) * -1 END ELSE CASE WHEN AF.IVA > 0 THEN (AF.Importe / (1 + (AF.IVA / 100.0))) * -1 ELSE AF.Importe * -1 END END " & _
+     " ELSE CASE WHEN AF.Flato = '0' THEN CASE WHEN AF.Letra = 'A' THEN AF.Importe ELSE AF.Importe / (1 + (AF.IVA / 100.0)) END ELSE  " & _
+     " CASE WHEN AF.IVA > 0 THEN AF.Importe / (1 + (AF.IVA / 100.0)) ELSE AF.Importe END END END ) AS GGGG " & _
+     " , C.VendFact " & _
+" FROM Ctacte C INNER JOIN Artxfact AF ON C.ID = AF.IDCompbte " & _
+" INNER JOIN Productos P ON AF.Idart = P.ID " & _
+" INNER JOIN Tipodeproductos TP ON P.Tipo = TP.Codigo " & _
+" WHERE AF.Fecha Between  '" & Format(txtfechadesde.Text, "yyyymmdd") & "' AND '" & Format(txtfechahasta.Text, "yyyymmdd") & "'" & sql & _
+" Group By TP.Descripcion, c.VendFact " & _
+" ORDER BY TP.Descripcion "
 
 
-
-    
-    
     
     
     rs.Open sql, conn, adLockOptimistic
@@ -834,7 +766,7 @@ Private Sub loadbus()
         Do While Not rs.EOF
             With Grd
                 .AddItem ""
-                .TextMatrix(.Rows - 1, 2) = rs.Fields!Descripcion
+                .TextMatrix(.Rows - 1, 2) = rs.Fields!descripcion
                 .TextMatrix(.Rows - 1, 3) = rs.Fields!CT
                 .TextMatrix(.Rows - 1, 4) = Format(rs.Fields!gggg, fmtIMPORTE2)
                 
